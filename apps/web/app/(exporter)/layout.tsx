@@ -1,0 +1,31 @@
+import { Logo } from "@/components/logo";
+import { Nav, type NavItem } from "@/components/nav";
+
+const NAV: NavItem[] = [
+  { href: "/eksportir", label: "Dasbor", exact: true },
+  { href: "/eksportir/peta", label: "Peta Risiko" },
+  { href: "/eksportir/review", label: "Review" },
+  { href: "/eksportir/petani", label: "Petani" },
+  { href: "/eksportir/lot", label: "Lot" },
+];
+
+export default function ExporterLayout({ children }: LayoutProps<"/">) {
+  return (
+    <div className="flex min-h-screen">
+      <aside className="sticky top-0 flex h-screen w-rail shrink-0 flex-col gap-lg border-r border-border bg-surface p-md">
+        <Logo />
+        <Nav
+          items={NAV}
+          label="Navigasi eksportir"
+          className="flex flex-col gap-xs"
+          itemClass="rounded-md px-sm py-sm font-medium text-ink hover:bg-primary-soft"
+          activeClass="bg-primary-soft text-primary"
+        />
+        <p className="mt-auto text-small text-muted">
+          Kawit menyiapkan bukti. Keputusan kepatuhan EUDR ada di operator UE.
+        </p>
+      </aside>
+      <main className="min-w-0 flex-1 p-lg">{children}</main>
+    </div>
+  );
+}
