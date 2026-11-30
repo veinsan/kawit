@@ -63,15 +63,15 @@ All tables have row level security. Money is integer rupiah. Weight is integer g
 | `consents` | `id`, `farmer_id`, `exporter_id`, `method` (`app`, `paper_form`), `evidence_path`, `granted_at`, `revoked_at` |
 | `plots` | `id`, `farmer_id`, `label`, `geom` (Point or Polygon), `declared_area_ha` (numeric(8,4)), `area_ha` (numeric(8,4)), `is_polygon`, `updated_at` |
 | `plot_checks` | `id`, `plot_id`, `analysis_area_ha`, `forest2020_ha`, `loss_ha_by_year` (jsonb, keys 2021 to 2025), `loss_total_ha`, `estate_overlap_ha`, `status`, `reason_codes` (text[]), `thresholds` (jsonb), `data_version`, `computed_at` |
-| `reviews` | `id`, `plot_id`, `check_id`, `reviewer_id`, `decision` (`lolos`, `lolos_catatan`, `verifikasi_lapangan`, `ditolak`), `reason`, `created_at` |
-| `evidence_requests` | `id`, `plot_id`, `message`, `status` (`terkirim`, `dijawab`, `selesai`), `created_at`, `answered_at` |
+| `reviews` | `id`, `plot_id`, `check_id`, `exporter_id`, `reviewer_id`, `decision` (`lolos`, `lolos_catatan`, `verifikasi_lapangan`, `ditolak`), `reason`, `created_at` |
+| `evidence_requests` | `id`, `plot_id`, `exporter_id`, `message`, `status` (`terkirim`, `dijawab`, `selesai`), `created_at`, `answered_at` |
 | `evidence` | `id`, `request_id`, `plot_id`, `kind` (`photo`, `gps`, `document`), `storage_path`, `lat`, `lon`, `accuracy_m`, `created_at` |
-| `deliveries` | `id`, `farmer_id`, `plot_id`, `weight_g`, `price_per_kg_rp`, `delivered_on` |
+| `deliveries` | `id`, `exporter_id`, `farmer_id`, `plot_id` (nullable), `weight_g`, `price_per_kg_rp`, `delivered_on` |
 | `lots` | `id`, `exporter_id`, `code`, `market` (`eu`, `reguler`), `status`, `public_slug`, `harvest_season` |
 | `lot_items` | `id`, `lot_id`, `delivery_id` |
 | `dossiers` | `id`, `lot_id`, `snapshot` (jsonb), `geojson_path`, `created_at` |
 | `ai_texts` | `id`, `kind` (`plot_summary`, `farmer_message`), `source_id`, `text`, `is_fallback`, `created_at` |
-| `audit_logs` | `id`, `actor_id`, `action`, `entity`, `entity_id`, `detail` (jsonb), `created_at` |
+| `audit_logs` | `id`, `actor_id`, `exporter_id`, `action`, `entity`, `entity_id`, `detail` (jsonb), `created_at` |
 | `ref_forest2020` | `id`, `geom` (Polygon) |
 | `ref_loss` | `id`, `year`, `geom` (Polygon) |
 | `ref_forest_estate` | `id`, `function` (`HL`, `HP`, `HPT`, `HK`), `is_sample_data`, `geom` (Polygon) |
@@ -89,7 +89,9 @@ All tables have row level security. Money is integer rupiah. Weight is integer g
 
 A plot is verified when its latest `plot_checks` row has status `HIJAU`, or when the latest `reviews` row for that latest check has decision `lolos` or `lolos_catatan`. A geometry change creates a new check, so earlier decisions stop applying.
 
-The trigger `lot_items_eu_guard` refuses an insert into `lot_items` when the lot's market is `eu` and the delivery's plot is not verified, or when the farmer has no active consent for the lot's exporter. The error message is "Setoran dari kebun yang belum lolos tidak bisa masuk lot Eropa".
+The trigger `lot_items_eu_guard` refuses an insert into `lot_items` when the lot's market is `eu` and the delivery's plot is not verified, or when the farmer has no active consent for the lot's exporter. A delivery without a plot is also refused. The error message is "Setoran dari kebun yang belum lolos tidak bisa masuk lot Eropa".
+
+Two more triggers apply the same rule so it cannot be bypassed: `lots_eu_market_guard` refuses switching a lot to `eu` while it holds an ineligible delivery, and `deliveries_eu_guard` refuses changing the plot or farmer of a delivery that sits in an EU lot. Consent revoked after a delivery entered an EU lot does not remove it; the dossier step (L-03) re-checks eligibility.
 
 ## 4. Status Engine
 

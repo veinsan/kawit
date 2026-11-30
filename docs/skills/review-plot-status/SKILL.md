@@ -20,7 +20,7 @@ Plot status decides whether a farmer's coffee can enter an EU lot, so a wrong st
 4. Confirm the rule order is MERAH, then BIRU, then KUNING, then HIJAU, and that reason codes list every condition that holds.
 5. Confirm an analysis area of zero is rejected by validation before the engine runs.
 6. Run `cd apps/api && uv run pytest` and check that each case below is a test.
-7. For trigger changes, run the trigger cases against a local database.
+7. For trigger changes, run `pnpm dlx supabase test db` against the local database.
 
 ## Reason Codes
 
@@ -69,6 +69,9 @@ A point plot with a declared area above 4 ha is rejected by validation.
 | eu | Latest check MERAH, no review | Active | Refused |
 | eu | Latest check HIJAU | Revoked | Refused |
 | reguler | Latest check MERAH | Active | Insert accepted |
+| eu | Delivery has no plot | Active | Refused |
+
+Related guards, tested in `supabase/tests/eu_guard.test.sql`: switching a regular lot that holds an ineligible delivery to `eu` is refused, and changing the plot of a delivery inside an EU lot to an unverified plot is refused.
 
 ## Output
 

@@ -19,8 +19,8 @@ Proposed dates, awaiting the team's confirmation.
 
 | ID | Task | Status | Next step or verification |
 | --- | --- | --- | --- |
-| F-01 | Monorepo scaffold and CI | In progress | Local checks pass on 2026-11-30: web lint, typecheck, and build (Next.js 16.4.6); `uv run pytest` with one test; `GET /health` returns 200. Pending: first CI run on push, including the Docker image build, which was not run locally because Docker is not installed. |
-| F-02 | Schema, PostGIS, RLS, EU lot trigger | Pending | Waits for F-01. Needs a Supabase project. |
+| F-01 | Monorepo scaffold and CI | Done | Verified 2026-11-30: web lint, typecheck, and build (Next.js 16.4.6); `uv run pytest`; `GET /health` 200 locally; CI green on push, including the API image health check. |
+| F-02 | Schema, PostGIS, RLS, EU lot trigger | Done | Verified 2026-12-01 on local Supabase (CLI 3.4.0): three migrations apply on a fresh database; `supabase test db` passes 33 pgTAP assertions (RLS and every trigger case in the review skill). A mutation check (guard disabled, plot policy opened) fails the expected assertions. Pending: first run of the CI `db` job. Hosted Supabase project waits for Q-01. |
 | F-03 | Design tokens, fonts, app shell | Pending | Waits for F-01. |
 | F-04 | Email and demo sign-in | Pending | Waits for F-02. |
 | G-01 | Geoprep for the demo area | Pending | Waits for F-02. Needs the license checks in K-05 before public release. |
