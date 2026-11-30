@@ -1,4 +1,4 @@
-# Project Tasks: Buildify
+# Project Tasks: Kawit
 
 Status values: Pending, In progress, Blocked, Done.
 
@@ -8,50 +8,58 @@ Proposed dates, awaiting the team's confirmation.
 
 | Milestone | Date | Tasks |
 | --- | --- | --- |
-| Test page live in production | 5 December 2026 | F-01 to F-04, E-01, E-02, T-01 to T-05, Q-01 |
-| Pilots running | 6 to 12 December 2026 | G-02, G-03 |
-| Decision report complete | 12 December 2026 | D-01 to D-06, F-05, L-01 |
-| Quality and video | 13 to 17 December 2026 | Q-02 to Q-06, G-04, G-05 |
-| Submission | 18 December 2026, 23:59 WIB | G-06 |
+| Setup, data, and design | 30 November to 4 December 2026 | F-01 to F-04, G-01, G-02, K-01 to K-04 |
+| Core flow | 5 to 10 December 2026 | G-03, P-01, P-02, S-01, M-01, C-01, U-01 |
+| Review, lots, dossier, AI | 11 to 14 December 2026 | R-01, R-02, L-01 to L-04, A-01, W-01, Q-01 |
+| Feature freeze | 14 December 2026 | No new features after this date |
+| Quality, video, internal submission | 15 to 16 December 2026 | Q-02, Q-03, K-05, K-06, K-07 |
+| Buffer | 17 to 18 December 2026, 23:59 WIB | Final fixes only |
 
 ## Build Tasks
 
 | ID | Task | Status | Next step or verification |
 | --- | --- | --- | --- |
-| F-01 | Monorepo scaffold | Pending | Create `apps/web`, `apps/api`, `supabase/`. |
-| F-02 | Schema, RLS, seed | Pending | Waits for F-01. |
-| F-03 | Design tokens and app shell | Pending | Waits for F-01. |
-| F-04 | Email sign-in | Pending | Waits for F-02. |
-| E-01 | Products and cost lines | Pending | Waits for F-03 and F-04. |
-| E-02 | Experiment builder and publish | Pending | Waits for E-01. |
-| T-01 | Public test page and visits | Pending | Waits for E-02. |
-| T-02 | Reservation endpoint and form | Pending | Waits for T-01. |
-| T-03 | Share tools | Pending | Waits for T-01. |
-| T-04 | Live dashboard | Pending | Waits for T-02. |
-| T-05 | Order status management | Pending | Waits for T-04. |
-| Q-01 | Production deploy | Pending | Waits for T-05. Needs Vercel, Azure, and Supabase accounts. |
-| D-01 | Decision engine with pytest | Pending | Can start after F-01, in parallel with the web tasks. |
-| D-02 | Decision endpoint | Pending | Waits for D-01 and F-02. |
-| D-03 | Decision report UI | Pending | Waits for D-02. |
-| D-04 | AI draft and explanation | Pending | Waits for D-02 and E-02. Needs `OPENAI_API_KEY` and a model choice. |
-| D-05 | Outcome recording | Pending | Waits for D-03. |
-| D-06 | Simulation benchmark and methodology page | Pending | Waits for D-01. Needs confirmed parameter ranges. |
-| F-05 | Demo session | Pending | Waits for F-02 and D-03. |
-| L-01 | Landing page | Pending | Waits for F-03. |
-| Q-02 | CI workflow | Pending | Waits for F-01. |
-| Q-03 | Playwright main flow | Pending | Waits for D-03. |
-| Q-04 | Sentry | Pending | Waits for Q-01. |
-| Q-05 | Turnstile | Pending | Only if spam orders appear. |
-| Q-06 | Pre-submission check | Pending | Waits for all build tasks. |
+| F-01 | Monorepo scaffold and CI | Pending | Create `apps/web`, `apps/api`, `supabase/`, `tools/geoprep`. |
+| F-02 | Schema, PostGIS, RLS, EU lot trigger | Pending | Waits for F-01. Needs a Supabase project. |
+| F-03 | Design tokens, fonts, app shell | Pending | Waits for F-01. |
+| F-04 | Email and demo sign-in | Pending | Waits for F-02. |
+| G-01 | Geoprep for the demo area | Pending | Waits for F-02. Needs the license checks in K-05 before public release. |
+| G-02 | Status engine with pytest | Pending | Can start after F-01, in parallel with web tasks. |
+| G-03 | Plot check endpoint and desk measurement | Pending | Waits for G-01 and G-02. The Geo Lead picks the measurements for `/metodologi`. |
+| P-01 | Groups, farmers, consent, CSV import | Pending | Waits for F-04. |
+| P-02 | Plot editor and validation | Pending | Waits for P-01 and G-03. |
+| S-01 | Seed data | Pending | Waits for G-03 and P-01. |
+| M-01 | Risk map | Pending | Waits for G-01 and S-01. |
+| C-01 | Command center | Pending | Waits for S-01. |
+| U-01 | Farmer view | Pending | Waits for F-04 and S-01. |
+| R-01 | Review workspace and audit log | Pending | Waits for M-01. |
+| R-02 | Evidence requests and Realtime | Pending | Waits for R-01 and U-01. |
+| L-01 | Deliveries and lot builder | Pending | Waits for F-02 and S-01. |
+| L-02 | Lot flow diagram | Pending | Waits for L-01. |
+| L-03 | Dossier GeoJSON and print page | Pending | Waits for L-01. Needs TRACES property names from K-05. |
+| L-04 | QR and public origin page | Pending | Waits for L-03. |
+| A-01 | AI summary and farmer message | Pending | Waits for G-03 and R-02. Needs `OPENAI_API_KEY` and a model choice. |
+| W-01 | Landing page and methodology page | Pending | Waits for G-03 and F-03. |
+| Q-01 | Production deploy | Pending | Waits for F-04 and G-03. Needs Vercel, Azure, and Supabase accounts. |
+| Q-02 | Playwright demo flow and Sentry | Pending | Waits for Q-01, L-04, A-01. |
+| Q-03 | Mobile and performance pass | Pending | Waits for Q-02. |
 
 ## Competition Tasks
 
 | ID | Task | Status | Next step or verification |
 | --- | --- | --- | --- |
-| G-00 | Eligibility and originality of the MK3017 work | Done | The team confirmed it. |
-| G-01 | Register the team (wave II closes 17 December 2026, Rp85.000) | Pending | Team registers on techcomfest.ukmpcc.org. |
-| G-02 | Recruit 2 to 3 Bandung home bakeries for pilots | Pending | Team contacts sellers from its own network. |
-| G-03 | Run pilot experiments on production | Pending | Waits for Q-01 and G-02. |
-| G-04 | Verify the BPS figure and competitor list | Pending | See `BUSINESS.md`, Pending Verification. |
-| G-05 | Demo video: script, recording, upload to Google Drive with viewer access | Pending | Waits for D-03 and G-03. |
-| G-06 | Submit video link, hosted web link, and GitHub link | Pending | Deadline 18 December 2026, 23:59 WIB. |
+| K-01 | Register in wave II before 17 December 2026 (Rp85.000) | Pending | The team names three members and a team name. |
+| K-02 | Registration PDF `WebApplication-NamaTim.pdf`: student cards, active student letters, twibbon and follow screenshots | Pending | Each member uploads the twibbon and follows @techcomfest. |
+| K-03 | Confirm the meaning and register of "Kawit" | Pending | Ask a Sundanese speaker or lecturer. Backup names: Galeuh, Patali, Purwa, Tilas. |
+| K-04 | Ask the organizer whether shadcn/ui counts as a template | Pending | Contact the Web App liaison listed in the rulebook. |
+| K-05 | Verify open facts: 2026 EUDR country review, TRACES GeoJSON fields, JRC and forestry layer licenses, imagery license, legality documents for Perhutani land | Pending | Record each answer in `docs/BUSINESS.md` or `docs/ARCHITECTURE.md`. |
+| K-06 | Demo video, about three minutes | Pending | Script follows the demo story in `docs/BUSINESS.md` section 15. Upload to Google Drive with viewer access. |
+| K-07 | Submit hosted link, GitHub link, and video link | Pending | Internal target 16 December 2026. Final deadline 18 December 2026, 23:59 WIB. |
+
+## Decisions Pending
+
+- Pending: the team confirms the status engine thresholds in `docs/ARCHITECTURE.md` section 4.2.
+- Pending: the AI Lead picks the OpenAI model.
+- Pending: the Frontend Lead confirms the palette and fonts in `docs/DESIGN.md`.
+- Pending: the team confirms the Supabase and Azure regions.
+- Pending: the team confirms the milestone dates above.

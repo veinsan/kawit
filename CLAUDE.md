@@ -1,18 +1,20 @@
-# CLAUDE.md: Buildify
+# CLAUDE.md: Kawit
 
-Buildify is a web app for home bakery, dessert, and snack owners in Bandung. An owner publishes a test page for a new product, collects real reservations from WhatsApp and Instagram buyers, and gets a recommended batch size with expected profit and probability of loss. It is the team's entry for the Techcomfest 2027 Web Application Competition, due 18 December 2026, 23:59 WIB.
+Kawit is a web app for small coffee exporters in Kabupaten Bandung and their smallholder suppliers. The exporter maps supplier plots, checks each plot against preprocessed satellite forest data, reviews flagged plots with farmer evidence (including shade coffee on Perhutani forest land, status BIRU), blocks unverified deliveries from EU lots, and exports an EUDR dossier per lot. Farmers use a simple phone view to see plot status, send evidence, and manage consent. It is the team's entry for the Techcomfest 2027 Web Application Competition, due 18 December 2026, 23:59 WIB.
+
+The GitHub repository is `veinsan/kawit`, which was named `buildify` before 30 November 2026. Files in the repository root named `Buildify_*` and `Kawit_Konsep_*` are earlier briefs. The documents in `docs/` replace them.
 
 ## Documents
 
 | File | Use it for |
 | --- | --- |
 | `docs/PRD.md` | Scope, user stories, acceptance criteria |
-| `docs/BUSINESS.md` | Frozen business decisions for copy and pitch |
-| `docs/ARCHITECTURE.md` | Stack, data model, API, decision engine spec, implementation steps |
+| `docs/BUSINESS.md` | Frozen business decisions, sources, demo story |
+| `docs/ARCHITECTURE.md` | Stack, data model, status engine, API, implementation steps |
 | `docs/DESIGN.md` | Design tokens and visual rules |
 | `docs/TODO.md` | Task status |
 | `docs/WORKFLOW.md` | When to proceed, when to ask, definition of done |
-| `docs/skills/review-decision-engine/SKILL.md` | Review procedure for engine changes |
+| `docs/skills/review-plot-status/SKILL.md` | Review procedure for status engine and EU lot rule changes |
 
 ## Tech Stack
 
@@ -20,22 +22,25 @@ Buildify is a web app for home bakery, dessert, and snack owners in Bandung. An 
 | --- | --- |
 | Next.js | App Router, in `apps/web`. Version pinned in `package.json` at F-01. |
 | TypeScript | Strict mode |
-| Tailwind CSS and shadcn/ui | Styling and base components |
-| Recharts | Charts |
+| Tailwind CSS v4 and shadcn/ui | Styling and base components. shadcn/ui use waits on task K-04. |
+| MapLibre GL JS and terra-draw | Maps and plot drawing |
+| Recharts | Charts and the lot flow Sankey diagram |
+| qrcode | QR images for lots |
 | supabase-js and `@supabase/ssr` | Owner data access, auth, Realtime |
 | FastAPI | API in `apps/api`, Python 3.12 |
-| NumPy | Decision engine simulation |
-| OpenAI Python SDK | AI draft and explanation, model from `OPENAI_MODEL` |
-| Supabase | Postgres, Auth, Realtime, Storage |
+| psycopg 3 and shapely | PostGIS queries and geometry validation |
+| OpenAI Python SDK | Reviewer summary and farmer message, model from `OPENAI_MODEL` |
+| Supabase | Postgres with PostGIS, Auth, Storage, Realtime |
+| rasterio and numpy | One-off data preprocessing in `tools/geoprep` |
 | pnpm | Node package manager and script runner |
 | uv | Python package manager and runner |
 | Vitest, Playwright, pytest | Tests |
 | Sentry | Error and performance monitoring |
-| Vercel and Azure Container Apps | Web and API hosting |
+| Vercel, Azure Container Apps, GitHub Actions | Web hosting, API hosting with Docker, CI |
 
 ## Design System
 
-Tokens live in the YAML frontmatter of `docs/DESIGN.md`. `apps/web/tailwind.config.ts` (or the Tailwind v4 theme in `apps/web/app/globals.css`) mirrors them. When a token changes, update `docs/DESIGN.md` and the Tailwind theme in the same change.
+Tokens live in the YAML frontmatter of `docs/DESIGN.md`. The Tailwind v4 theme in `apps/web/app/globals.css` mirrors them. When a token changes, update `docs/DESIGN.md` and `globals.css` in the same change. Status colors, labels, and icons come from one component, `apps/web/components/status-badge.tsx`.
 
 ## Project Structure
 
@@ -43,39 +48,46 @@ Planned layout, created in F-01:
 
 ```text
 apps/
-  web/                    # Next.js app
+  web/                      # Next.js app
     app/
-      (public)/           # Landing page, /metodologi
-      (owner)/            # Signed-in owner screens: products, experiments, dashboard, decision
-      t/[slug]/           # Public test page for buyers
-    components/           # Shared UI components
-    lib/                  # Supabase clients, API client, formatters
-    middleware.ts         # Visitor ID cookie and auth session refresh
-  api/                    # FastAPI service
+      (public)/             # Landing page, /metodologi, login
+      (exporter)/           # Command center, map, review, farmers, lots, dossier print page
+      (farmer)/             # Kebunku, Setoran, Izin Data, Pesan
+      l/[slug]/             # Public origin page opened from the QR code
+      globals.css           # Tailwind theme mirroring docs/DESIGN.md
+    components/             # Shared UI components, including map and status badge
+    lib/                    # Supabase clients, API client, formatters
+    middleware.ts           # Auth session refresh and role routing
+  api/                      # FastAPI service
     app/
-      engine/             # Pure decision engine, no I/O
-      routes/             # Endpoint modules
-      ai/                 # OpenAI prompts, number check, template fallback
-      db.py               # Postgres access
-    benchmark/            # Simulation benchmark script and results.json
+      engine/               # Pure status engine, no I/O
+      routes/               # Endpoint modules
+      geo/                  # Geometry validation and PostGIS measurement queries
+      ai/                   # OpenAI prompts, number check, template fallback
+      db.py                 # Postgres access
+    benchmark/              # Desk measurement script and results.json
     tests/
     Dockerfile
 supabase/
-  migrations/             # Schema and RLS policies
-  seed.sql                # Demo data
-docs/                     # Project documents
-.github/workflows/        # CI and API deploy
+  migrations/               # Schema, PostGIS, RLS policies, lot_items_eu_guard trigger
+  seed.sql                  # Demo data
+tools/
+  geoprep/                  # Raster download, clip, vectorize, load scripts
+docs/                       # Project documents
+.github/workflows/          # CI and API deploy
 ```
 
 ## Code Conventions
 
 - TypeScript strict, no `any`. Functional React components with typed props.
 - Use the `@/` import alias for `apps/web`.
-- Server components by default. Add `"use client"` only for interactive parts.
-- Money is an integer number of rupiah everywhere. Format it with one helper in `apps/web/lib/format.ts` as `Rp29.000`.
+- Server components by default. Add `"use client"` only for interactive parts such as maps and forms.
+- Money is an integer number of rupiah. Weight is an integer number of grams. Area is hectares with four decimals. Format all three with helpers in `apps/web/lib/format.ts` (`Rp110.000`, `1.250 kg`, `0,8500 ha`).
+- Coordinates are WGS84 longitude and latitude with six decimal places.
 - Interface text is Indonesian. Code, comments, and documents are English.
 - Python uses type hints and Pydantic models for every request and response.
 - The engine in `apps/api/app/engine/` takes plain values and returns plain values. It never reads the database, the network, or the clock.
+- Plot status comes only from the engine. The AI, the seed file, and the web never set a status.
 - If a request is ambiguous, ask what it means before coding.
 
 ## Features
@@ -85,14 +97,17 @@ None built yet. Planned features are listed in `docs/PRD.md` and tracked in `doc
 ## Do Not
 
 - Do not use npm or yarn. Use pnpm for Node and uv for Python.
-- Do not add dependencies outside the stack table without asking.
-- Do not expose `SUPABASE_SERVICE_ROLE_KEY` or `OPENAI_API_KEY` to the web app. Only `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, and `NEXT_PUBLIC_API_URL` reach the browser.
-- Do not let anonymous buyers write to Supabase directly. Buyer writes go through `/public/*` in the API.
-- Do not send buyer names or WhatsApp numbers to OpenAI, Sentry, or logs.
-- Do not let the AI produce or alter numbers. Numbers come from the engine.
+- Do not add dependencies outside the stack table without asking. Vercel AI SDK, LangGraph, pgvector, OpenTelemetry, Kubernetes, and Terraform are out of the stack until the team adds them.
+- Do not expose `SUPABASE_SERVICE_ROLE_KEY`, `SUPABASE_JWT_SECRET`, `DATABASE_URL`, or `OPENAI_API_KEY` to the web app. Only `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, and `NEXT_PUBLIC_API_URL` reach the browser.
+- Do not let anonymous users read Supabase directly. Public lot data goes through `GET /public/lots/{public_slug}`.
+- Do not send farmer names, phone numbers, or exact coordinates to OpenAI, Sentry, or logs, or show them on public pages.
+- Do not let the AI produce or alter numbers or statuses.
+- Do not call an external API in the main demo flow. Reference layers come from PostGIS and Supabase Storage.
 - Do not create a table without row level security.
+- Do not change a status threshold or rule without the team's approval and the `review-plot-status` procedure.
 - Do not add model training or machine learning without the team's guidance.
-- Do not commit `.env`, `.env.local`, or any file with real keys.
+- Do not commit `.env`, `.env.local`, raw raster downloads, or any file with real keys.
+- Do not use website builders or page templates. The rulebook forbids them.
 
 ## Testing
 
@@ -110,7 +125,7 @@ cd apps/api && uv run pytest
 
 ```bash
 pnpm --filter web build
-docker build -t buildify-api apps/api
+docker build -t kawit-api apps/api
 ```
 
 A successful web build reports zero TypeScript errors. A successful API image starts and returns 200 on `GET /health`.
@@ -124,6 +139,4 @@ Provide the commands in this order, with values that match the task:
 1. `git add -- <changed-file-path>`
 2. `git diff --cached`
 3. `git commit -m "<commit-message>"`
-4. `git push <remote> <branch>`
-
-The repository is not initialized yet. Mark the remote and branch as values for the user to fill in until it is.
+4. `git push origin main`
