@@ -2,7 +2,7 @@
 
 Kawit is a web app for small coffee exporters in Kabupaten Bandung and their smallholder suppliers. The exporter maps supplier plots, checks each plot against preprocessed satellite forest data, reviews flagged plots with farmer evidence (including shade coffee on Perhutani forest land, status BIRU), blocks unverified deliveries from EU lots, and exports an EUDR dossier per lot. Farmers use a simple phone view to see plot status, send evidence, and manage consent. It is the team's entry for the Techcomfest 2027 Web Application Competition, due 18 December 2026, 23:59 WIB.
 
-The GitHub repository is `veinsan/kawit`, which was named `buildify` before 30 November 2026. Files in the repository root named `Buildify_*` and `Kawit_Konsep_*` are earlier briefs. The documents in `docs/` replace them.
+The GitHub repository is `veinsan/kawit`, which was named `buildify` before 30 November 2026. The documents in `docs/` are the source of truth for the project.
 
 ## Documents
 
