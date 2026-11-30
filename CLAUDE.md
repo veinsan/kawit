@@ -20,7 +20,7 @@ The GitHub repository is `veinsan/kawit`, which was named `buildify` before 30 N
 
 | Tool | Version or role |
 | --- | --- |
-| Next.js | App Router, in `apps/web`. Version pinned in `package.json` at F-01. |
+| Next.js | 16.4.6, App Router, in `apps/web`, React 19.3 |
 | TypeScript | Strict mode |
 | Tailwind CSS v4 and shadcn/ui | Styling and base components. shadcn/ui use waits on task K-04. |
 | MapLibre GL JS and terra-draw | Maps and plot drawing |
@@ -111,7 +111,7 @@ None built yet. Planned features are listed in `docs/PRD.md` and tracked in `doc
 
 ## Testing
 
-Planned commands, available after F-01 and Q-02:
+Lint, typecheck, build, and pytest work since F-01. Vitest and Playwright arrive in Q-02.
 
 ```bash
 pnpm --filter web lint
