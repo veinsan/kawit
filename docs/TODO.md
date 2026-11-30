@@ -24,7 +24,7 @@ Proposed dates, awaiting the team's confirmation.
 | F-03 | Design tokens, fonts, app shell | Pending | Waits for F-01. |
 | F-04 | Email and demo sign-in | Pending | Waits for F-02. |
 | G-01 | Geoprep for the demo area | Pending | Waits for F-02. Needs the license checks in K-05 before public release. |
-| G-02 | Status engine with pytest | Pending | Can start after F-01, in parallel with web tasks. |
+| G-02 | Status engine with pytest | Done | Verified 2026-12-01: `apps/api/app/engine/` passes cases A to K, both point radius cases, and the 4 ha point rejection in `uv run pytest` (22 tests). Review-plot-status procedure steps 1 to 6 checked; a mutation check (boundary operators, rule order) fails the expected tests. Thresholds are still proposals awaiting the team. |
 | G-03 | Plot check endpoint and desk measurement | Pending | Waits for G-01 and G-02. The Geo Lead picks the measurements for `/metodologi`. |
 | P-01 | Groups, farmers, consent, CSV import | Pending | Waits for F-04. |
 | P-02 | Plot editor and validation | Pending | Waits for P-01 and G-03. |
