@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import { CheckFacts } from "@/components/check-facts";
 import { StatusBadge } from "@/components/status-badge";
 import { formatDate, formatHa, formatKg } from "@/lib/format";
 import { REASON_TEXT } from "@/lib/reasons";
@@ -72,22 +73,7 @@ export function PlotSidePanel({ plotId, onClose }: { plotId: string; onClose: ()
           {latest && (
             <section className="flex flex-col gap-xs">
               <h3 className="text-h2">Hasil cek terakhir</h3>
-              <dl className="grid grid-cols-[1fr_auto] gap-x-md gap-y-xs text-small">
-                <dt className="text-muted">Luas analisis</dt>
-                <dd className="text-right tabular-nums">{formatHa(latest.analysisAreaHa)}</dd>
-                <dt className="text-muted">Hutan 2020</dt>
-                <dd className="text-right tabular-nums">{formatHa(latest.forest2020Ha)}</dd>
-                <dt className="text-muted">Kawasan hutan</dt>
-                <dd className="text-right tabular-nums">{formatHa(latest.estateOverlapHa)}</dd>
-                {Object.entries(latest.lossByYear).map(([year, ha]) => (
-                  <div key={year} className="contents">
-                    <dt className="text-muted">Kehilangan {year}</dt>
-                    <dd className="text-right tabular-nums">{formatHa(ha)}</dd>
-                  </div>
-                ))}
-                <dt className="font-semibold">Kehilangan 2021–2025</dt>
-                <dd className="text-right font-semibold tabular-nums">{formatHa(latest.lossTotalHa)}</dd>
-              </dl>
+              <CheckFacts check={latest} />
               <p className="text-small text-muted">
                 Luas dinyatakan {formatHa(panel.declaredAreaHa)}, {panel.isPolygon ? "poligon" : "titik"}. Setoran musim
                 ini {formatKg(panel.deliveredGrams)}.
@@ -108,6 +94,14 @@ export function PlotSidePanel({ plotId, onClose }: { plotId: string; onClose: ()
           </section>
 
           <div className="mt-auto flex flex-col gap-sm">
+            {latest && latest.status !== "HIJAU" && (
+              <Link
+                href={`/eksportir/review/${panel.id}`}
+                className="min-h-[40px] rounded-md bg-primary px-md py-sm text-center font-semibold text-on-primary hover:bg-primary-hover"
+              >
+                Buka review
+              </Link>
+            )}
             <Link
               href={`/eksportir/kebun/${panel.id}`}
               className="min-h-[40px] rounded-md border border-primary px-md py-sm text-center font-semibold text-primary hover:bg-primary-soft"

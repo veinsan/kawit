@@ -90,6 +90,8 @@ All tables have row level security. Money is integer rupiah. Weight is integer g
 
 A plot is verified when its latest `plot_checks` row has status `HIJAU`, or when the latest `reviews` row for that latest check has decision `lolos` or `lolos_catatan`. A geometry change creates a new check, so earlier decisions stop applying.
 
+Every insert into `reviews` fires `reviews_audit`, which writes an `audit_logs` row (`action = review.decision`, `entity = plot`, detail with check, decision, reason, and reviewed status) in the same transaction, so no client path records a decision without its audit row (migration `20261202000001`).
+
 The trigger `lot_items_eu_guard` refuses an insert into `lot_items` when the lot's market is `eu` and the delivery's plot is not verified, or when the farmer has no active consent for the lot's exporter. A delivery without a plot is also refused. The error message is "Setoran dari kebun yang belum lolos tidak bisa masuk lot Eropa".
 
 Two more triggers apply the same rule so it cannot be bypassed: `lots_eu_market_guard` refuses switching a lot to `eu` while it holds an ineligible delivery, and `deliveries_eu_guard` refuses changing the plot or farmer of a delivery that sits in an EU lot. Consent revoked after a delivery entered an EU lot does not remove it; the dossier step (L-03) re-checks eligibility.

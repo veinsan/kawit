@@ -9,21 +9,28 @@ maplibregl.setWorkerUrl(
 
 export const DEMO_CENTER: [number, number] = [107.655, -7.175];
 
-const EOX_CREDIT =
-  '<a href="https://s2maps.eu" target="_blank" rel="noopener">Sentinel-2 cloudless</a> by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2024), CC BY-NC-SA 4.0';
+export type ImageryYear = 2020 | 2024;
+
+function eoxCredit(year: ImageryYear): string {
+  return `<a href="https://s2maps.eu" target="_blank" rel="noopener">Sentinel-2 cloudless</a> by EOX IT Services GmbH (Contains modified Copernicus Sentinel data ${year}), CC BY-NC-SA 4.0`;
+}
 
 export function token(name: string): string {
   // MapLibre needs literal colors; read them from the Tailwind theme so DESIGN.md stays the source.
   return getComputedStyle(document.documentElement).getPropertyValue(`--color-${name}`).trim();
 }
 
-export function createBaseMap(container: HTMLElement, references: ReferenceUrls | null): maplibregl.Map {
+export function createBaseMap(
+  container: HTMLElement,
+  references: ReferenceUrls | null,
+  year: ImageryYear = 2024,
+): maplibregl.Map {
   const map = new maplibregl.Map({
     container,
     center: DEMO_CENTER,
     zoom: 11,
     // Image sources carry no attribution field, so the EOX credit (required by its licence) sits here.
-    attributionControl: { compact: true, customAttribution: references ? EOX_CREDIT : undefined },
+    attributionControl: { compact: true, customAttribution: references ? eoxCredit(year) : undefined },
     style: {
       version: 8,
       sources: {},
@@ -31,11 +38,22 @@ export function createBaseMap(container: HTMLElement, references: ReferenceUrls 
     },
   });
   map.addControl(new maplibregl.NavigationControl({ showCompass: false }), "top-right");
+  // On small maps the open credit box covers the plot; start it folded behind its (i) button.
+  // "idle", not "load": the control re-opens itself while the first sources load.
+  map.once("idle", () => {
+    if (container.clientWidth < 640) {
+      container.querySelector(".maplibregl-ctrl-attrib")?.classList.remove("maplibregl-compact-show");
+    }
+  });
   return map;
 }
 
-/** Imagery, forest 2020, optional loss, forest estate, and the service area. Call after "load". */
-export function addReferenceLayers(map: maplibregl.Map, references: ReferenceUrls, options: { loss?: boolean } = {}) {
+/** Imagery, then forest 2020, optional loss, forest estate, and the service area. Call after "load". */
+export function addReferenceLayers(
+  map: maplibregl.Map,
+  references: ReferenceUrls,
+  options: { loss?: boolean; year?: ImageryYear; imageryOnly?: boolean } = {},
+) {
   const [west, south, east, north] = references.bounds;
   // Keep the view on the service area, where the imagery and reference layers exist.
   map.setMaxBounds([
@@ -44,7 +62,7 @@ export function addReferenceLayers(map: maplibregl.Map, references: ReferenceUrl
   ]);
   map.addSource("imagery", {
     type: "image",
-    url: references.imagery2024,
+    url: options.year === 2020 ? references.imagery2020 : references.imagery2024,
     coordinates: [
       [west, north],
       [east, north],
@@ -53,6 +71,7 @@ export function addReferenceLayers(map: maplibregl.Map, references: ReferenceUrl
     ],
   });
   map.addLayer({ id: "imagery", type: "raster", source: "imagery", paint: { "raster-fade-duration": 0 } });
+  if (options.imageryOnly) return;
 
   map.addSource("forest2020", { type: "geojson", data: references.forest2020, attribution: "Hutan 2020: JRC GFC2020 V4 (CC BY 4.0)" });
   map.addLayer({

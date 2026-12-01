@@ -5,6 +5,7 @@ const FILES = {
   forest2020: "forest2020.geojson",
   loss: "loss.geojson",
   forest_estate: "forest_estate.geojson",
+  imagery2020: "imagery2020.jpg",
   imagery2024: "imagery2024.jpg",
 } as const;
 
