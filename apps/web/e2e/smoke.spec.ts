@@ -1,0 +1,41 @@
+import { expect, test } from "@playwright/test";
+
+// Read-only: safe against the hosted app (E2E_BASE_URL). Every demo entry point a judge
+// can open renders without an error.
+
+test("landing and methodology pages explain the product", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.getByRole("heading", { name: "Setiap biji punya asal-usulnya." })).toBeVisible();
+  await page.getByRole("link", { name: "Metodologi", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Metodologi" })).toBeVisible();
+  await expect(page.getByText(/11 dari 11/)).toBeVisible();
+});
+
+test("demo exporter sees the command center, map, review queue, and lots", async ({ page }) => {
+  await page.goto("/masuk");
+  await page.getByRole("button", { name: "Masuk sebagai Eksportir" }).click();
+  await expect(page).toHaveURL(/\/eksportir$/);
+  await expect(page.getByText("Kebun terpetakan")).toBeVisible();
+  await expect(page.getByText("Antrean tugas")).toBeVisible();
+
+  await page.getByRole("link", { name: "Peta Risiko", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Peta Risiko" })).toBeVisible();
+  await page.getByRole("link", { name: "Review", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Review" })).toBeVisible();
+  await page.getByRole("link", { name: "Lot", exact: true }).click();
+  await expect(page.getByText("Alur setoran musim ini")).toBeVisible();
+});
+
+test("demo farmer sees plot cards on a phone", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  await page.goto("/masuk");
+  await page.getByRole("button", { name: "Masuk sebagai Petani" }).click();
+  await expect(page).toHaveURL(/\/petani\/kebunku$/);
+  await expect(page.getByRole("link", { name: "Saya sedang di kebun" }).first()).toBeVisible();
+  for (const tab of ["Setoran", "Izin Data", "Pesan"]) {
+    await page.getByRole("link", { name: tab, exact: true }).click();
+    await expect(page.getByRole("heading", { name: tab })).toBeVisible();
+  }
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+  expect(overflow).toBeLessThanOrEqual(0);
+});
