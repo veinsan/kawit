@@ -5,6 +5,8 @@ requires-python = ">=3.12,<3.13"
 dependencies = [
     "fastapi",
     "uvicorn[standard]",
+    "psycopg[binary]",
+    "shapely",
 ]
 
 [dependency-groups]

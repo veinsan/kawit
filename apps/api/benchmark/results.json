@@ -1,0 +1,33 @@
+{
+  "generated_at": "2026-12-01T08:26:22+00:00",
+  "data_version": "gfc2020-v4+hansen-gfc2025-v1.13+estate-sample@2026-12-01",
+  "plot_check": {
+    "calls": 100,
+    "p50_ms": 160,
+    "p95_ms": 208,
+    "max_ms": 228,
+    "note": "Local run: API, Supabase Auth, and Postgres on one laptop. Includes the Auth token check."
+  },
+  "demo_plot_statuses": {
+    "d0000000-0000-0000-0000-0000000000c1": "HIJAU",
+    "d0000000-0000-0000-0000-0000000000c2": "BIRU",
+    "d0000000-0000-0000-0000-0000000000c3": "KUNING",
+    "d0000000-0000-0000-0000-0000000000c4": "MERAH"
+  },
+  "desk": {
+    "demo_area_ha": 98660.3048,
+    "forest2020_ha": 23750.3363,
+    "forest2020_share_of_demo_area": 0.2407,
+    "loss_ha_by_year": {
+      "2021": 159.7037,
+      "2022": 91.3877,
+      "2023": 227.4113,
+      "2024": 231.2233,
+      "2025": 191.4521
+    },
+    "loss_total_ha_2021_2025": 901.1781,
+    "sample_forest_estate_ha": 9512.0239,
+    "sample_forest_estate_share_marked_forest": 0.1082,
+    "note": "Forest estate figures use the sample polygons (Data contoh), not the official layer."
+  }
+}

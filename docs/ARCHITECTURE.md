@@ -34,7 +34,7 @@ Not used, because the MVP has no need for them: Vercel AI SDK (no streaming chat
 ### 2.1 Components
 
 - **Web (`apps/web`):** all screens. Reads and writes owner data through supabase-js under row level security. Calls the API for plot checks, CSV import, dossiers, AI text, and the public lot page.
-- **API (`apps/api`):** FastAPI service. Verifies the Supabase JWT on every owner request. Runs PostGIS measurements, the status engine, dossier generation, and AI calls. Uses `DATABASE_URL` for Postgres and the service role key for Storage.
+- **API (`apps/api`):** FastAPI service. Verifies the caller's Supabase access token on every owner request by asking Supabase Auth (`GET /auth/v1/user`); Supabase signs tokens with ES256, and this avoids a crypto dependency. Reads owner data as the caller (`set local role authenticated` with the user's claims), so the RLS helpers decide access, then writes results as the table owner. Runs PostGIS measurements, the status engine, dossier generation, and AI calls. Uses `DATABASE_URL` for Postgres and the service role key for Storage.
 - **Status engine (`apps/api/app/engine/`):** pure Python. Takes measured areas and thresholds, returns a status and reason codes. It never reads the database, the network, or the clock.
 - **Database (`supabase/`):** schema, PostGIS reference layers, RLS policies, triggers, and seed data.
 - **Geoprep (`tools/geoprep`):** downloads and clips raster data, vectorizes it, and writes two outputs: full-resolution polygons loaded into PostGIS for measurement, and simplified GeoJSON uploaded to Supabase Storage for map display.
@@ -149,7 +149,7 @@ Pending: the team checks which documents prove legal coffee farming on Perhutani
 
 The demo area is the box lon 107.47 to 107.84, lat -7.33 to -7.02 around kecamatan Pangalengan, Kertasari, and Ibun, intersected with Kabupaten Bandung (98,638 ha). It covers parts of neighbouring kecamatan too. `tools/geoprep` writes `data_version` (dataset versions and preprocessing date), sources, licences, and the demo area into `ref_meta`; the API copies `data_version` into every `plot_checks` row.
 
-Run order: `uv run python download.py`, `uv run python prepare.py`, then `uv run python load.py` with `DATABASE_URL`, `SUPABASE_URL`, and `SUPABASE_SERVICE_ROLE_KEY` set. Display files go to the private Storage bucket `reference`, readable by signed-in users only.
+Run order: `uv run python download.py`, `uv run python prepare.py`, then `uv run python load.py` with `DATABASE_URL`, `SUPABASE_URL`, and `SUPABASE_SERVICE_ROLE_KEY` set. Display files go to the private Storage bucket `reference`, readable by signed-in users only. `supabase db reset` empties the reference tables and the bucket, so run `load.py` again after a reset.
 
 Display files are simplified GeoJSON, each under 3 MB gzipped. If a file exceeds that, the Geo Lead reduces the demo area before adding a vector tile format.
 
@@ -158,14 +158,14 @@ Display files are simplified GeoJSON, each under 3 MB gzipped. If a file exceeds
 | Method and path | Purpose |
 | --- | --- |
 | `GET /health` | Returns 200 |
-| `POST /plots/{id}/check` | Validates geometry, measures overlaps, runs the engine, stores and returns the check |
+| `POST /plots/{id}/check` | Validates geometry, measures overlaps, runs the engine, stores and returns the check. 401 without a valid token, 404 unless the caller is an exporter with active consent for the plot's farmer, 422 with the Indonesian rule message for invalid geometry, a plot outside the demo area, or an analysis area that rounds to zero, 503 when the reference layers are not loaded |
 | `POST /imports/csv` | Imports groups, farmers, and plots, returns accepted and rejected rows |
 | `POST /lots/{id}/dossier` | Builds the snapshot and GeoJSON for an EU lot, stores both, returns the dossier |
 | `POST /ai/plot-summary/{check_id}` | Returns the reviewer summary, cached in `ai_texts` |
 | `POST /ai/farmer-message/{request_id}` | Returns the plain farmer message, cached in `ai_texts` |
 | `GET /public/lots/{public_slug}` | Village, plot count, verification status, harvest season. No names, phones, or coordinates. |
 
-Geometry validation rules: WGS84 longitude and latitude, six decimal places, polygon closed and valid by shapely, no self-intersection, polygon required when declared area is above 4 ha, point or polygon must fall inside the demo area.
+Point plots are analysed with `ST_Buffer(geography, radius, 'quad_segs=64')`, which stays within 0.2 percent of the declared area. Geometry validation rules (`apps/api/app/geo/validate.py`): WGS84 longitude and latitude, six decimal places, polygon closed and valid by shapely, no self-intersection, polygon required when declared area is above 4 ha, point or polygon must fall inside the demo area.
 
 ### 6.1 Dossier
 
@@ -190,7 +190,7 @@ Geometry validation rules: WGS84 longitude and latitude, six decimal places, pol
 | `NEXT_PUBLIC_API_URL` | web | Yes |
 | `SUPABASE_URL` | api | No |
 | `SUPABASE_SERVICE_ROLE_KEY` | api | No |
-| `SUPABASE_JWT_SECRET` | api | No |
+| `WEB_ORIGINS` | api | No. Comma-separated web origins allowed by CORS |
 | `DATABASE_URL` | api | No |
 | `OPENAI_API_KEY` | api | No |
 | `OPENAI_MODEL` | api | No |

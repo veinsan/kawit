@@ -34,11 +34,30 @@ insert into public.farmer_groups (id, exporter_id, name, village, kecamatan) val
 insert into public.farmers (id, group_id, created_by_exporter, user_id, name, doc_status, is_demo) values
   ('d0000000-0000-0000-0000-0000000000f1', 'd0000000-0000-0000-0000-0000000000a1',
    'd0000000-0000-0000-0000-0000000000e1', 'd0000000-0000-0000-0000-000000000002',
-   'Pak Asep', 'lmdh', true);
+   'Pak Asep', 'lmdh', true),
+  ('d0000000-0000-0000-0000-0000000000f2', 'd0000000-0000-0000-0000-0000000000a1',
+   'd0000000-0000-0000-0000-0000000000e1', null, 'Ibu Euis', 'stdb', true),
+  ('d0000000-0000-0000-0000-0000000000f3', 'd0000000-0000-0000-0000-0000000000a1',
+   'd0000000-0000-0000-0000-0000000000e1', null, 'Pak Dadang', 'none', true);
 
 insert into public.profiles (id, role, exporter_id, farmer_id, display_name) values
   ('d0000000-0000-0000-0000-000000000001', 'exporter', 'd0000000-0000-0000-0000-0000000000e1', null, 'Raka Pradipta'),
   ('d0000000-0000-0000-0000-000000000002', 'farmer', null, 'd0000000-0000-0000-0000-0000000000f1', 'Pak Asep');
 
 insert into public.consents (farmer_id, exporter_id, method, granted_at) values
-  ('d0000000-0000-0000-0000-0000000000f1', 'd0000000-0000-0000-0000-0000000000e1', 'app', now());
+  ('d0000000-0000-0000-0000-0000000000f1', 'd0000000-0000-0000-0000-0000000000e1', 'app', now()),
+  ('d0000000-0000-0000-0000-0000000000f2', 'd0000000-0000-0000-0000-0000000000e1', 'paper_form', now()),
+  ('d0000000-0000-0000-0000-0000000000f3', 'd0000000-0000-0000-0000-0000000000e1', 'paper_form', now());
+
+-- Point plots of 0.5 ha. No status here: statuses come only from the engine via
+-- POST /plots/{id}/check. The locations were picked against the G-01 layers so the demo
+-- shows one plot per status (HIJAU, BIRU in the sample forest estate, KUNING, MERAH).
+insert into public.plots (id, farmer_id, label, geom, declared_area_ha) values
+  ('d0000000-0000-0000-0000-0000000000c1', 'd0000000-0000-0000-0000-0000000000f1',
+   'Kebun Cibeureum', 'SRID=4326;POINT(107.500000 -7.148000)', 0.5),
+  ('d0000000-0000-0000-0000-0000000000c2', 'd0000000-0000-0000-0000-0000000000f1',
+   'Kebun Leuweung Malabar', 'SRID=4326;POINT(107.596000 -7.272000)', 0.5),
+  ('d0000000-0000-0000-0000-0000000000c3', 'd0000000-0000-0000-0000-0000000000f2',
+   'Kebun Pasir Jambu', 'SRID=4326;POINT(107.604000 -7.300000)', 0.5),
+  ('d0000000-0000-0000-0000-0000000000c4', 'd0000000-0000-0000-0000-0000000000f3',
+   'Kebun Cikembang', 'SRID=4326;POINT(107.568000 -7.214000)', 0.5);
