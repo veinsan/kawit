@@ -1,0 +1,56 @@
+"use client";
+
+import "maplibre-gl/dist/maplibre-gl.css";
+import { useRouter } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
+import { addReferenceLayers, createBaseMap, statusColor, token } from "@/components/map/base-map";
+import { MapLoading } from "@/components/map/map-loading";
+import type { ReferenceUrls } from "@/lib/reference";
+import type { PlotFeatures } from "./peta/data";
+
+// Overview of every plot by status color. The full risk map opens on click.
+export function MiniMap({ references, points }: { references: ReferenceUrls | null; points: PlotFeatures["points"] }) {
+  const container = useRef<HTMLDivElement>(null);
+  const router = useRouter();
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    if (!container.current) return;
+    const map = createBaseMap(container.current, references);
+    map.scrollZoom.disable();
+    map.once("idle", () => setLoading(false));
+    map.on("load", () => {
+      if (references) addReferenceLayers(map, references, { imageryOnly: true });
+      const coords = points.features.map((f) => f.geometry.coordinates);
+      if (coords.length) {
+        const lons = coords.map((c) => c[0]);
+        const lats = coords.map((c) => c[1]);
+        map.fitBounds([[Math.min(...lons), Math.min(...lats)], [Math.max(...lons), Math.max(...lats)]], { padding: 24, duration: 0 });
+      }
+      map.addSource("plots", { type: "geojson", data: points });
+      map.addLayer({
+        id: "plots",
+        type: "circle",
+        source: "plots",
+        paint: {
+          "circle-color": statusColor(),
+          "circle-radius": 4,
+          "circle-stroke-color": token("surface"),
+          "circle-stroke-width": 1,
+        },
+      });
+    });
+    map.on("click", () => router.push("/eksportir/peta"));
+    map.getCanvas().style.cursor = "pointer";
+    return () => map.remove();
+    // Built once per page load; the data comes from the server render.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  return (
+    <div className="relative h-[320px] overflow-hidden rounded-md border border-border">
+      <div ref={container} className="h-full w-full" aria-label="Peta mini kebun, klik untuk membuka peta risiko" role="img" />
+      {loading && <MapLoading />}
+    </div>
+  );
+}

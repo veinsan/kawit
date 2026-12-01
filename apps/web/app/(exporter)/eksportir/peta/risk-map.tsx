@@ -3,7 +3,7 @@
 import "maplibre-gl/dist/maplibre-gl.css";
 import * as maplibregl from "maplibre-gl";
 import { useEffect, useRef, useState } from "react";
-import { addReferenceLayers, createBaseMap, token } from "@/components/map/base-map";
+import { addReferenceLayers, createBaseMap, statusColor, token } from "@/components/map/base-map";
 import { MapLoading } from "@/components/map/map-loading";
 import { STATUS_STYLES, StatusIcon, type PlotStatus } from "@/components/status-badge";
 import type { ReferenceUrls } from "@/lib/reference";
@@ -23,18 +23,6 @@ const PLOT_LAYERS = ["clusters", "plot-points", "plot-polygons-fill", "plot-poly
 const STATUSES: PlotStatus[] = ["HIJAU", "KUNING", "MERAH", "BIRU"];
 const FIRST_YEAR = 2020;
 const LAST_YEAR = 2025;
-
-function statusColor(): maplibregl.ExpressionSpecification {
-  return [
-    "match",
-    ["get", "status"],
-    "HIJAU", token("status-hijau"),
-    "KUNING", token("status-kuning"),
-    "MERAH", token("status-merah"),
-    "BIRU", token("status-biru"),
-    token("muted"),
-  ];
-}
 
 export function RiskMap({ references, plots }: { references: ReferenceUrls | null; plots: PlotFeatures }) {
   const container = useRef<HTMLDivElement>(null);

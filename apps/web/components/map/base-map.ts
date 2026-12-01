@@ -20,6 +20,19 @@ export function token(name: string): string {
   return getComputedStyle(document.documentElement).getPropertyValue(`--color-${name}`).trim();
 }
 
+/** Fill or stroke color of a plot from its "status" property, BELUM (not checked) in muted. */
+export function statusColor(): maplibregl.ExpressionSpecification {
+  return [
+    "match",
+    ["get", "status"],
+    "HIJAU", token("status-hijau"),
+    "KUNING", token("status-kuning"),
+    "MERAH", token("status-merah"),
+    "BIRU", token("status-biru"),
+    token("muted"),
+  ];
+}
+
 export function createBaseMap(
   container: HTMLElement,
   references: ReferenceUrls | null,
