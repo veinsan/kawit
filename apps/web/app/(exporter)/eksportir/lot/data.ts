@@ -8,6 +8,7 @@ export type LotSummary = {
   code: string;
   market: Market;
   harvestSeason: string | null;
+  publicSlug: string | null;
   deliveries: number;
   grams: number;
 };
@@ -17,6 +18,7 @@ type LotRow = {
   code: string;
   market: Market;
   harvest_season: string | null;
+  public_slug: string | null;
   lot_items: { deliveries: { weight_g: number } | null }[];
 };
 
@@ -24,7 +26,7 @@ export async function lotList(): Promise<LotSummary[]> {
   const supabase = await createClient();
   const { data } = await supabase
     .from("lots")
-    .select("id, code, market, harvest_season, lot_items(deliveries(weight_g))")
+    .select("id, code, market, harvest_season, public_slug, lot_items(deliveries(weight_g))")
     .order("code")
     .returns<LotRow[]>();
   return (data ?? []).map((lot) => ({
@@ -32,6 +34,7 @@ export async function lotList(): Promise<LotSummary[]> {
     code: lot.code,
     market: lot.market,
     harvestSeason: lot.harvest_season,
+    publicSlug: lot.public_slug,
     deliveries: lot.lot_items.length,
     grams: lot.lot_items.reduce((sum, item) => sum + (item.deliveries?.weight_g ?? 0), 0),
   }));

@@ -1,7 +1,9 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { LotQr } from "@/components/lot-qr";
 import { StatusBadge } from "@/components/status-badge";
+import { createClient } from "@/lib/supabase/server";
 import { DECISION_LABEL } from "@/lib/evidence";
 import { formatDate, formatHa, formatKg } from "@/lib/format";
 import { dossier } from "../../../dossier";
@@ -25,6 +27,8 @@ async function Dossier({ params }: { params: Promise<{ id: string; dossierId: st
   const d = await dossier(dossierId);
   if (!d || d.lot_id !== id) notFound();
   const s = d.snapshot;
+  const supabase = await createClient();
+  const { data: lotRow } = await supabase.from("lots").select("public_slug").eq("id", id).maybeSingle();
   const thresholds = s.thresholds[0] ?? {};
 
   return (
@@ -47,7 +51,8 @@ async function Dossier({ params }: { params: Promise<{ id: string; dossierId: st
           ᮊᮝᮤᮒ᮪
         </span>
 
-        <header className="flex flex-col gap-xs border-b-2 border-primary pb-sm">
+        <header className="flex items-start justify-between gap-md border-b-2 border-primary pb-sm">
+          <div className="flex flex-col gap-xs">
           <p className="font-semibold text-primary">Kawit · Dossier bukti kebun EUDR</p>
           <h1 className="text-h1">Lot {s.lot.code}</h1>
           <p>
@@ -57,6 +62,8 @@ async function Dossier({ params }: { params: Promise<{ id: string; dossierId: st
           <p className="text-muted">
             Lot Eropa · Musim panen {s.lot.harvest_season ?? "–"} · Dibuat {dateTime(s.generated_at)} WIB
           </p>
+          </div>
+          {lotRow?.public_slug && <LotQr slug={lotRow.public_slug} size={96} />}
         </header>
 
         <dl className="grid grid-cols-4 gap-sm">

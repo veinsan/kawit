@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { LotQr } from "@/components/lot-qr";
 import { formatDate, formatKg } from "@/lib/format";
 import { deliveries, lotList } from "../data";
 import { dossierList } from "../dossier";
@@ -68,6 +69,18 @@ async function Builder({ params }: { params: Promise<{ id: string }> }) {
         </p>
       </div>
       {lot.market === "eu" && <Dossiers lotId={lot.id} empty={lot.deliveries === 0} />}
+      {lot.publicSlug && (
+        <section className="flex flex-wrap items-start gap-lg rounded-md border border-border bg-surface p-md">
+          <LotQr slug={lot.publicSlug} download={`${lot.code}-qr.svg`} />
+          <div className="flex max-w-[480px] flex-col gap-xs">
+            <h2 className="text-h2">QR asal-usul</h2>
+            <p className="text-small text-muted">
+              Cetak di label karung. Pembeli memindai kode ini dan melihat desa, jumlah kebun, status verifikasi, dan masa
+              panen, tanpa nama petani atau titik kebun.
+            </p>
+          </div>
+        </section>
+      )}
       <LotBuilder lot={{ id: lot.id, market: lot.market }} rows={rows} regularLots={lots.filter((l) => l.market === "reguler")} />
       <p className="text-small text-muted">Kawit menyiapkan bukti. Keputusan kepatuhan EUDR ada di operator UE.</p>
     </>
