@@ -1,0 +1,11 @@
+[project]
+name = "kawit-geoprep"
+version = "0.1.0"
+description = "One-off preprocessing of reference forest layers for the Kawit demo area. Never deployed."
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "numpy",
+    "rasterio",
+    "shapely",
+    "psycopg[binary]",
+]
