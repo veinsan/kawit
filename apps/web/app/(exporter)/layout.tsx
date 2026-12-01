@@ -5,6 +5,7 @@ import { Nav, type NavItem } from "@/components/nav";
 const NAV: NavItem[] = [
   { href: "/eksportir", label: "Dasbor", exact: true },
   { href: "/eksportir/peta", label: "Peta Risiko" },
+  { href: "/eksportir/kebun", label: "Kebun" },
   { href: "/eksportir/review", label: "Review" },
   { href: "/eksportir/petani", label: "Petani" },
   { href: "/eksportir/lot", label: "Lot" },

@@ -1,8 +1,9 @@
 @import "tailwindcss";
 
-/* Mirrors the YAML frontmatter of docs/DESIGN.md. Change both in the same commit;
+/* Mirrors the YAML frontmatter of docs/DESIGN.md. Change both in the same commit; "static"
+   emits every token as a CSS variable, because the map reads colors at runtime.
    `pnpm --filter web check:tokens` fails when they drift. */
-@theme {
+@theme static {
   --color-*: initial;
   --color-primary: #1F4D3A;
   --color-primary-hover: #173B2C;

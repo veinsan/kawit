@@ -17,6 +17,17 @@ class GeometryError(ValueError):
     pass
 
 
+def round6(geom: Point | Polygon) -> Point | Polygon:
+    """Coordinates are stored with six decimals, so longer input values are rounded first."""
+    if isinstance(geom, Point):
+        return Point(round(geom.x, 6), round(geom.y, 6))
+    def ring(coords: object) -> list[tuple[float, float]]:
+        return [(round(x, 6), round(y, 6)) for x, y, *_ in coords]  # type: ignore[attr-defined]
+
+    # Holes are kept so the "no holes" rule still sees them.
+    return Polygon(ring(geom.exterior.coords), [ring(i.coords) for i in geom.interiors])
+
+
 def _six_decimals(value: float) -> bool:
     return abs(value - round(value, 6)) < 1e-9
 

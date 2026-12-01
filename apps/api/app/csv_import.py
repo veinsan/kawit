@@ -14,7 +14,7 @@ from shapely import Point, Polygon, from_wkt
 from shapely.errors import ShapelyError
 
 from app.engine.status import to_area
-from app.geo.validate import GeometryError, validate_plot
+from app.geo.validate import GeometryError, round6, validate_plot
 
 COLUMNS = [
     "kelompok", "desa", "kecamatan", "petani", "telepon", "dokumen",
@@ -56,13 +56,6 @@ def normalize_phone(raw: str) -> str | None:
     return digits if re.fullmatch(r"628\d{7,12}", digits) else None
 
 
-def _round6(geom: Point | Polygon) -> Point | Polygon:
-    """Coordinates are stored with six decimals, so longer spreadsheet values are rounded."""
-    if isinstance(geom, Point):
-        return Point(round(geom.x, 6), round(geom.y, 6))
-    return Polygon([(round(x, 6), round(y, 6)) for x, y, *_ in geom.exterior.coords])
-
-
 def _plot_geometry(cells: dict[str, str]) -> Point | Polygon:
     if cells["batas_wkt"]:
         try:
@@ -71,9 +64,9 @@ def _plot_geometry(cells: dict[str, str]) -> Point | Polygon:
             raise GeometryError("batas_wkt bukan WKT yang valid") from error
         if not isinstance(geom, Polygon):
             raise GeometryError("batas_wkt harus POLYGON")
-        return _round6(geom)
+        return round6(geom)
     try:
-        return _round6(Point(float(cells["bujur"]), float(cells["lintang"])))
+        return round6(Point(float(cells["bujur"]), float(cells["lintang"])))
     except ValueError as error:
         raise GeometryError("Isi bujur dan lintang, atau batas_wkt") from error
 

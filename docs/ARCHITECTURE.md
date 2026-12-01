@@ -9,7 +9,7 @@
 | --- | --- | --- |
 | Web framework | Next.js App Router, TypeScript strict | `apps/web`. Version pinned in `package.json` at F-01. |
 | Styling | Tailwind CSS v4, shadcn/ui | Pending: the team asks the organizer whether shadcn/ui counts as a template (task K-04). Fallback: hand-written components with the same tokens. |
-| Maps | MapLibre GL JS | Plot, reference, and imagery layers |
+| Maps | MapLibre GL JS 6 | Plot, reference, and imagery layers. The worker URL is set explicitly because Turbopack cannot follow MapLibre's runtime worker lookup. No basemap yet: the plot editor shows only our reference layers. Pending: the team picks a basemap for M-01 (no external API in the demo flow; EOX imagery is non-commercial) |
 | Map drawing | terra-draw with its MapLibre adapter | Point and polygon drawing and editing |
 | Charts | Recharts | KPI sparklines and the lot flow Sankey diagram |
 | QR codes | `qrcode` | QR image for each lot |
@@ -41,7 +41,7 @@ Not used, because the MVP has no need for them: Vercel AI SDK (no streaming chat
 
 ### 2.2 Data Flow
 
-1. The exporter saves a plot through supabase-js. The web then calls `POST /plots/{id}/check`.
+1. The exporter saves a plot with `POST /plots` or `PUT /plots/{id}`. The API writes it as the exporter (RLS), validates it, and runs the check in one transaction, so a rejected shape is never stored.
 2. The API validates the geometry, builds the analysis geometry, measures overlaps in PostGIS, calls the engine, and writes a `plot_checks` row.
 3. The web shows the status. The map reads plots from Supabase and reference layers from Storage.
 4. A reviewer requests evidence. The farmer view receives the request through Supabase Realtime. The farmer's upload writes an `evidence` row, which the review workspace receives through Realtime.
@@ -158,6 +158,8 @@ Display files are simplified GeoJSON, each under 3 MB gzipped. If a file exceeds
 | Method and path | Purpose |
 | --- | --- |
 | `GET /health` | Returns 200 |
+| `POST /plots` | Creates a plot for a consented farmer from GeoJSON (Point or Polygon), rounds coordinates to six decimals, validates, checks, and returns the plot id with its check. Any failure rolls the insert back: 403 without consent, 422 with the rule message |
+| `PUT /plots/{id}` | Replaces label, declared area, and geometry, then stores a new check, so earlier review decisions stop applying. A failure keeps the old geometry |
 | `POST /plots/{id}/check` | Validates geometry, measures overlaps, runs the engine, stores and returns the check. 401 without a valid token, 404 unless the caller is an exporter with active consent for the plot's farmer, 422 with the Indonesian rule message for invalid geometry, a plot outside the demo area, or an analysis area that rounds to zero, 503 when the reference layers are not loaded |
 | `POST /imports/csv` | Imports groups, farmers, and plots, returns accepted and rejected rows |
 | `POST /lots/{id}/dossier` | Builds the snapshot and GeoJSON for an EU lot, stores both, returns the dossier |
