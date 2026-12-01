@@ -80,7 +80,7 @@ All tables have row level security. Money is integer rupiah. Weight is integer g
 
 ### 3.1 Access Rules
 
-- An exporter reads and writes its own `farmer_groups`, `farmers`, `lots`, `deliveries`, `reviews`, and `evidence_requests`.
+- An exporter reads and writes its own `farmer_groups`, `farmers`, `lots`, `deliveries`, `reviews`, and `evidence_requests`. The `farmers` select policy checks `created_by_exporter` on the row itself, because a lookup through a stable function cannot see a row inserted by the same statement (migration `20261201000002`).
 - An exporter reads `plots`, `plot_checks`, `evidence`, and `farmer_private` only for farmers with an active consent row for that exporter (`granted_at` set and `revoked_at` null).
 - A farmer reads own `farmers`, `plots`, `plot_checks`, `deliveries`, `consents`, and `evidence_requests`, and writes own `evidence` and `consents`.
 - Reference tables are readable by signed-in users. Nobody writes them from the web.
@@ -173,6 +173,22 @@ Point plots are analysed with `ST_Buffer(geography, radius, 'quad_segs=64')`, wh
 - The snapshot holds lot code, plots with status and review decision, deliveries, data sources, thresholds, data limits, and the generation time.
 - The web print page `/lots/{id}/dossier` renders the snapshot with print CSS. The exporter saves it as PDF from the browser.
 - The farmer names in the GeoJSON are included only for farmers with active consent for that exporter.
+
+### 6.2 CSV Import
+
+`POST /imports/csv` takes a UTF-8 CSV body (`Content-Type: text/csv`, at most 1 MB and 2,000 rows) from a signed-in exporter. The web posts it from a server action with the session token. A sample file is at `apps/web/public/contoh-impor.csv`.
+
+| Column | Required | Rule |
+| --- | --- | --- |
+| `kelompok`, `desa`, `kecamatan` | Yes | A group is matched by name within the exporter; a new name creates the group |
+| `petani` | Yes | A farmer is matched by name within the group; a new name creates the farmer |
+| `telepon` | No | Indonesian mobile number, stored as `62...`. Needs `izin_kertas = ya` |
+| `dokumen` | No | `shm`, `stdb`, `lmdh`, `ps_permit`, or `none` (default) |
+| `izin_kertas` | No | `ya` records a paper consent form (`method = paper_form`) when none is active |
+| `kebun`, `luas_ha` | For a plot row | Plot label and declared area. A row without plot columns imports only the farmer |
+| `bujur`, `lintang` or `batas_wkt` | For a plot row | A point, or a `POLYGON` in WKT. Coordinates are rounded to six decimals, then the rules in section 6 apply |
+
+Each row runs in its own savepoint as the exporter, so RLS decides every write and a failed row leaves nothing behind. A plot needs `izin_kertas = ya`, because an exporter cannot store plots of a farmer without consent. A plot whose label already exists for that farmer is rejected, so re-importing a file creates no duplicates. Each new plot is checked at once. The response lists accepted rows with their status and rejected rows with their line number and reason.
 
 ## 7. AI
 

@@ -1,6 +1,6 @@
 -- RLS checks for F-02: consent gates exporter access, farmers see only their own data.
 begin;
-select plan(22);
+select plan(23);
 
 -- Fixture (as postgres) ------------------------------------------------------
 -- e1, e2 exporters; a1 signs in for e1, a2 for e2; b1, b2 sign in as farmers f1, f2.
@@ -64,6 +64,10 @@ select throws_ok(
   $$insert into public.plots (farmer_id, label, geom, declared_area_ha) values
     ('00000000-0000-0000-0000-0000000000f2', 'X', 'SRID=4326;POINT(107.57 -7.2)', 0.5)$$,
   '42501', null, 'e1 cannot add a plot for a farmer without consent');
+select lives_ok(
+  $$insert into public.farmers (created_by_exporter, name) values
+    ('00000000-0000-0000-0000-0000000000e1', 'Petani Baru') returning id$$,
+  'e1 creates a farmer and reads it back in the same statement');
 
 -- Exporter e2, no consent from anyone -------------------------------------------
 set local request.jwt.claims to '{"sub":"00000000-0000-0000-0000-0000000000a2","role":"authenticated"}';
