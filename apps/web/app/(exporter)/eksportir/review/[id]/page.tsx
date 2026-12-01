@@ -2,15 +2,24 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { CheckFacts } from "@/components/check-facts";
+import { LiveRefresh } from "@/components/live-refresh";
 import { StatusBadge } from "@/components/status-badge";
 import { DECISION_LABEL, EVIDENCE_CHECKLIST } from "@/lib/evidence";
+import { requestMessage } from "@/lib/evidence-request";
+import { REQUEST_STATUS } from "@/lib/farmer";
 import { formatDate, formatHa } from "@/lib/format";
 import { REASON_TEXT } from "@/lib/reasons";
 import { referenceUrls } from "@/lib/reference";
 import { DOC_LABEL } from "../../petani/labels";
 import { reviewDetail } from "../data";
 import { CompareMaps } from "./compare-maps";
+import { AiSummary } from "./ai-summary";
 import { DecisionForm } from "./decision-form";
+import { RequestForm } from "./request-form";
+
+function dateTime(iso: string): string {
+  return new Date(iso).toLocaleString("id-ID", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Asia/Jakarta" });
+}
 
 const card = "flex flex-col gap-sm rounded-md border border-border bg-surface p-md";
 
@@ -55,9 +64,20 @@ async function Workspace({ params }: { params: Promise<{ id: string }> }) {
             status={latest?.status ?? "KUNING"}
           />
 
+          {latest && latest.status !== "HIJAU" && (
+            <section className={card} aria-labelledby="ringkasan">
+              <h2 id="ringkasan" className="text-h2">
+                Ringkasan untuk reviewer
+              </h2>
+              <Suspense fallback={<p className="text-small text-muted">Menyusun ringkasan...</p>}>
+                <AiSummary checkId={latest.id} />
+              </Suspense>
+            </section>
+          )}
+
           {latest && (
             <div className="grid grid-cols-2 gap-lg">
-              <section className={card}>
+              <section id="hasil-cek" className={card}>
                 <h2 className="text-h2">Hasil cek</h2>
                 <ul className="flex list-disc flex-col gap-xs pl-md text-small">
                   {latest.reasonCodes.map((code) => (
@@ -91,10 +111,27 @@ async function Workspace({ params }: { params: Promise<{ id: string }> }) {
                 {plot.evidence.length === 0 ? (
                   <p className="text-small text-muted">Belum ada bukti yang dikirim petani.</p>
                 ) : (
-                  <ul className="text-small">
+                  <ul className="flex flex-col gap-sm text-small">
                     {plot.evidence.map((e) => (
-                      <li key={e.id}>
-                        {e.kind} · {formatDate(e.created_at)}
+                      <li key={e.id} className="flex gap-sm border-t border-border pt-sm first:border-t-0 first:pt-0">
+                        {e.photoUrl && (
+                          <a href={e.photoUrl} target="_blank" rel="noopener" className="shrink-0">
+                            {/* Signed Storage URL, which next/image would have to proxy. */}
+                            {/* eslint-disable-next-line @next/next/no-img-element */}
+                            <img src={e.photoUrl} alt="Foto kebun dari petani" className="size-[88px] rounded-md object-cover" />
+                          </a>
+                        )}
+                        <span className="flex flex-col gap-xs">
+                          <span className="font-semibold">{e.kind === "photo" ? "Foto kebun" : e.kind === "gps" ? "Lokasi GPS" : "Dokumen"}</span>
+                          <span className="text-muted">{dateTime(e.createdAt)} WIB{e.requestId && " · menjawab permintaan"}</span>
+                          {e.distanceM !== null && (
+                            // Over 100 m the photo was probably not taken in this plot; worth a question.
+                            <span className={`tabular-nums ${e.distanceM > 100 ? "font-semibold text-status-merah" : ""}`}>
+                              Diambil {Math.round(e.distanceM).toLocaleString("id-ID")} m dari titik kebun
+                              {e.accuracyM !== null && `, akurasi GPS ${Math.round(e.accuracyM)} m`}
+                            </span>
+                          )}
+                        </span>
                       </li>
                     ))}
                   </ul>
@@ -105,9 +142,37 @@ async function Workspace({ params }: { params: Promise<{ id: string }> }) {
         </div>
 
         <aside className="col-span-12 flex flex-col gap-lg xl:col-span-4">
+          <LiveRefresh
+            channel={`review-${plot.id}`}
+            sources={[
+              { table: "evidence", filter: `plot_id=eq.${plot.id}` },
+              { table: "evidence_requests", filter: `plot_id=eq.${plot.id}` },
+            ]}
+            notice="Ada kabar baru dari petani. Halaman sudah diperbarui."
+          />
           {latest && latest.status !== "HIJAU" && (
             <section className={card}>
               <DecisionForm plotId={plot.id} checkId={latest.id} />
+            </section>
+          )}
+          {latest && latest.status !== "HIJAU" && (
+            <section className={card}>
+              <RequestForm plotId={plot.id} template={requestMessage(plot.label, EVIDENCE_CHECKLIST[latest.status])} />
+              {plot.requests.length > 0 && (
+                <ol className="flex flex-col gap-sm border-t border-border pt-sm text-small">
+                  {plot.requests.map((r) => (
+                    <li key={r.id} className="flex flex-col gap-xs">
+                      <span className="flex justify-between gap-sm">
+                        <span className={r.status === "terkirim" ? "font-semibold text-status-kuning" : "font-semibold text-primary"}>
+                          {REQUEST_STATUS[r.status] ?? r.status}
+                        </span>
+                        <span className="tabular-nums text-muted">{dateTime(r.createdAt)}</span>
+                      </span>
+                      <span className="line-clamp-2 text-muted">{r.message}</span>
+                    </li>
+                  ))}
+                </ol>
+              )}
             </section>
           )}
           <section className={card}>
