@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Kawit mark: a coffee bean on coffee-leaf green (docs/DESIGN.md primary, background, brand-cherry). -->
+  <rect width="64" height="64" rx="14" fill="#1F4D3A"/>
+  <ellipse cx="32" cy="32" rx="15" ry="21" transform="rotate(-28 32 32)" fill="#F6F0E4"/>
+  <path d="M25 15c6 8 8 26 13 34" fill="none" stroke="#8E1F24" stroke-width="4" stroke-linecap="round"/>
+</svg>
