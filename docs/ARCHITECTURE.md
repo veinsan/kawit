@@ -192,6 +192,7 @@ Geometry validation rules: WGS84 longitude and latitude, six decimal places, pol
 | `OPENAI_API_KEY` | api | No |
 | `OPENAI_MODEL` | api | No |
 | `SENTRY_DSN` | web and api | Web uses the public DSN only |
+| `DEMO_PASSWORD` | web server actions | No. Password of the demo users; `kawit-demo-lokal` from `supabase/seed.sql` locally, a secret on the hosted project. |
 
 ## 9. Implementation Plan
 

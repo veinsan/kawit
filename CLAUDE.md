@@ -57,7 +57,7 @@ apps/
       globals.css           # Tailwind theme mirroring docs/DESIGN.md
     components/             # Shared UI components, including map and status badge
     lib/                    # Supabase clients, API client, formatters
-    middleware.ts           # Auth session refresh and role routing
+    proxy.ts                # Auth session refresh and role routing (Next 16 renamed middleware.ts)
   api/                      # FastAPI service
     app/
       engine/               # Pure status engine, no I/O
@@ -98,7 +98,7 @@ None built yet. Planned features are listed in `docs/PRD.md` and tracked in `doc
 
 - Do not use npm or yarn. Use pnpm for Node and uv for Python.
 - Do not add dependencies outside the stack table without asking. Vercel AI SDK, LangGraph, pgvector, OpenTelemetry, Kubernetes, and Terraform are out of the stack until the team adds them.
-- Do not expose `SUPABASE_SERVICE_ROLE_KEY`, `SUPABASE_JWT_SECRET`, `DATABASE_URL`, or `OPENAI_API_KEY` to the web app. Only `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, and `NEXT_PUBLIC_API_URL` reach the browser.
+- Do not expose `SUPABASE_SERVICE_ROLE_KEY`, `SUPABASE_JWT_SECRET`, `DATABASE_URL`, `OPENAI_API_KEY`, or `DEMO_PASSWORD` to the browser. `DEMO_PASSWORD` is read only by the sign-in server action. Only `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, and `NEXT_PUBLIC_API_URL` reach the browser.
 - Do not let anonymous users read Supabase directly. Public lot data goes through `GET /public/lots/{public_slug}`.
 - Do not send farmer names, phone numbers, or exact coordinates to OpenAI, Sentry, or logs, or show them on public pages.
 - Do not let the AI produce or alter numbers or statuses.

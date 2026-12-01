@@ -1,3 +1,4 @@
+import { signOut } from "@/app/(public)/masuk/actions";
 import { Logo } from "@/components/logo";
 import { Nav, type NavItem } from "@/components/nav";
 
@@ -21,7 +22,12 @@ export default function ExporterLayout({ children }: LayoutProps<"/">) {
           itemClass="rounded-md px-sm py-sm font-medium text-ink hover:bg-primary-soft"
           activeClass="bg-primary-soft text-primary"
         />
-        <p className="mt-auto text-small text-muted">
+        <form action={signOut} className="mt-auto">
+          <button className="w-full rounded-md px-sm py-sm text-left font-medium text-muted hover:bg-primary-soft hover:text-ink">
+            Keluar
+          </button>
+        </form>
+        <p className="text-small text-muted">
           Kawit menyiapkan bukti. Keputusan kepatuhan EUDR ada di operator UE.
         </p>
       </aside>
