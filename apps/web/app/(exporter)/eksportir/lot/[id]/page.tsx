@@ -1,9 +1,50 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { formatKg } from "@/lib/format";
+import { formatDate, formatKg } from "@/lib/format";
 import { deliveries, lotList } from "../data";
+import { dossierList } from "../dossier";
+import { DossierButton } from "./dossier-button";
 import { LotBuilder } from "./lot-builder";
+
+async function Dossiers({ lotId, empty }: { lotId: string; empty: boolean }) {
+  const list = await dossierList(lotId);
+  return (
+    <section className="flex flex-col gap-sm rounded-md border border-border bg-surface p-md">
+      <div className="flex flex-wrap items-start justify-between gap-md">
+        <div className="flex flex-col gap-xs">
+          <h2 className="text-h2">Dossier EUDR</h2>
+          <p className="text-small text-muted">
+            File GeoJSON format TRACES dan halaman cetak. Setiap setoran dicek ulang saat dossier dibuat.
+          </p>
+        </div>
+        <DossierButton lotId={lotId} disabled={empty} />
+      </div>
+      {list.length === 0 ? (
+        <p className="text-small text-muted">Belum ada dossier untuk lot ini.</p>
+      ) : (
+        <ul className="flex flex-col divide-y divide-border">
+          {list.map((d) => (
+            <li key={d.id} className="flex flex-wrap items-center gap-md py-sm text-small">
+              <span className="font-semibold">{formatDate(d.created_at)}</span>
+              <span className="tabular-nums text-muted">
+                {d.snapshot.totals.plots} kebun · {formatKg(d.snapshot.totals.weight_g)}
+              </span>
+              <Link href={`/eksportir/lot/${lotId}/dossier/${d.id}`} className="font-semibold text-primary underline">
+                Halaman cetak
+              </Link>
+              {d.downloadUrl && (
+                <a href={d.downloadUrl} className="font-semibold text-primary underline">
+                  Unduh GeoJSON
+                </a>
+              )}
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  );
+}
 
 async function Builder({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -26,6 +67,7 @@ async function Builder({ params }: { params: Promise<{ id: string }> }) {
             : "Lot reguler menerima semua setoran."}
         </p>
       </div>
+      {lot.market === "eu" && <Dossiers lotId={lot.id} empty={lot.deliveries === 0} />}
       <LotBuilder lot={{ id: lot.id, market: lot.market }} rows={rows} regularLots={lots.filter((l) => l.market === "reguler")} />
       <p className="text-small text-muted">Kawit menyiapkan bukti. Keputusan kepatuhan EUDR ada di operator UE.</p>
     </>

@@ -14,7 +14,7 @@ const NAV: NavItem[] = [
 export default function ExporterLayout({ children }: LayoutProps<"/">) {
   return (
     <div className="flex min-h-screen">
-      <aside className="sticky top-0 flex h-screen w-rail shrink-0 flex-col gap-lg border-r border-border bg-surface p-md">
+      <aside className="sticky top-0 flex h-screen w-rail shrink-0 flex-col gap-lg border-r border-border bg-surface p-md print:hidden">
         <Logo />
         <Nav
           items={NAV}
@@ -32,7 +32,7 @@ export default function ExporterLayout({ children }: LayoutProps<"/">) {
           Kawit menyiapkan bukti. Keputusan kepatuhan EUDR ada di operator UE.
         </p>
       </aside>
-      <main className="min-w-0 flex-1 p-lg">{children}</main>
+      <main className="min-w-0 flex-1 p-lg print:p-0">{children}</main>
     </div>
   );
 }

@@ -89,3 +89,16 @@
     outline-offset: 2px;
   }
 }
+
+/* Dossier print page: A4 portrait, 15 mm margins (docs/DESIGN.md), status colors kept. */
+@page {
+  size: A4 portrait;
+  margin: 15mm;
+}
+
+@media print {
+  body {
+    background-color: var(--color-surface);
+    print-color-adjust: exact;
+  }
+}

@@ -1,7 +1,7 @@
 # Architecture: Kawit
 
-> **Status** Planned. No code exists yet.
-> **Last updated** 2026-11-30
+> **Status** In build. Task status is in `docs/TODO.md`.
+> **Last updated** 2026-12-01
 
 ## 1. Technical Stack
 
@@ -46,7 +46,7 @@ Not used, because the MVP has no need for them: Vercel AI SDK (no streaming chat
 3. The web shows the status. The map reads plots from Supabase and reference layers from Storage.
 4. A reviewer requests evidence. The farmer view receives the request through Supabase Realtime. The farmer's upload writes an `evidence` row, which the review workspace receives through Realtime.
 5. The exporter adds deliveries to lots through supabase-js. A database trigger refuses unverified deliveries in EU lots.
-6. The exporter calls `POST /lots/{id}/dossier`. The API writes a dossier snapshot and a GeoJSON file to Storage. The web renders the print page from the snapshot.
+6. The exporter calls `POST /lots/{id}/dossier`. The API re-checks every delivery, writes a dossier snapshot, an audit row, and a GeoJSON file to the private bucket `dossiers`. The web renders the print page from the snapshot.
 7. A buyer opens `/l/{public_slug}`. The web calls `GET /public/lots/{public_slug}`, which returns fields without personal data.
 
 ## 3. Data Model
@@ -85,6 +85,7 @@ All tables have row level security. Money is integer rupiah. Weight is integer g
 - A farmer reads own `farmers`, `plots`, `plot_checks`, `deliveries`, `consents`, and `evidence_requests`, and writes own `evidence` and `consents`.
 - Cross-table checks in the `lots`, `lot_items`, and `dossiers` policies go through the security definer helpers `exporter_owns_lot` and `farmer_has_delivery_in_lot`, because policies that read each other's tables recurse (migration `20261202000003`).
 - Reference tables are readable by signed-in users. Nobody writes them from the web.
+- `dossiers` rows and files in the Storage bucket `dossiers` are written only by the API. An exporter reads the rows of its own lots and the files under its own `<exporter_id>/` folder.
 - Anonymous users read nothing directly. Public lot data comes from the API.
 
 ### 3.2 Verified Plot
@@ -186,10 +187,12 @@ Point plots are analysed with `ST_Buffer(geography, radius, 'quad_segs=64')`, wh
 
 ### 6.1 Dossier
 
-- GeoJSON follows the TRACES GeoJSON description at https://eudr.webcloud.ec.europa.eu/tracesnt/help/eudr-documentation/operator/geojson-description.html . Pending: the Geo Lead copies the exact property names from that page into the API tests before L-03.
-- The snapshot holds lot code, plots with status and review decision, deliveries, data sources, thresholds, data limits, and the generation time.
-- The web print page `/lots/{id}/dossier` renders the snapshot with print CSS. The exporter saves it as PDF from the browser.
-- The farmer names in the GeoJSON are included only for farmers with active consent for that exporter.
+- GeoJSON follows the TRACES GeoJSON description at https://eudr.webcloud.ec.europa.eu/tracesnt/help/eudr-documentation/operator/geojson-description.html (page updated 17 August 2026, checked 2026-12-01). It is a `FeatureCollection` with one `Feature` per plot, WGS84, coordinates `[longitude, latitude]` at six decimals, closed polygon rings, no holes. TRACES processes only four properties, case-sensitive, and ignores others: `ProducerName` (farmer name), `ProducerCountry` (`ID`, on every feature because a lot has many producers), `ProductionPlace` (plot label and village), and `Area` (hectares as a JSON number; TRACES reads the string `"3"` as 0). Points carry the declared area; polygons carry the measured area. The builder is pure (`apps/api/app/dossier.py`) and `tests/test_dossier.py` pins the names. TRACES limits a submission to 25 MB.
+- `POST /lots/{id}/dossier` reads the lot as the caller, so only the owning exporter gets it (404 otherwise, 422 for a regular or empty lot). It re-checks every delivery: a plot hidden by revoked consent, an unverified plot, or a missing plot refuses the dossier with 409 and names the deliveries to remove. It writes the `dossiers` row, a `dossier.created` audit row, and the GeoJSON file in one transaction; the file upload runs last, so a failed upload leaves no row.
+- The snapshot holds the lot, exporter (with `is_demo`), totals, plots with farmer, group, village, geometry type, area, status, reason codes, check values, latest review on the latest check, and kilograms per plot, the deliveries, the thresholds and data versions of the checks, sources from `ref_meta`, data limits, and the generation time.
+- GeoJSON files go to the private Storage bucket `dossiers` at `<exporter_id>/<lot_id>/<dossier_id>.geojson` (migration `20261202000004`). Only the exporter whose id is the first folder can read a file; the web hands out ten-minute signed download URLs.
+- The web print page `/eksportir/lot/{id}/dossier/{dossierId}` renders the snapshot. Print CSS sets A4 portrait with 15 mm margins and hides the navigation rail; the exporter saves it as PDF from the browser. "Buat dossier" on the EU lot page creates a dossier and opens this page; the lot page lists earlier dossiers.
+- The farmer names in the GeoJSON are included only for farmers with active consent for that exporter, which the re-check guarantees.
 
 ### 6.2 CSV Import
 

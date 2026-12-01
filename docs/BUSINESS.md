@@ -332,7 +332,7 @@ About three minutes. Every on-screen name is fictional and labeled "Data contoh"
 
 - Pending: the team confirms the meaning and register of "Kawit" with a Sundanese speaker or lecturer and checks domain and Instagram availability.
 - Pending: the team checks the outcome of the 2026 EUDR country classification review.
-- Pending: the team checks the TRACES GeoJSON field names before building the dossier export.
+- Checked 2026-12-01: TRACES GeoJSON field names (`ProducerName`, `ProducerCountry`, `ProductionPlace`, `Area`) from the TRACES GeoJSON description updated 17 August 2026; details in `docs/ARCHITECTURE.md` section 6.1.
 - Checked 2026-12-01: JRC GFC2020 V4 and Hansen GFC v1.13 are CC BY 4.0, geoBoundaries Indonesia ADM2 is CC BY 3.0 IGO (credits in `docs/ARCHITECTURE.md` section 5). Pending: the forestry ministry forest-estate layer; the demo uses sample polygons labeled "Data contoh". Pending: EOX Sentinel-2 cloudless 2018 to 2025 is non-commercial only.
 - Pending: the team checks which documents prove legal coffee farming on Perhutani land (LMDH cooperation agreements, social forestry permits) for the BIRU checklist.
 

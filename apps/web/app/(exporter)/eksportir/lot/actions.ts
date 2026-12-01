@@ -1,6 +1,7 @@
 "use server";
 
 import { refresh } from "next/cache";
+import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 
 export type FormState = { error?: string; ok?: string } | null;
@@ -64,6 +65,26 @@ export async function addToLot(lotId: string, deliveryIds: string[]): Promise<Ad
   }
   if (result.added.length) refresh();
   return result;
+}
+
+// The API re-checks every delivery, stores the snapshot and GeoJSON, then the print page opens.
+export async function createDossier(lotId: string): Promise<FormState> {
+  const supabase = await createClient();
+  const { data } = await supabase.auth.getSession();
+  if (!data.session) return { error: "Sesi berakhir, silakan masuk lagi." };
+  let dossierId: string;
+  try {
+    const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/lots/${lotId}/dossier`, {
+      method: "POST",
+      headers: { Authorization: `Bearer ${data.session.access_token}` },
+    });
+    const result = await response.json();
+    if (!response.ok) return { error: typeof result.detail === "string" ? result.detail : "Dossier gagal dibuat." };
+    dossierId = result.id;
+  } catch {
+    return { error: "Server dossier tidak bisa dihubungi. Coba lagi nanti." };
+  }
+  redirect(`/eksportir/lot/${lotId}/dossier/${dossierId}`);
 }
 
 export async function removeFromLot(formData: FormData): Promise<void> {

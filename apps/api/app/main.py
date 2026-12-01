@@ -4,7 +4,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 
-from app.routes import imports, plots
+from app.routes import dossiers, imports, plots
 
 app = FastAPI(title="Kawit API")
 app.add_middleware(
@@ -15,6 +15,7 @@ app.add_middleware(
 )
 app.include_router(plots.router)
 app.include_router(imports.router)
+app.include_router(dossiers.router)
 
 
 class Health(BaseModel):
