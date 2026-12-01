@@ -92,13 +92,19 @@ docs/                       # Project documents
 
 ## Features
 
-None built yet. Planned features are listed in `docs/PRD.md` and tracked in `docs/TODO.md`.
+Built and verified locally (status and evidence per task in `docs/TODO.md`):
+
+- Sign-in: one-tap demo roles and email (`/masuk`), role routing in `proxy.ts`.
+- Exporter: command center with KPIs from `exporter_kpis()`, risk map, plot editor with check on save, CSV import, farmers and paper consent, review workspace with AI or template summary, evidence requests with WhatsApp link and Realtime, deliveries and lot builder with the EU guard, lot flow Sankey, dossier with TRACES GeoJSON and A4 print page, lot QR.
+- Farmer (360 px): Kebunku, field update with GPS and photo, Setoran, Izin Data (grant and revoke), Pesan with Realtime.
+- Public: landing page, `/metodologi` with live evaluation figures, `/l/[slug]` origin page without personal data.
+- Not done: hosted deploy (Q-01), real OpenAI run (A-01 waits for the key), Sentry DSNs.
 
 ## Do Not
 
 - Do not use npm or yarn. Use pnpm for Node and uv for Python.
 - Do not add dependencies outside the stack table without asking. Vercel AI SDK, LangGraph, pgvector, OpenTelemetry, Kubernetes, and Terraform are out of the stack until the team adds them.
-- Do not expose `SUPABASE_SERVICE_ROLE_KEY`, `DATABASE_URL`, `OPENAI_API_KEY`, or `DEMO_PASSWORD` to the browser. `DEMO_PASSWORD` is read only by the sign-in server action. Only `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, and `NEXT_PUBLIC_API_URL` reach the browser.
+- Do not expose `SUPABASE_SERVICE_ROLE_KEY`, `DATABASE_URL`, `OPENAI_API_KEY`, or `DEMO_PASSWORD` to the browser. `DEMO_PASSWORD` is read only by the sign-in server action. Only `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `NEXT_PUBLIC_API_URL`, and `NEXT_PUBLIC_SENTRY_DSN` reach the browser.
 - Do not let anonymous users read Supabase directly. Public lot data goes through `GET /public/lots/{public_slug}`.
 - Do not send farmer names, phone numbers, or exact coordinates to OpenAI, Sentry, or logs, or show them on public pages.
 - Do not let the AI produce or alter numbers or statuses.
@@ -111,13 +117,14 @@ None built yet. Planned features are listed in `docs/PRD.md` and tracked in `doc
 
 ## Testing
 
-Lint, typecheck, build, and pytest work since F-01. Vitest and Playwright arrive in Q-02.
+All commands below work. Endpoint pytest cases and Playwright need local Supabase, the API, and the web dev server; endpoint tests skip without the Supabase env. The Playwright demo-flow test writes demo data, so it runs only with `E2E_ALLOW_WRITES=1` and the local `SUPABASE_SERVICE_ROLE_KEY`, and removes its rows afterwards.
 
 ```bash
 pnpm --filter web lint
 pnpm --filter web typecheck
 pnpm --filter web test          # Vitest
-pnpm --filter web test:e2e      # Playwright
+pnpm --filter web test:e2e      # Playwright, installed Chrome
+pnpm dlx supabase@3.4.0 test db # pgTAP
 cd apps/api && uv run pytest
 ```
 

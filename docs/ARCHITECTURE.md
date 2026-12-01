@@ -24,8 +24,8 @@
 | Web hosting | Vercel | |
 | API hosting | Azure Container Apps, Docker image in GitHub Container Registry | Pending: the team confirms the region; proposal Southeast Asia. |
 | CI | GitHub Actions | Lint, typecheck, tests, API image build and deploy |
-| Tests | Vitest, Playwright, pytest | |
-| Monitoring | Sentry for web and API | |
+| Tests | Vitest, Playwright, pytest | Vitest covers pure helpers in `apps/web/lib`. Playwright (`apps/web/e2e`) drives the installed Chrome, so no browser download; the demo story test writes data and runs only with `E2E_ALLOW_WRITES=1` locally. |
+| Monitoring | Sentry for web and API | Off without a DSN. Collects no user info, cookies, headers, bodies, query strings, database query data, stack frame variables, or AI inputs and outputs (`apps/web/lib/sentry.ts`, `apps/api/app/main.py`) |
 
 Not used, because the MVP has no need for them: Vercel AI SDK (no streaming chat), LangGraph (no multi-step agent), pgvector (no RAG in scope), OpenTelemetry (Sentry covers errors and traces), Kubernetes, Terraform, Cloudflare. No model training: plot status is a deterministic spatial computation, so RunPod and Vast are not needed.
 
@@ -44,7 +44,7 @@ Not used, because the MVP has no need for them: Vercel AI SDK (no streaming chat
 1. The exporter saves a plot with `POST /plots` or `PUT /plots/{id}`. The API writes it as the exporter (RLS), validates it, and runs the check in one transaction, so a rejected shape is never stored.
 2. The API validates the geometry, builds the analysis geometry, measures overlaps in PostGIS, calls the engine, and writes a `plot_checks` row.
 3. The web shows the status. The map reads plots from Supabase and reference layers from Storage.
-4. A reviewer requests evidence. The farmer view receives the request through Supabase Realtime. The farmer's upload writes an `evidence` row, which the review workspace receives through Realtime.
+4. A reviewer requests evidence. The farmer view receives the request through Supabase Realtime. The farmer's photo goes to the private bucket `evidence` and writes an `evidence` row, which answers the request and reaches the open review workspace through Realtime.
 5. The exporter adds deliveries to lots through supabase-js. A database trigger refuses unverified deliveries in EU lots.
 6. The exporter calls `POST /lots/{id}/dossier`. The API re-checks every delivery, writes a dossier snapshot, an audit row, and a GeoJSON file to the private bucket `dossiers`. The web renders the print page from the snapshot.
 7. A buyer opens `/l/{public_slug}`. The web calls `GET /public/lots/{public_slug}`, which returns fields without personal data.
@@ -85,6 +85,8 @@ All tables have row level security. Money is integer rupiah. Weight is integer g
 - A farmer reads own `farmers`, `plots`, `plot_checks`, `deliveries`, `consents`, and `evidence_requests`, and writes own `evidence` and `consents`.
 - Cross-table checks in the `lots`, `lot_items`, and `dossiers` policies go through the security definer helpers `exporter_owns_lot` and `farmer_has_delivery_in_lot`, because policies that read each other's tables recurse (migration `20261202000003`).
 - Reference tables are readable by signed-in users. Nobody writes them from the web.
+- Field photos sit in the private bucket `evidence` at `<farmer_id>/<plot_id>/<file>`. The farmer writes and reads own files; an exporter reads them only while that farmer's consent is active (migration `20261203000002`).
+- The command center reads `exporter_kpis()` and the view `lot_readiness`, both security invoker, so the caller's RLS decides what is counted (migration `20261203000001`).
 - `dossiers` rows and files in the Storage bucket `dossiers` are written only by the API. An exporter reads the rows of its own lots and the files under its own `<exporter_id>/` folder.
 - Anonymous users read nothing directly. Public lot data comes from the API.
 
@@ -97,6 +99,8 @@ A plot is verified when its latest `plot_checks` row has status `HIJAU`, or when
 Every insert into `reviews` fires `reviews_audit`, which writes an `audit_logs` row (`action = review.decision`, `entity = plot`, detail with check, decision, reason, and reviewed status) in the same transaction, so no client path records a decision without its audit row (migration `20261202000001`).
 
 The trigger `lot_items_eu_guard` refuses an insert into `lot_items` when the lot's market is `eu` and the delivery's plot is not verified, or when the farmer has no active consent for the lot's exporter. A delivery without a plot is also refused. The error message is "Setoran dari kebun yang belum lolos tidak bisa masuk lot Eropa".
+
+Every insert into `evidence_requests` fires `evidence_requests_audit` (`action = evidence.requested`). The farmer cannot update requests, so `evidence_answers_request`, a definer trigger on `evidence`, moves a request from `terkirim` to `dijawab` when evidence names it. A review decision marks answered requests `selesai`. Both tables are in the `supabase_realtime` publication, and Realtime delivers a row only to users whose select policy allows it (migration `20261203000003`).
 
 Two more triggers apply the same rule so it cannot be bypassed: `lots_eu_market_guard` refuses switching a lot to `eu` while it holds an ineligible delivery, and `deliveries_eu_guard` refuses changing the plot or farmer of a delivery that sits in an EU lot. Consent revoked after a delivery entered an EU lot does not remove it; the dossier step (L-03) re-checks eligibility.
 
@@ -179,9 +183,10 @@ The generator is deterministic (fixed random seed). Locations are chosen, status
 | `POST /plots/{id}/check` | Validates geometry, measures overlaps, runs the engine, stores and returns the check. 401 without a valid token, 404 unless the caller is an exporter with active consent for the plot's farmer, 422 with the Indonesian rule message for invalid geometry, a plot outside the demo area, or an analysis area that rounds to zero, 503 when the reference layers are not loaded |
 | `POST /imports/csv` | Imports groups, farmers, and plots, returns accepted and rejected rows |
 | `POST /lots/{id}/dossier` | Builds the snapshot and GeoJSON for an EU lot, stores both, returns the dossier |
-| `POST /ai/plot-summary/{check_id}` | Returns the reviewer summary, cached in `ai_texts` |
-| `POST /ai/farmer-message/{request_id}` | Returns the plain farmer message, cached in `ai_texts` |
-| `GET /public/lots/{public_slug}` | Village, plot count, verification status, harvest season. No names, phones, or coordinates. |
+| `POST /ai/plot-summary/{check_id}` | Returns `{text, is_fallback}`: the reviewer summary for a check the caller can read under RLS, or the template. AI texts are cached in `ai_texts` |
+| `POST /ai/farmer-message/{request_id}` | Returns `{text, is_fallback}`: a plain message for the farmer about a request the caller can read (exporter or farmer), or the checklist template |
+| `GET /public/lots/{public_slug}` | No sign-in. Lot code, exporter, villages and kecamatan, plot counts (verified, HIJAU, passed review), deliveries, kg, first and last delivery, latest dossier date. No names, phones, coordinates, or geometry; pytest checks the response against every farmer name and phone in the lot |
+| `GET /public/methodology` | No sign-in. Thresholds, the hand-computed engine cases re-run live, `ref_meta` sources and data version, status counts of all plots, data limits, and `benchmark/results.json` (copied into the image) |
 
 Point plots are analysed with `ST_Buffer(geography, radius, 'quad_segs=64')`, which stays within 0.2 percent of the declared area. Geometry validation rules (`apps/api/app/geo/validate.py`): WGS84 longitude and latitude, six decimal places, polygon closed and valid by shapely, no self-intersection, polygon required when declared area is above 4 ha, point or polygon must fall inside the demo area.
 
@@ -212,10 +217,12 @@ Each row runs in its own savepoint as the exporter, so RLS decides every write a
 
 ## 7. AI
 
-- The API sends only numbers, status, reason codes, and the reviewer's instruction. It never sends farmer names, phone numbers, or coordinates.
-- Output is structured JSON with one `text` field. A number check extracts every number in `text` and accepts the text only when each number equals a value in the check result after rounding to its displayed precision.
-- On failure, a timeout of eight seconds, or a failed number check, the API returns a template text and sets `is_fallback = true`.
-- Seeded demo plots have cached texts, so the demo flow never waits on the AI.
+- `apps/api/app/ai/texts.py` sends OpenAI only plain check values (areas, shares, loss by year, thresholds), the status, reason codes, and the evidence checklist. Never a farmer name, phone number, plot label (labels often carry names), plot or check id, or coordinate. A pytest fake client asserts the payload keys.
+- The call uses `responses.parse` with a one-field structured output (`text`), `store=False`, the model from `OPENAI_MODEL`, an eight-second timeout, and no retries.
+- The number check (`app/ai/numbers.py`) parses Indonesian and plain notation and accepts the text only when every number equals an allowed value after rounding to the shown precision: check values, shares, thresholds, and the years 2020 to 2025. A farmer message may contain years only.
+- On a missing key or model, an exception, a timeout, an empty or over-long text, or a failed number check, the API returns the template and `is_fallback = true`. Only AI texts are stored in `ai_texts`; the template is computed again on each call.
+- The review workspace streams the summary in its own Suspense boundary and links each measured number to the check values. The farmer's Pesan screen and the WhatsApp text use the plain message.
+- `uv run python -m scripts.warm_ai` caches summaries for the core demo plots, so the recorded demo never waits on OpenAI.
 
 ## 8. Environment Variables
 
@@ -230,8 +237,11 @@ Each row runs in its own savepoint as the exporter, so RLS decides every write a
 | `DATABASE_URL` | api | No |
 | `OPENAI_API_KEY` | api | No |
 | `OPENAI_MODEL` | api | No |
-| `SENTRY_DSN` | web and api | Web uses the public DSN only |
+| `SENTRY_DSN` | web server and api | No. Empty turns Sentry off |
+| `NEXT_PUBLIC_SENTRY_DSN` | web browser | Yes. A Sentry DSN is public by design; it only allows sending events |
 | `DEMO_PASSWORD` | web server actions | No. Password of the demo users; `kawit-demo-lokal` from `supabase/seed.sql` locally, a secret on the hosted project. |
+
+Locally the API reads `apps/api/.env` (copied from `.env.example`): `uv run uvicorn app.main:app --port 8000 --env-file .env`. Values already set in the shell win. Playwright reads `E2E_BASE_URL` (default `http://localhost:3000`); the writing demo-flow test also needs `E2E_ALLOW_WRITES=1` and the local `SUPABASE_SERVICE_ROLE_KEY` for its cleanup.
 
 ## 9. Implementation Plan
 
