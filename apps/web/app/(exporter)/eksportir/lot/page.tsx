@@ -1,8 +1,10 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { formatKg } from "@/lib/format";
+import { lotFlow } from "@/lib/lot-flow";
 import { deliveries, farmerPlots, lotList } from "./data";
 import { DeliveryForm, LotForm } from "./forms";
+import { LotFlow } from "./lot-flow";
 
 const card = "rounded-md border border-border bg-surface p-md";
 
@@ -44,6 +46,11 @@ async function Lots() {
           {unassigned.length} setoran belum masuk lot ({formatKg(unassigned.reduce((s, d) => s + d.grams, 0))}),{" "}
           {unassignedReady.length} di antaranya dari kebun terverifikasi.
         </p>
+      </section>
+      <section className={`${card} flex flex-col gap-sm`}>
+        <h2 className="text-h2">Alur setoran musim ini</h2>
+        <p className="text-small text-muted">Dari kelompok tani, lewat status kebun, ke lot. Lebar alur sebanding dengan berat green bean.</p>
+        <LotFlow {...lotFlow(rows, lots)} />
       </section>
       <div className="grid grid-cols-12 gap-lg">
         <section className={`${card} col-span-12 lg:col-span-5`}>
