@@ -28,7 +28,7 @@ tools/geoprep/out/
 
 # Files owned by others or local only
 *.pdf
-Kawit_Context_Handoff.md
+Kawit_Context_Handoff*.md
 
 # OS and editors
 .DS_Store
