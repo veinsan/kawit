@@ -35,3 +35,7 @@ Kawit_Context_Handoff*.md
 Thumbs.db
 .vscode/
 .idea/
+
+# Test output
+apps/web/test-results/
+apps/web/playwright-report/
