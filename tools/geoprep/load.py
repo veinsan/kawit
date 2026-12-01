@@ -15,6 +15,7 @@ from shapely.geometry import shape
 from sources import SOURCES
 
 OUT = Path(__file__).parent / "out"
+RAW = Path(__file__).parent / "raw"
 
 # table -> (display file, extra columns copied from feature properties)
 TABLES = {
@@ -52,10 +53,10 @@ def load_tables(conn: psycopg.Connection) -> dict[str, int]:
     return counts
 
 
-def upload(name: str) -> None:
-    url = f"{os.environ['SUPABASE_URL']}/storage/v1/object/reference/{name}.geojson"
+def upload(path: Path, object_name: str, content_type: str) -> None:
+    url = f"{os.environ['SUPABASE_URL']}/storage/v1/object/reference/{object_name}"
     key = os.environ["SUPABASE_SERVICE_ROLE_KEY"]
-    body = (OUT / "display" / f"{name}.geojson").read_bytes()
+    body = path.read_bytes()
     request = urllib.request.Request(
         url,
         data=body,
@@ -63,7 +64,7 @@ def upload(name: str) -> None:
         headers={
             "Authorization": f"Bearer {key}",
             "apikey": key,
-            "Content-Type": "application/geo+json",
+            "Content-Type": content_type,
             "x-upsert": "true",
         },
     )
@@ -88,9 +89,17 @@ def main() -> None:
                     "on conflict (key) do update set value = excluded.value, updated_at = now()",
                     (key, json.dumps(value)),
                 )
-    for _, (name, _) in TABLES.items():
-        upload(name)
-    print(json.dumps(meta | {"uploaded": [n for n, _ in TABLES.values()]}, indent=2))
+    uploaded = []
+    for name, _ in TABLES.values():
+        upload(OUT / "display" / f"{name}.geojson", f"{name}.geojson", "application/geo+json")
+        uploaded.append(f"{name}.geojson")
+    # Basemap and before/after imagery, georeferenced to AOI_BOUNDS (ref_meta demo_area.bounds).
+    for key in ("imagery2020", "imagery2024"):
+        image = RAW / SOURCES[key]["file"]
+        object_name = f"{key}.jpg"
+        upload(image, object_name, "image/jpeg")
+        uploaded.append(object_name)
+    print(json.dumps(meta | {"uploaded": uploaded}, indent=2))
 
 
 if __name__ == "__main__":

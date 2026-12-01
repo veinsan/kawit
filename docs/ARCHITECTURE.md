@@ -9,7 +9,7 @@
 | --- | --- | --- |
 | Web framework | Next.js App Router, TypeScript strict | `apps/web`. Version pinned in `package.json` at F-01. |
 | Styling | Tailwind CSS v4, shadcn/ui | Pending: the team asks the organizer whether shadcn/ui counts as a template (task K-04). Fallback: hand-written components with the same tokens. |
-| Maps | MapLibre GL JS 6 | Plot, reference, and imagery layers. The worker URL is set explicitly because Turbopack cannot follow MapLibre's runtime worker lookup. No basemap yet: the plot editor shows only our reference layers. Pending: the team picks a basemap for M-01 (no external API in the demo flow; EOX imagery is non-commercial) |
+| Maps | MapLibre GL JS 6 | Plot, reference, and imagery layers. The worker URL is set explicitly because Turbopack cannot follow MapLibre's runtime worker lookup. The basemap is the self-hosted Sentinel-2 cloudless 2024 image (MapLibre image source), so the map makes no external call |
 | Map drawing | terra-draw with its MapLibre adapter | Point and polygon drawing and editing |
 | Charts | Recharts | KPI sparklines and the lot flow Sankey diagram |
 | QR codes | `qrcode` | QR image for each lot |
@@ -145,7 +145,7 @@ Pending: the team checks which documents prove legal coffee farming on Perhutani
 | Tree cover loss | Hansen/UMD Global Forest Change 2000-2025 v1.13, `lossyear`, 30 m, tile `00N_100E` | Read the demo-area rows, keep values 21 to 25 (2021 to 2025), vectorize per year | Done. CC BY 4.0. Credit: "Source: Hansen/UMD/Google/USGS/NASA". UMD notes that 2011-2025 was reprocessed and year-to-year comparisons need care |
 | Forest estate | Sample polygons drawn by the team in `tools/geoprep/prepare.py` (`is_sample_data = true`) | Clipped to the demo area | Done as sample data, labeled "Data contoh" on the map. The forestry ministry layer (IGT Kawasan Hutan 1:250.000) replaces it after its license and access check |
 | Admin boundaries | geoBoundaries Indonesia ADM2 (simplified), source BPS, WFP, OCHA ROAP | Kabupaten Bandung intersected with the demo-area box | Done. CC BY 3.0 IGO. geoBoundaries has no kecamatan level for Indonesia |
-| Imagery for review | Sentinel-2 cloudless by EOX, years 2020 and 2024 | WMTS layer, no processing | Pending decision before R-01: the 2018 to 2025 layers are CC BY-NC-SA 4.0 (non-commercial); commercial use needs an EOX licence |
+| Basemap and review imagery | Sentinel-2 cloudless by EOX, years 2020 and 2024 | One WMS GetMap per year for the demo-area box (4096 x 3432 px JPEG, about 9 m per pixel), stored as `imagery2020.jpg` and `imagery2024.jpg` in bucket `reference` and placed on the map with the `demo_area` bounds. 2024 is the basemap; 2020 is for before and after in R-01 | Done 2026-12-01. CC BY-NC-SA 4.0: fine for the non-commercial competition, credit shown on the map. Commercial use needs an EOX licence or an own Copernicus composite |
 
 The demo area is the box lon 107.47 to 107.84, lat -7.33 to -7.02 around kecamatan Pangalengan, Kertasari, and Ibun, intersected with Kabupaten Bandung (98,638 ha). It covers parts of neighbouring kecamatan too. `tools/geoprep` writes `data_version` (dataset versions and preprocessing date), sources, licences, and the demo area into `ref_meta`; the API copies `data_version` into every `plot_checks` row.
 

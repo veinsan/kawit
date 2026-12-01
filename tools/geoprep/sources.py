@@ -25,6 +25,21 @@ SOURCES = {
         "license": "CC BY 3.0 IGO",
         "attribution": "geoBoundaries (Runfola et al. 2020); source BPS, WFP, OCHA ROAP",
     },
+    **{
+        f"imagery{year}": {
+            "name": f"Sentinel-2 cloudless {year} by EOX, clipped to the demo area",
+            "file": f"s2cloudless-{year}_aoi.jpg",
+            # WMS 1.1.1 keeps lon,lat axis order for EPSG:4326. About 9 m per pixel.
+            "url": (
+                "https://tiles.maps.eox.at/wms?service=WMS&request=GetMap&version=1.1.1"
+                f"&layers=s2cloudless-{year}&styles=&srs=EPSG:4326"
+                f"&bbox={','.join(str(v) for v in AOI_BOUNDS)}&width=4096&height=3432&format=image/jpeg"
+            ),
+            "license": "CC BY-NC-SA 4.0 (non-commercial)",
+            "attribution": f"Sentinel-2 cloudless - https://s2maps.eu by EOX IT Services GmbH (Contains modified Copernicus Sentinel data {year})",
+        }
+        for year in (2020, 2024)
+    },
     "forest_estate": {
         "name": "Sample forest estate polygons drawn by the Kawit team",
         "file": None,

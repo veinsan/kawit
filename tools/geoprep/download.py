@@ -65,6 +65,8 @@ def main() -> None:
     clip_raster("forest2020")
     clip_raster("loss")
     download("admin")
+    download("imagery2020")
+    download("imagery2024")
 
 
 if __name__ == "__main__":
