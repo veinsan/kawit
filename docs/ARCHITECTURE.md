@@ -153,6 +153,16 @@ Run order: `uv run python download.py`, `uv run python prepare.py`, then `uv run
 
 Display files are simplified GeoJSON, each under 3 MB gzipped. If a file exceeds that, the Geo Lead reduces the demo area before adding a vector tile format.
 
+### 5.1 Demo Data
+
+A clean local database is built in three steps:
+
+1. `pnpm dlx supabase@3.4.0 db reset` applies the migrations and `supabase/seed.sql`: demo accounts, the exporter, Kelompok Tani Margamulya, and the four core plots of the demo story (one per status).
+2. `tools/geoprep/load.py` loads the reference layers and imagery.
+3. `cd apps/api && uv run python -m scripts.seed_demo` adds five more groups, 297 farmers, plots, and one season of deliveries (May to September 2026), then runs the engine on every plot. `--reset` rebuilds the generated rows.
+
+The generator is deterministic (fixed random seed). Locations are chosen, statuses are not: the three forest-land groups sit at the edge of the sample forest estate, so part of their plots come out BIRU. Every name is fictional and flagged `is_demo`. No phone numbers are generated, because an invented Indonesian number may belong to a real person.
+
 ## 6. API
 
 | Method and path | Purpose |
