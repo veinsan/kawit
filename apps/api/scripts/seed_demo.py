@@ -107,7 +107,40 @@ def plot_shape(group: Group, area: Polygon, rng: random.Random) -> tuple[Point |
             return geom, Decimal(str(declared))
 
 
+def seed_lots(conn: psycopg.Connection) -> dict[str, int]:
+    """One EU container lot from verified plots and one regular lot. The EU lot guard still runs.
+
+    Deliveries from the four core plots stay unassigned: the demo story adds them live.
+    """
+    eu = conn.execute(
+        "insert into lots (exporter_id, code, market, harvest_season, public_slug) "
+        "values (%s, 'EU-2026-01', 'eu', '2026', 'contoh') returning id",
+        (EXPORTER,),
+    ).fetchone()["id"]
+    regular = conn.execute(
+        "insert into lots (exporter_id, code, market, harvest_season, public_slug) "
+        "values (%s, 'REG-2026-01', 'reguler', '2026', 'reguler-2026-01') returning id",
+        (EXPORTER,),
+    ).fetchone()["id"]
+    candidates = conn.execute(
+        "select d.id, d.weight_g, public.plot_is_verified(d.plot_id) as verified from deliveries d "
+        "where d.exporter_id = %s and not (d.farmer_id = any(%s::uuid[])) order by d.delivered_on, d.id",
+        (EXPORTER, FIXED_FARMERS),
+    ).fetchall()
+    # One 20-foot container: 320 bags of 60 kg (docs/BUSINESS.md section 8.2).
+    eu_grams = regular_grams = 0
+    for row in candidates:
+        if row["verified"] and eu_grams + row["weight_g"] <= 19_200_000:
+            conn.execute("insert into lot_items (lot_id, delivery_id) values (%s, %s)", (eu, row["id"]))
+            eu_grams += row["weight_g"]
+        elif not row["verified"] and regular_grams < 6_000_000:
+            conn.execute("insert into lot_items (lot_id, delivery_id) values (%s, %s)", (regular, row["id"]))
+            regular_grams += row["weight_g"]
+    return {"eu_kg": eu_grams // 1000, "regular_kg": regular_grams // 1000}
+
+
 def reset(conn: psycopg.Connection) -> None:
+    conn.execute("delete from lots where exporter_id = %s", (EXPORTER,))  # lot_items cascade
     generated = "is_demo and not (id = any(%s::uuid[]))"
     conn.execute(f"delete from deliveries where farmer_id in (select id from farmers where {generated})", (FIXED_FARMERS,))
     conn.execute("delete from deliveries where farmer_id = any(%s::uuid[])", (FIXED_FARMERS,))
@@ -193,6 +226,7 @@ def seed(conn: psycopg.Connection) -> dict:
             deliveries += 1
 
     statuses = Counter(run_check(conn, plot_id).status for plot_id in plot_ids)
+    lots = seed_lots(conn)
     return {
         "groups": len(GROUPS),
         "farmers": sum(g.farmers for g in GROUPS) + len(FIXED_FARMERS),
@@ -200,6 +234,7 @@ def seed(conn: psycopg.Connection) -> dict:
         "plots": len(plot_ids),
         "deliveries": deliveries,
         "statuses": dict(statuses),
+        "lots": lots,
     }
 
 

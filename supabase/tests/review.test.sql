@@ -1,6 +1,6 @@
 -- R-01: a review decision by the exporter writes an audit row and changes verification.
 begin;
-select plan(7);
+select plan(9);
 
 insert into auth.users (id, email) values ('00000000-0000-0000-0000-0000000000a1', 'a1@test.local');
 insert into public.exporters (id, name) values ('00000000-0000-0000-0000-0000000000e1', 'Eksportir Satu');
@@ -38,6 +38,14 @@ select is((select detail->>'decision' from public.audit_logs where entity_id = '
 select is((select detail->>'status' from public.audit_logs where entity_id = '00000000-0000-0000-0000-0000000000c1'),
   'BIRU', 'audit row holds the reviewed status');
 select is(public.plot_is_verified('00000000-0000-0000-0000-0000000000c1'), true, 'lolos_catatan makes the plot verified');
+select is((select verified from public.plot_verification where plot_id = '00000000-0000-0000-0000-0000000000c1'),
+  true, 'plot_verification shows the exporter the same verdict');
+
+-- Without consent the plot is hidden from the view too (security_invoker keeps plots RLS).
+reset role;
+update public.consents set revoked_at = now() where farmer_id = '00000000-0000-0000-0000-0000000000f1';
+set local role authenticated;
+select is((select count(*)::int from public.plot_verification), 0, 'plot_verification hides plots without consent');
 
 select throws_ok(
   $$insert into public.reviews (plot_id, check_id, exporter_id, reviewer_id, decision, reason) values

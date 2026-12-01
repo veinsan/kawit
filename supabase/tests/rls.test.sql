@@ -1,6 +1,6 @@
 -- RLS checks for F-02: consent gates exporter access, farmers see only their own data.
 begin;
-select plan(23);
+select plan(28);
 
 -- Fixture (as postgres) ------------------------------------------------------
 -- e1, e2 exporters; a1 signs in for e1, a2 for e2; b1, b2 sign in as farmers f1, f2.
@@ -46,6 +46,13 @@ insert into public.deliveries (exporter_id, farmer_id, plot_id, weight_g, price_
   ('00000000-0000-0000-0000-0000000000e1', '00000000-0000-0000-0000-0000000000f2',
    '00000000-0000-0000-0000-0000000000c2', 60000, 110000, '2026-07-01');
 
+-- A regular lot holding f1's delivery: exporters and farmers both read lots through RLS.
+insert into public.lots (id, exporter_id, code, market) values
+  ('00000000-0000-0000-0000-0000000001a0', '00000000-0000-0000-0000-0000000000e1', 'REG-1', 'reguler');
+insert into public.lot_items (lot_id, delivery_id)
+  select '00000000-0000-0000-0000-0000000001a0', id from public.deliveries
+  where farmer_id = '00000000-0000-0000-0000-0000000000f1';
+
 select is(
   (select count(*)::int from pg_tables where schemaname = 'public' and not rowsecurity),
   0, 'every public table has RLS enabled');
@@ -60,6 +67,8 @@ select is((select count(*)::int from public.plots where id = '00000000-0000-0000
 select is((select count(*)::int from public.farmer_private), 1, 'e1 reads the phone of the consented farmer only');
 select is((select count(*)::int from public.farmers), 2, 'e1 lists both farmers it created');
 select is((select count(*)::int from public.deliveries), 2, 'e1 reads its own deliveries');
+select is((select count(*)::int from public.lots), 1, 'e1 reads its lot (no policy recursion)');
+select is((select count(*)::int from public.lot_items), 1, 'e1 reads the items of its lot');
 select throws_ok(
   $$insert into public.plots (farmer_id, label, geom, declared_area_ha) values
     ('00000000-0000-0000-0000-0000000000f2', 'X', 'SRID=4326;POINT(107.57 -7.2)', 0.5)$$,
@@ -75,6 +84,7 @@ set local request.jwt.claims to '{"sub":"00000000-0000-0000-0000-0000000000a2","
 select is((select count(*)::int from public.plots), 0, 'e2 reads no plots');
 select is((select count(*)::int from public.farmers), 0, 'e2 reads no farmers');
 select is((select count(*)::int from public.deliveries), 0, 'e2 reads no deliveries of e1');
+select is((select count(*)::int from public.lots), 0, 'e2 reads no lots of e1');
 
 -- Farmer f1 -------------------------------------------------------------------
 set local request.jwt.claims to '{"sub":"00000000-0000-0000-0000-0000000000b1","role":"authenticated"}';
@@ -83,9 +93,11 @@ select is((select count(*)::int from public.plots), 1, 'f1 reads own plot only')
 select is((select count(*)::int from public.farmers), 1, 'f1 reads own farmer row only');
 select is((select count(*)::int from public.farmer_private), 1, 'f1 reads own phone only');
 select is((select count(*)::int from public.deliveries), 1, 'f1 reads own deliveries only');
+select is((select count(*)::int from public.lots), 1, 'f1 reads the lot holding its delivery');
 
 -- Farmer f2 -------------------------------------------------------------------
 set local request.jwt.claims to '{"sub":"00000000-0000-0000-0000-0000000000b2","role":"authenticated"}';
+select is((select count(*)::int from public.lots), 0, 'f2 reads no lot without its delivery');
 
 select is((select count(*)::int from public.plots where id = '00000000-0000-0000-0000-0000000000c1'),
   0, 'f2 cannot read the plot of f1');

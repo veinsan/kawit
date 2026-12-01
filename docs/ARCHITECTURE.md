@@ -83,10 +83,13 @@ All tables have row level security. Money is integer rupiah. Weight is integer g
 - An exporter reads and writes its own `farmer_groups`, `farmers`, `lots`, `deliveries`, `reviews`, and `evidence_requests`. The `farmers` select policy checks `created_by_exporter` on the row itself, because a lookup through a stable function cannot see a row inserted by the same statement (migration `20261201000002`).
 - An exporter reads `plots`, `plot_checks`, `evidence`, and `farmer_private` only for farmers with an active consent row for that exporter (`granted_at` set and `revoked_at` null).
 - A farmer reads own `farmers`, `plots`, `plot_checks`, `deliveries`, `consents`, and `evidence_requests`, and writes own `evidence` and `consents`.
+- Cross-table checks in the `lots`, `lot_items`, and `dossiers` policies go through the security definer helpers `exporter_owns_lot` and `farmer_has_delivery_in_lot`, because policies that read each other's tables recurse (migration `20261202000003`).
 - Reference tables are readable by signed-in users. Nobody writes them from the web.
 - Anonymous users read nothing directly. Public lot data comes from the API.
 
 ### 3.2 Verified Plot
+
+The view `plot_verification` (`security_invoker`, so the caller's plots RLS applies) exposes `plot_is_verified` for every visible plot; the lot builder reads it to mark deliveries before they are added.
 
 A plot is verified when its latest `plot_checks` row has status `HIJAU`, or when the latest `reviews` row for that latest check has decision `lolos` or `lolos_catatan`. A geometry change creates a new check, so earlier decisions stop applying.
 
@@ -161,7 +164,7 @@ A clean local database is built in three steps:
 
 1. `pnpm dlx supabase@3.4.0 db reset` applies the migrations and `supabase/seed.sql`: demo accounts, the exporter, Kelompok Tani Margamulya, and the four core plots of the demo story (one per status).
 2. `tools/geoprep/load.py` loads the reference layers and imagery.
-3. `cd apps/api && uv run python -m scripts.seed_demo` adds five more groups, 297 farmers, plots, and one season of deliveries (May to September 2026), then runs the engine on every plot. `--reset` rebuilds the generated rows.
+3. `cd apps/api && uv run python -m scripts.seed_demo` adds five more groups, 297 farmers, plots, and one season of deliveries (May to September 2026), then runs the engine on every plot, then fills `EU-2026-01` (public slug `contoh`) with 19,200 kg from verified plots and `REG-2026-01` with about 6,000 kg from unverified plots, through the EU lot guard. Deliveries of the four core plots stay outside lots for the live demo. `--reset` rebuilds the generated rows.
 
 The generator is deterministic (fixed random seed). Locations are chosen, statuses are not: the three forest-land groups sit at the edge of the sample forest estate, so part of their plots come out BIRU. Every name is fictional and flagged `is_demo`. No phone numbers are generated, because an invented Indonesian number may belong to a real person.
 
