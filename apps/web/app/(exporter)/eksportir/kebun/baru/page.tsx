@@ -1,5 +1,6 @@
 import { Suspense } from "react";
-import { consentedFarmers, referenceUrls } from "../data";
+import { referenceUrls } from "@/lib/reference";
+import { consentedFarmers } from "../data";
 import { PlotEditor } from "../plot-editor";
 
 async function NewPlotEditor() {

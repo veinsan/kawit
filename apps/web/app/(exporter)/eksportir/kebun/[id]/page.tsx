@@ -2,7 +2,8 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { StatusBadge } from "@/components/status-badge";
 import type { PlotGeometry } from "../actions";
-import { plotDetail, referenceUrls } from "../data";
+import { referenceUrls } from "@/lib/reference";
+import { plotDetail } from "../data";
 import { PlotEditor } from "../plot-editor";
 
 async function EditPlot({ params }: { params: Promise<{ id: string }> }) {

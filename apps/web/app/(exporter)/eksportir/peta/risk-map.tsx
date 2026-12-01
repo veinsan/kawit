@@ -1,0 +1,251 @@
+"use client";
+
+import "maplibre-gl/dist/maplibre-gl.css";
+import * as maplibregl from "maplibre-gl";
+import { useEffect, useRef, useState } from "react";
+import { addReferenceLayers, createBaseMap, token } from "@/components/map/base-map";
+import { MapLoading } from "@/components/map/map-loading";
+import { STATUS_STYLES, StatusIcon, type PlotStatus } from "@/components/status-badge";
+import type { ReferenceUrls } from "@/lib/reference";
+import type { PlotFeatures } from "./data";
+import { PlotSidePanel } from "./side-panel";
+
+const LAYERS = [
+  { id: "imagery", label: "Citra satelit 2024" },
+  { id: "forest2020", label: "Hutan 2020 (JRC)" },
+  { id: "loss", label: "Kehilangan tutupan pohon" },
+  { id: "estate", label: "Kawasan hutan (Data contoh)" },
+  { id: "plots", label: "Kebun" },
+] as const;
+type LayerId = (typeof LAYERS)[number]["id"];
+
+const PLOT_LAYERS = ["clusters", "plot-points", "plot-polygons-fill", "plot-polygons-line"];
+const STATUSES: PlotStatus[] = ["HIJAU", "KUNING", "MERAH", "BIRU"];
+const FIRST_YEAR = 2020;
+const LAST_YEAR = 2025;
+
+function statusColor(): maplibregl.ExpressionSpecification {
+  return [
+    "match",
+    ["get", "status"],
+    "HIJAU", token("status-hijau"),
+    "KUNING", token("status-kuning"),
+    "MERAH", token("status-merah"),
+    "BIRU", token("status-biru"),
+    token("muted"),
+  ];
+}
+
+export function RiskMap({ references, plots }: { references: ReferenceUrls | null; plots: PlotFeatures }) {
+  const container = useRef<HTMLDivElement>(null);
+  const mapRef = useRef<maplibregl.Map | null>(null);
+  const [ready, setReady] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [visible, setVisible] = useState<Record<LayerId, boolean>>({
+    imagery: true,
+    forest2020: true,
+    loss: true,
+    estate: true,
+    plots: true,
+  });
+  // The map's render handler reads the latest toggles through this ref.
+  const visibleRef = useRef(visible);
+  const [year, setYear] = useState(LAST_YEAR);
+  const [selected, setSelected] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!container.current) return;
+    const map = createBaseMap(container.current, references);
+    mapRef.current = map;
+    const markers = new Map<number, maplibregl.Marker>();
+    map.once("idle", () => setLoading(false));
+
+    map.on("load", () => {
+      if (references) addReferenceLayers(map, references, { loss: true });
+
+      map.addSource("plot-polygons", { type: "geojson", data: plots.polygons });
+      map.addLayer({
+        id: "plot-polygons-fill",
+        type: "fill",
+        source: "plot-polygons",
+        minzoom: 13,
+        paint: { "fill-color": statusColor(), "fill-opacity": 0.25 },
+      });
+      map.addLayer({
+        id: "plot-polygons-line",
+        type: "line",
+        source: "plot-polygons",
+        minzoom: 13,
+        paint: { "line-color": statusColor(), "line-width": 2 },
+      });
+
+      map.addSource("plots", { type: "geojson", data: plots.points, cluster: true, clusterRadius: 44, clusterMaxZoom: 13 });
+      map.addLayer({
+        id: "clusters",
+        type: "circle",
+        source: "plots",
+        filter: ["has", "point_count"],
+        paint: {
+          "circle-color": token("primary"),
+          "circle-opacity": 0.9,
+          "circle-stroke-color": token("surface"),
+          "circle-stroke-width": 2,
+          "circle-radius": ["step", ["get", "point_count"], 14, 20, 18, 60, 24],
+        },
+      });
+      map.addLayer({
+        id: "plot-points",
+        type: "circle",
+        source: "plots",
+        filter: ["!", ["has", "point_count"]],
+        paint: {
+          "circle-color": statusColor(),
+          "circle-radius": 7,
+          "circle-stroke-color": token("surface"),
+          "circle-stroke-width": 2,
+        },
+      });
+
+      // Cluster counts as HTML markers: map text needs glyph files, which would be another download.
+      const syncCounts = () => {
+        const seen = new Set<number>();
+        for (const feature of map.querySourceFeatures("plots", { filter: ["has", "point_count"] })) {
+          const id = feature.properties.cluster_id as number;
+          if (seen.has(id)) continue;
+          seen.add(id);
+          if (!markers.has(id)) {
+            const el = document.createElement("span");
+            el.className = "pointer-events-none text-small font-bold text-on-primary tabular-nums";
+            el.textContent = String(feature.properties.point_count);
+            markers.set(id, new maplibregl.Marker({ element: el }).setLngLat((feature.geometry as GeoJSON.Point).coordinates as [number, number]).addTo(map));
+          }
+        }
+        for (const [id, marker] of markers) {
+          if (!seen.has(id) || !visibleRef.current.plots) {
+            marker.remove();
+            markers.delete(id);
+          }
+        }
+      };
+      map.on("render", () => {
+        if (map.getSource("plots") && map.isSourceLoaded("plots")) syncCounts();
+      });
+
+      map.on("click", "clusters", async (event) => {
+        const feature = event.features?.[0];
+        if (!feature) return;
+        const source = map.getSource("plots") as maplibregl.GeoJSONSource;
+        const zoom = await source.getClusterExpansionZoom(feature.properties.cluster_id as number);
+        map.easeTo({ center: (feature.geometry as GeoJSON.Point).coordinates as [number, number], zoom });
+      });
+      for (const layer of ["plot-points", "plot-polygons-fill"]) {
+        map.on("click", layer, (event) => {
+          const id = event.features?.[0]?.properties.id as string | undefined;
+          if (id) setSelected(id);
+        });
+        map.on("mouseenter", layer, () => (map.getCanvas().style.cursor = "pointer"));
+        map.on("mouseleave", layer, () => (map.getCanvas().style.cursor = ""));
+      }
+      map.on("mouseenter", "clusters", () => (map.getCanvas().style.cursor = "pointer"));
+      map.on("mouseleave", "clusters", () => (map.getCanvas().style.cursor = ""));
+      setReady(true);
+    });
+
+    return () => {
+      markers.forEach((m) => m.remove());
+      map.remove();
+      mapRef.current = null;
+    };
+    // Built once; layer visibility and the year filter are applied by the effects below.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  useEffect(() => {
+    visibleRef.current = visible;
+    const map = mapRef.current;
+    if (!map || !ready) return;
+    for (const { id } of LAYERS) {
+      const layers = id === "plots" ? PLOT_LAYERS : [id];
+      for (const layer of layers) {
+        if (map.getLayer(layer)) map.setLayoutProperty(layer, "visibility", visible[id] ? "visible" : "none");
+      }
+    }
+    map.triggerRepaint();
+  }, [visible, ready]);
+
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !ready || !map.getLayer("loss")) return;
+    // Loss is counted only after the EUDR cutoff, so 2020 shows none.
+    map.setFilter("loss", ["<=", ["get", "year"], year]);
+  }, [year, ready]);
+
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setSelected(null);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+
+  const counts = STATUSES.map((s) => [s, plots.points.features.filter((f) => f.properties.status === s).length] as const);
+
+  return (
+    <div className="relative h-[calc(100vh-150px)] min-h-[560px] overflow-hidden rounded-md border border-border">
+      {/* MapLibre's own CSS sets position: relative on this element, so size it instead of insetting it. */}
+      <div ref={container} className="h-full w-full" />
+      {loading && <MapLoading />}
+
+      <section
+        aria-label="Lapisan peta"
+        className="absolute left-md top-md z-10 flex w-[260px] flex-col gap-sm rounded-md border border-border bg-surface p-md shadow-overlay"
+      >
+        <h2 className="text-h2">Lapisan</h2>
+        {LAYERS.map((layer) => (
+          <label key={layer.id} className="flex items-center gap-sm text-small">
+            <input
+              type="checkbox"
+              className="size-4"
+              checked={visible[layer.id]}
+              onChange={(e) => setVisible((v) => ({ ...v, [layer.id]: e.target.checked }))}
+            />
+            {layer.id === "forest2020" && <span aria-hidden="true" className="size-3 rounded-sm bg-map-forest2020/60" />}
+            {layer.id === "loss" && <span aria-hidden="true" className="size-3 rounded-sm bg-map-loss" />}
+            {layer.id === "estate" && <span aria-hidden="true" className="h-0 w-3 border-t-2 border-dashed border-map-estate" />}
+            {layer.label}
+          </label>
+        ))}
+        <label className="flex flex-col gap-xs border-t border-border pt-sm text-small">
+          <span className="font-medium">
+            Kehilangan tutupan s.d. <span className="tabular-nums">{year}</span>
+          </span>
+          <input
+            type="range"
+            min={FIRST_YEAR}
+            max={LAST_YEAR}
+            step={1}
+            value={year}
+            onChange={(e) => setYear(Number(e.target.value))}
+            aria-valuetext={year === FIRST_YEAR ? "2020, belum ada kehilangan setelah batas EUDR" : `sampai ${year}`}
+            className="accent-primary"
+          />
+          <span className="flex justify-between text-muted tabular-nums">
+            <span>{FIRST_YEAR}</span>
+            <span>{LAST_YEAR}</span>
+          </span>
+        </label>
+        <ul className="flex flex-col gap-xs border-t border-border pt-sm text-small">
+          {counts.map(([status, n]) => (
+            <li key={status} className={`flex items-center gap-sm ${STATUS_STYLES[status].text}`}>
+              <StatusIcon status={status} size={14} />
+              <span className="font-semibold">{status}</span>
+              <span className="ml-auto tabular-nums text-ink">{n} kebun</span>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      {selected && <PlotSidePanel plotId={selected} onClose={() => setSelected(null)} />}
+    </div>
+  );
+}

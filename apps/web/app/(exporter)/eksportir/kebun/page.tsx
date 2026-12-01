@@ -1,11 +1,8 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { StatusBadge } from "@/components/status-badge";
+import { formatHa } from "@/lib/format";
 import { plotList } from "./data";
-
-function hectares(value: number | null): string {
-  return value === null ? "–" : `${value.toLocaleString("id-ID", { minimumFractionDigits: 4, maximumFractionDigits: 4 })} ha`;
-}
 
 async function PlotTable() {
   const plots = await plotList();
@@ -35,7 +32,7 @@ async function PlotTable() {
               </td>
               <td className="py-sm">{plot.farmers?.name}</td>
               <td className="py-sm">{plot.is_polygon ? "Poligon" : "Titik"}</td>
-              <td className="py-sm text-right tabular-nums">{hectares(plot.declared_area_ha)}</td>
+              <td className="py-sm text-right tabular-nums">{formatHa(plot.declared_area_ha)}</td>
               <td className="py-sm pl-md">
                 {status ? <StatusBadge status={status} /> : <span className="text-muted">Belum dicek</span>}
               </td>

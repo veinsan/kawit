@@ -12,10 +12,13 @@ import {
   type GeoJSONStoreFeatures,
 } from "terra-draw";
 import { TerraDrawMapLibreGLAdapter } from "terra-draw-maplibre-gl-adapter";
+import { addReferenceLayers, createBaseMap, token } from "@/components/map/base-map";
+import { MapLoading } from "@/components/map/map-loading";
 import { StatusBadge } from "@/components/status-badge";
 import { REASON_TEXT } from "@/lib/reasons";
 import { savePlot, type PlotGeometry, type SaveResult } from "./actions";
-import type { FarmerOption, ReferenceUrls } from "./data";
+import type { ReferenceUrls } from "@/lib/reference";
+import type { FarmerOption } from "./data";
 
 type Shape = "point" | "polygon";
 
@@ -25,18 +28,6 @@ type Props = {
   initial?: { farmerId: string; label: string; declaredAreaHa: string; geometry: PlotGeometry };
   references: ReferenceUrls | null;
 };
-
-const DEMO_CENTER: [number, number] = [107.655, -7.175];
-
-// MapLibre 6 resolves its worker file at runtime, which Turbopack cannot follow; point it there.
-maplibregl.setWorkerUrl(
-  new URL("../../../../node_modules/maplibre-gl/dist/maplibre-gl-worker.mjs", import.meta.url).toString(),
-);
-
-function token(name: string): string {
-  // MapLibre needs literal colors; read them from the Tailwind theme so DESIGN.md stays the source.
-  return getComputedStyle(document.documentElement).getPropertyValue(`--color-${name}`).trim();
-}
 
 function round6(n: number): number {
   return Math.round(n * 1e6) / 1e6;
@@ -55,74 +46,15 @@ export function PlotEditor({ plotId, farmers, initial, references }: Props) {
   const [lat, setLat] = useState(initialPoint ? String(initialPoint[1]) : "");
   const [result, setResult] = useState<SaveResult | null>(null);
   const [saving, setSaving] = useState(false);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     if (!container.current) return;
-    const map = new maplibregl.Map({
-      container: container.current,
-      center: DEMO_CENTER,
-      zoom: 11,
-      // Image sources carry no attribution field, so the EOX credit (required by its licence) sits here.
-      attributionControl: {
-        compact: true,
-        customAttribution: references
-          ? '<a href="https://s2maps.eu" target="_blank" rel="noopener">Sentinel-2 cloudless</a> by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2024), CC BY-NC-SA 4.0'
-          : undefined,
-      },
-      style: {
-        version: 8,
-        sources: {},
-        layers: [{ id: "background", type: "background", paint: { "background-color": token("background") } }],
-      },
-    });
-    map.addControl(new maplibregl.NavigationControl({ showCompass: false }), "top-right");
+    const map = createBaseMap(container.current, references);
+    map.once("idle", () => setLoading(false));
 
     map.on("load", () => {
-      if (references) {
-        const [west, south, east, north] = references.bounds;
-        // Keep the view on the service area, where the imagery and reference layers exist.
-        map.setMaxBounds([
-          [west - 0.05, south - 0.05],
-          [east + 0.05, north + 0.05],
-        ]);
-        map.addSource("imagery", {
-          type: "image",
-          url: references.imagery2024,
-          coordinates: [
-            [west, north],
-            [east, north],
-            [east, south],
-            [west, south],
-          ],
-        });
-        map.addLayer({ id: "imagery", type: "raster", source: "imagery", paint: { "raster-fade-duration": 0 } });
-        map.addSource("forest2020", {
-          type: "geojson",
-          data: references.forest2020,
-          attribution: "Hutan 2020: JRC GFC2020 V4 (CC BY 4.0)",
-        });
-        map.addLayer({
-          id: "forest2020",
-          type: "fill",
-          source: "forest2020",
-          paint: { "fill-color": token("map-forest2020"), "fill-opacity": 0.35 },
-        });
-        map.addSource("estate", { type: "geojson", data: references.forest_estate, attribution: "Kawasan hutan: Data contoh" });
-        map.addLayer({
-          id: "estate",
-          type: "line",
-          source: "estate",
-          paint: { "line-color": token("map-estate"), "line-width": 2.5, "line-dasharray": [2, 2] },
-        });
-        map.addSource("admin", { type: "geojson", data: references.admin, attribution: "Batas: geoBoundaries (CC BY 3.0 IGO)" });
-        map.addLayer({
-          id: "admin",
-          type: "line",
-          source: "admin",
-          // Light line so the boundary reads on dark imagery.
-          paint: { "line-color": token("surface"), "line-width": 1.5, "line-opacity": 0.8 },
-        });
-      }
+      if (references) addReferenceLayers(map, references);
 
       const primary = token("primary") as `#${string}`;
       const terra = new TerraDraw({
@@ -256,7 +188,10 @@ export function PlotEditor({ plotId, farmers, initial, references }: Props) {
               : "Klik tiap sudut kebun, lalu klik titik pertama untuk menutup."}
           </p>
         </div>
-        <div ref={container} className="h-[520px] w-full overflow-hidden rounded-md border border-border" />
+        <div className="relative h-[520px] w-full overflow-hidden rounded-md border border-border">
+          <div ref={container} className="h-full w-full" />
+          {loading && <MapLoading />}
+        </div>
         <p className="text-small text-muted">
           Citra satelit Sentinel-2 2024. Arsiran hijau: hutan 2020 (JRC). Garis putus biru: kawasan hutan (Data contoh). Garis putih: wilayah layanan.
         </p>
