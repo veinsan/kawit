@@ -1,0 +1,162 @@
+"""Reviewer summary and farmer message (docs/ARCHITECTURE.md section 7, FR-18).
+
+OpenAI receives only numbers, the status, reason codes, and the evidence checklist. Never a
+farmer name, phone number, plot label (labels often carry names), or coordinate. The text
+comes back as structured output, passes the number check, or the template is used instead.
+"""
+
+import json
+import os
+from decimal import Decimal
+from typing import Any, Protocol
+
+from pydantic import BaseModel
+
+from app.ai.numbers import numbers_ok
+
+TIMEOUT_S = 8
+MAX_CHARS = 700
+
+# Mirrors EVIDENCE_CHECKLIST in apps/web/lib/evidence.ts; keep both in sync.
+CHECKLIST: dict[str, list[str]] = {
+    "KUNING": ["Foto di bawah tajuk pohon naungan", "Pernyataan tahun tanam kopi"],
+    "MERAH": ["Kunjungan verifikasi lapangan", "Foto kondisi kebun saat ini", "Penjelasan penyebab kehilangan tutupan pohon"],
+    "BIRU": [
+        "Perjanjian kerja sama LMDH atau izin perhutanan sosial",
+        "Foto sistem agroforestri di kebun",
+        "Pernyataan tidak ada tegakan yang dibuka setelah 2020",
+    ],
+}
+
+SUMMARY_INSTRUCTIONS = """Kamu membantu reviewer eksportir kopi yang memeriksa satu kebun untuk EUDR.
+Tulis ringkasan 2 sampai 3 kalimat dalam bahasa Indonesia yang jelas dari data JSON.
+Aturan:
+- Pakai hanya angka yang ada di data, dengan koma desimal dan satuan ha atau %. Jangan menghitung angka baru.
+- Sebut statusnya, lalu jelaskan arti angka hutan 2020, kawasan hutan, dan kehilangan tutupan pohon.
+- Untuk KUNING atau BIRU, sebut bahwa kopi naungan atau agroforestri bisa terbaca sebagai hutan oleh peta satelit.
+- Jangan memutuskan lolos atau ditolak dan jangan menjanjikan kepatuhan. Akhiri dengan bukti yang perlu diperiksa reviewer.
+- Jangan menulis nama orang, nama kebun, atau koordinat."""
+
+FARMER_INSTRUCTIONS = """Kamu menulis pesan WhatsApp untuk petani kopi di Jawa Barat yang jarang membaca teks panjang.
+Dari data JSON, jelaskan dalam 2 sampai 3 kalimat pendek dan sopan mengapa eksportir meminta bukti dan apa yang perlu dikirim.
+Aturan:
+- Bahasa Indonesia sederhana, sapa dengan "Bapak/Ibu". Tanpa istilah teknis seperti EUDR, GFC, atau poligon.
+- Boleh menyebut tahun 2020. Jangan menulis angka lain.
+- Jangan menulis nama orang, nama kebun, atau koordinat. Jangan menjanjikan kopi pasti lolos."""
+
+STATUS_NOTE = {
+    "HIJAU": "Tidak ada tanda hutan 2020, kawasan hutan, atau kehilangan tutupan pohon di atas ambang.",
+    "KUNING": "Peta hutan 2020 menandai pohon di kebun, sering karena pohon naungan di atas kopi. Perlu foto di bawah naungan dan pernyataan tahun tanam.",
+    "MERAH": "Kehilangan tutupan pohon setelah 2020 di atas ambang. Perlu kunjungan lapangan, foto terbaru, dan penjelasan penyebab.",
+    "BIRU": "Kebun berada di kawasan hutan negara. Perlu perjanjian LMDH atau izin perhutanan sosial, foto agroforestri, dan pernyataan tidak ada tegakan yang dibuka setelah 2020.",
+}
+
+
+class AiText(BaseModel):
+    text: str
+
+
+class Result(BaseModel):
+    text: str
+    is_fallback: bool
+
+
+class Client(Protocol):
+    """The part of openai.OpenAI used here, so tests can pass a fake."""
+
+    @property
+    def responses(self) -> Any: ...
+
+
+def _id(value: Decimal) -> str:
+    """Indonesian notation with the stored precision: 0.4993 -> "0,4993"."""
+    return f"{value:f}".replace(".", ",")
+
+
+def _share(part: Decimal, whole: Decimal) -> Decimal:
+    return (part / whole * 100).quantize(Decimal("0.1")) if whole else Decimal(0)
+
+
+def facts(check: dict[str, Any]) -> dict[str, Any]:
+    """The only data that may reach OpenAI: plain values of one plot check."""
+    area = Decimal(check["analysis_area_ha"])
+    return {
+        "status": check["status"],
+        "reason_codes": list(check["reason_codes"]),
+        "analysis_area_ha": Decimal(check["analysis_area_ha"]),
+        "forest2020_ha": Decimal(check["forest2020_ha"]),
+        "forest2020_share_pct": _share(Decimal(check["forest2020_ha"]), area),
+        "estate_overlap_ha": Decimal(check["estate_overlap_ha"]),
+        "estate_share_pct": _share(Decimal(check["estate_overlap_ha"]), area),
+        "loss_total_ha_2021_2025": Decimal(check["loss_total_ha"]),
+        "loss_ha_by_year": {y: Decimal(v) for y, v in dict(check["loss_ha_by_year"]).items()},
+        "thresholds": {k: Decimal(v) for k, v in dict(check["thresholds"]).items()},
+    }
+
+
+def allowed_numbers(f: dict[str, Any]) -> list[Decimal]:
+    values = [v for v in f.values() if isinstance(v, Decimal)]
+    values += list(f["loss_ha_by_year"].values())
+    values += [Decimal(y) for y in f["loss_ha_by_year"]] + [Decimal(y) for y in range(2020, 2026)]
+    for name, v in f["thresholds"].items():
+        values += [v, v * 100] if name.endswith("SHARE") else [v]
+    return values
+
+
+def summary_template(f: dict[str, Any]) -> str:
+    return (
+        f"Status {f['status']}. Luas analisis {_id(f['analysis_area_ha'])} ha; hutan 2020 {_id(f['forest2020_ha'])} ha "
+        f"({_id(f['forest2020_share_pct'])}%), kawasan hutan {_id(f['estate_overlap_ha'])} ha ({_id(f['estate_share_pct'])}%), "
+        f"kehilangan tutupan pohon 2021 sampai 2025 {_id(f['loss_total_ha_2021_2025'])} ha. {STATUS_NOTE[f['status']]}"
+    )
+
+
+def farmer_template(status: str) -> str:
+    items = CHECKLIST.get(status) or ["Foto kebun dari lokasi kebun"]
+    wanted = "; ".join(i[0].lower() + i[1:] for i in items)
+    return f"Bapak/Ibu, eksportir perlu bukti agar kopi dari kebun ini bisa masuk lot Eropa. Mohon kirim: {wanted}."
+
+
+def _json(value: Any) -> str:
+    return json.dumps(value, default=lambda d: f"{d:f}".replace(".", ","), ensure_ascii=False)
+
+
+def default_client() -> Client | None:
+    if not (os.environ.get("OPENAI_API_KEY") and os.environ.get("OPENAI_MODEL")):
+        return None
+    from openai import OpenAI
+
+    return OpenAI(timeout=TIMEOUT_S, max_retries=0)
+
+
+def _ask(client: Client | None, instructions: str, payload: dict[str, Any], allowed: list[Decimal], fallback: str) -> Result:
+    if client is None:
+        return Result(text=fallback, is_fallback=True)
+    try:
+        response = client.responses.parse(
+            model=os.environ.get("OPENAI_MODEL", ""),
+            instructions=instructions,
+            input=_json(payload),
+            text_format=AiText,
+            timeout=TIMEOUT_S,
+            store=False,
+        )
+        parsed = response.output_parsed
+    except Exception:  # timeout, network, refusal, schema error: all fall back the same way
+        return Result(text=fallback, is_fallback=True)
+    text = parsed.text.strip() if parsed else ""
+    if not text or len(text) > MAX_CHARS or not numbers_ok(text, allowed):
+        return Result(text=fallback, is_fallback=True)
+    return Result(text=text, is_fallback=False)
+
+
+def plot_summary(check: dict[str, Any], client: Client | None) -> Result:
+    f = facts(check)
+    return _ask(client, SUMMARY_INSTRUCTIONS, f, allowed_numbers(f), summary_template(f))
+
+
+def farmer_message(check: dict[str, Any], client: Client | None) -> Result:
+    status = check["status"]
+    payload = {"status": status, "reason_codes": list(check["reason_codes"]), "bukti_yang_diminta": CHECKLIST.get(status, [])}
+    allowed = [Decimal(y) for y in range(2020, 2026)]
+    return _ask(client, FARMER_INSTRUCTIONS, payload, allowed, farmer_template(status))

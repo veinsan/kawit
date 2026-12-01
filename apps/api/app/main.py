@@ -1,10 +1,30 @@
 import os
 
+import sentry_sdk
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 
-from app.routes import dossiers, imports, plots
+from app.routes import ai, dossiers, imports, methodology, plots, public
+
+# Error monitoring, off unless SENTRY_DSN is set. No farmer data may reach Sentry (CLAUDE.md),
+# so it collects nothing beyond the error: no user info, cookies, headers, bodies, query
+# strings, database query data, or stack frame variables (which can hold names or coordinates).
+if os.environ.get("SENTRY_DSN"):
+    sentry_sdk.init(
+        dsn=os.environ["SENTRY_DSN"],
+        traces_sample_rate=0.1,
+        data_collection={
+            "user_info": False,
+            "cookies": {"mode": "off"},
+            "http_headers": {"request": {"mode": "off"}},
+            "http_bodies": [],
+            "url_query_params": {"mode": "off"},
+            "database_query_data": False,
+            "stack_frame_variables": False,
+            "gen_ai": {"inputs": False, "outputs": False},
+        },
+    )
 
 app = FastAPI(title="Kawit API")
 app.add_middleware(
@@ -16,6 +36,9 @@ app.add_middleware(
 app.include_router(plots.router)
 app.include_router(imports.router)
 app.include_router(dossiers.router)
+app.include_router(public.router)
+app.include_router(methodology.router)
+app.include_router(ai.router)
 
 
 class Health(BaseModel):
