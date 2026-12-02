@@ -39,6 +39,7 @@ export function RiskMap({ references, plots }: { references: ReferenceUrls | nul
   // The map's render handler reads the latest toggles through this ref.
   const visibleRef = useRef(visible);
   const [year, setYear] = useState(LAST_YEAR);
+  const [shownStatus, setShownStatus] = useState<Record<PlotStatus, boolean>>({ HIJAU: true, KUNING: true, MERAH: true, BIRU: true });
   const [selected, setSelected] = useState<string | null>(null);
 
   useEffect(() => {
@@ -101,11 +102,18 @@ export function RiskMap({ references, plots }: { references: ReferenceUrls | nul
           const id = feature.properties.cluster_id as number;
           if (seen.has(id)) continue;
           seen.add(id);
-          if (!markers.has(id)) {
+          const text = String(feature.properties.point_count);
+          const at = (feature.geometry as GeoJSON.Point).coordinates as [number, number];
+          const marker = markers.get(id);
+          if (!marker) {
             const el = document.createElement("span");
             el.className = "pointer-events-none text-small font-bold text-on-primary tabular-nums";
-            el.textContent = String(feature.properties.point_count);
-            markers.set(id, new maplibregl.Marker({ element: el }).setLngLat((feature.geometry as GeoJSON.Point).coordinates as [number, number]).addTo(map));
+            el.textContent = text;
+            markers.set(id, new maplibregl.Marker({ element: el }).setLngLat(at).addTo(map));
+          } else if (marker.getElement().textContent !== text || marker.getLngLat().lng !== at[0] || marker.getLngLat().lat !== at[1]) {
+            // The status filter swaps the data, and cluster ids repeat across data sets.
+            marker.getElement().textContent = text;
+            marker.setLngLat(at);
           }
         }
         for (const [id, marker] of markers) {
@@ -169,6 +177,15 @@ export function RiskMap({ references, plots }: { references: ReferenceUrls | nul
   }, [year, ready]);
 
   useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !ready) return;
+    // Filtering the data, not a layer, so cluster counts only include the statuses shown.
+    const keep = (f: { properties: { status: PlotStatus | "BELUM" } }) => f.properties.status === "BELUM" || shownStatus[f.properties.status];
+    (map.getSource("plots") as maplibregl.GeoJSONSource).setData({ ...plots.points, features: plots.points.features.filter(keep) });
+    (map.getSource("plot-polygons") as maplibregl.GeoJSONSource).setData({ ...plots.polygons, features: plots.polygons.features.filter(keep) });
+  }, [shownStatus, ready, plots]);
+
+  useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       if (event.key === "Escape") setSelected(null);
     };
@@ -222,15 +239,22 @@ export function RiskMap({ references, plots }: { references: ReferenceUrls | nul
             <span>{LAST_YEAR}</span>
           </span>
         </label>
-        <ul className="flex flex-col gap-xs border-t border-border pt-sm text-small">
+        <fieldset className="flex flex-col gap-xs border-t border-border pt-sm text-small">
+          <legend className="sr-only">Tampilkan kebun dengan status</legend>
           {counts.map(([status, n]) => (
-            <li key={status} className={`flex items-center gap-sm ${STATUS_STYLES[status].text}`}>
+            <label key={status} className={`flex items-center gap-sm ${STATUS_STYLES[status].text}`}>
+              <input
+                type="checkbox"
+                className="size-4"
+                checked={shownStatus[status]}
+                onChange={(e) => setShownStatus((v) => ({ ...v, [status]: e.target.checked }))}
+              />
               <StatusIcon status={status} size={14} />
               <span className="font-semibold">{status}</span>
               <span className="ml-auto tabular-nums text-ink">{n} kebun</span>
-            </li>
+            </label>
           ))}
-        </ul>
+        </fieldset>
       </section>
 
       {selected && <PlotSidePanel plotId={selected} onClose={() => setSelected(null)} />}
