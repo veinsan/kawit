@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Noto_Sans_Sundanese, Plus_Jakarta_Sans } from "next/font/google";
+import { pageMetadata, SITE_URL } from "@/lib/site";
 import "./globals.css";
 
 const jakarta = Plus_Jakarta_Sans({ subsets: ["latin"], variable: "--font-jakarta" });
@@ -7,8 +8,8 @@ const jakarta = Plus_Jakarta_Sans({ subsets: ["latin"], variable: "--font-jakart
 const sundanese = Noto_Sans_Sundanese({ subsets: ["sundanese"], variable: "--font-sundanese" });
 
 export const metadata: Metadata = {
-  title: "Kawit",
-  description: "Bukti kebun bebas deforestasi untuk lot kopi Eropa.",
+  metadataBase: new URL(SITE_URL),
+  ...pageMetadata("Kawit", "Bukti kebun bebas deforestasi untuk lot kopi Eropa."),
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

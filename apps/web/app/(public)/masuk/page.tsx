@@ -1,8 +1,12 @@
 import type { Metadata } from "next";
 import { Logo } from "@/components/logo";
+import { pageMetadata } from "@/lib/site";
 import { DemoButtons, EmailForm } from "./sign-in-forms";
 
-export const metadata: Metadata = { title: "Masuk · Kawit" };
+export const metadata: Metadata = pageMetadata(
+  "Masuk · Kawit",
+  "Masuk ke demo Kawit sebagai eksportir, petani, atau pembeli dengan satu klik, atau masuk dengan email.",
+);
 
 export default function MasukPage() {
   return (

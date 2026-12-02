@@ -4,11 +4,12 @@ import { Suspense } from "react";
 import { Logo } from "@/components/logo";
 import { StatusBadge, type PlotStatus } from "@/components/status-badge";
 import { formatHa } from "@/lib/format";
+import { pageMetadata } from "@/lib/site";
 
-export const metadata: Metadata = {
-  title: "Metodologi · Kawit",
-  description: "Cara Kawit menghitung status kebun, sumber data, batasan, dan angka evaluasi.",
-};
+export const metadata: Metadata = pageMetadata(
+  "Metodologi · Kawit",
+  "Cara Kawit menghitung status kebun, sumber data, batasan, dan angka evaluasi.",
+);
 
 // Shape of GET /public/methodology. Every figure on this page comes from it.
 type Methodology = {

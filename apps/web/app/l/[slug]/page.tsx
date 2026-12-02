@@ -5,11 +5,9 @@ import { Suspense } from "react";
 import { Logo } from "@/components/logo";
 import { StatusBadge } from "@/components/status-badge";
 import { formatKg } from "@/lib/format";
+import { pageMetadata } from "@/lib/site";
 
-export const metadata: Metadata = {
-  title: "Asal-usul kopi · Kawit",
-  description: "Asal kebun dan status verifikasi satu lot kopi.",
-};
+export const metadata: Metadata = pageMetadata("Asal-usul kopi · Kawit", "Asal kebun dan status verifikasi satu lot kopi.");
 
 // Shape of GET /public/lots/{slug}: aggregate fields only, no names or coordinates.
 type PublicLot = {
