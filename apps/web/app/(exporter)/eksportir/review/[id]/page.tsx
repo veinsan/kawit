@@ -147,6 +147,7 @@ async function Workspace({ params }: { params: Promise<{ id: string }> }) {
             sources={[
               { table: "evidence", filter: `plot_id=eq.${plot.id}` },
               { table: "evidence_requests", filter: `plot_id=eq.${plot.id}` },
+              { table: "plot_checks", filter: `plot_id=eq.${plot.id}`, notice: "Kebun ini baru dicek ulang. Halaman sudah diperbarui." },
             ]}
             notice="Ada kabar baru dari petani. Halaman sudah diperbarui."
           />
