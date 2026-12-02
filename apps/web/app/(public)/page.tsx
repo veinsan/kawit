@@ -1,11 +1,10 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import type { CSSProperties } from "react";
-import { ArrowRightIcon } from "@/components/icons";
 import { Logo } from "@/components/logo";
-import { STATUS_STYLES, StatusIcon, type PlotStatus } from "@/components/status-badge";
+import { StatusIcon } from "@/components/status-badge";
 import { pageMetadata } from "@/lib/site";
+import { Jelajah } from "./jelajah";
 import { DemoButtons } from "./masuk/sign-in-forms";
 
 export const metadata: Metadata = pageMetadata(
@@ -28,14 +27,6 @@ const STEPS = [
   { title: "Lot dan dossier", text: "Lot Eropa menolak setoran dari kebun yang belum lolos. Satu klik menghasilkan GeoJSON format TRACES dan dossier siap cetak.", image: "/assets/step-dossier.webp" },
 ];
 
-// Positions are percentages of the hero, placed on coffee rows in the landscape.
-const READINGS: { label: string; status: PlotStatus; note: string; x: string; y: string }[] = [
-  { label: "Kebun Cibeureum", status: "HIJAU", note: "Boleh masuk lot Eropa", x: "9%", y: "66%" },
-  { label: "Kebun Pasir Jambu", status: "KUNING", note: "Satelit membaca hutan; di bawahnya kopi naungan", x: "44%", y: "78%" },
-  { label: "Kebun Leuweung Malabar", status: "BIRU", note: "Kawasan hutan, jalur bukti LMDH", x: "55%", y: "60%" },
-  { label: "Kebun Cikembang", status: "MERAH", note: "Kehilangan tutupan pohon 2022", x: "52%", y: "85%" },
-];
-
 const BIRU_EVIDENCE = [
   "Perjanjian kerja sama LMDH atau izin perhutanan sosial",
   "Foto sistem agroforestri dari kebun, lengkap dengan lokasi GPS",
@@ -49,29 +40,6 @@ const SOURCES: Record<string, { label: string; href: string }> = {
   S7: { label: "Bisnis.com, kopi Perhutani di kawasan hutan", href: "https://ekonomi.bisnis.com/read/20250703/12/1890199/ri-minta-uni-eropa-kecualikan-kopi-dan-kakao-dari-eudr-ini-alasannya" },
   S8: { label: "Kontan, ekspor komoditas EUDR 2025", href: "https://industri.kontan.co.id/news/jelang-penerapan-eudr-traaceability-sawit-pekebun-swadaya-jadi-kendala" },
 };
-
-function Reading({ r, i }: { r: (typeof READINGS)[number]; i: number }) {
-  const style = STATUS_STYLES[r.status];
-  return (
-    <li className="animate-condense flex items-center gap-sm md:absolute" style={{ "--i": i, left: r.x, top: r.y } as CSSProperties}>
-      <span className="relative flex size-4 shrink-0 items-center justify-center" aria-hidden="true">
-        <span className={`absolute inset-0 rounded-full ${style.soft} [animation:pulse-ring_2.4s_var(--ease-out-expo)_1.6s_3]`} />
-        <span className={`relative size-3 rounded-full border-2 border-surface shadow ${style.text} bg-current`} />
-      </span>
-      <span className="liquid glass flex items-center gap-sm rounded-full py-xs pr-md pl-xs">
-        <span className={`flex size-8 items-center justify-center rounded-full ${style.soft} ${style.text}`}>
-          <StatusIcon status={r.status} size={16} />
-        </span>
-        <span className="flex flex-col leading-tight">
-          <span className="text-small font-semibold text-ink">
-            {r.label} · <span className={style.text}>{r.status}</span>
-          </span>
-          <span className="text-small text-muted">{r.note}</span>
-        </span>
-      </span>
-    </li>
-  );
-}
 
 export default function Home() {
   return (
@@ -99,69 +67,7 @@ export default function Home() {
       </header>
 
       <main className="flex flex-col">
-        <section aria-labelledby="hero-title" className="relative isolate flex min-h-[720px] flex-col overflow-hidden md:h-[min(100svh,940px)]">
-          <Image
-            src="/assets/hero-landscape.webp"
-            alt="Kebun kopi rakyat di bawah pohon naungan, perbukitan Bandung berkabut pagi hari"
-            fill
-            priority
-            sizes="100vw"
-            className="animate-unveil -z-10 object-cover object-[50%_80%]"
-          />
-          {/* Mist behind the copy so the headline reads on the sky. */}
-          <div aria-hidden="true" className="absolute inset-x-0 top-0 -z-10 h-[80%] bg-gradient-to-b md:h-[62%] from-sky via-sky/80 to-transparent" />
-
-          <div className="mx-auto flex w-full max-w-[1120px] flex-col gap-lg px-md pt-[132px] sm:pt-[156px]">
-            <h1 id="hero-title" className="animate-rise max-w-[13ch] font-display text-hero font-semibold text-ink">
-              Setiap biji punya asal-usulnya.
-            </h1>
-            <p className="animate-rise max-w-[54ch] text-lead text-ink/80 [--i:1]">
-              Kawit membantu eksportir kopi kecil di Kabupaten Bandung membuktikan bahwa setiap kebun di balik lot Eropa bebas
-              deforestasi, termasuk kopi naungan di lahan Perhutani yang dibaca peta satelit sebagai hutan.
-            </p>
-            <div className="animate-rise flex flex-wrap items-center gap-sm [--i:2]">
-              <Link href="/masuk" className="btn btn-primary [--btn-h:52px] px-lg">
-                Masuk <ArrowRightIcon size={18} />
-              </Link>
-              <a href="#demo" className="btn btn-secondary [--btn-h:52px] px-lg">
-                Coba akun demo
-              </a>
-            </div>
-          </div>
-
-          {/* Plot readings: absolute pins on wide screens, a stacked list on phones. */}
-          <div aria-hidden="true" className="absolute inset-x-0 bottom-0 -z-10 h-24 bg-gradient-to-t from-background to-transparent" />
-          <ul aria-label="Contoh hasil cek kebun, data contoh" className="mt-auto flex flex-col gap-sm px-md pt-xl pb-lg md:contents">
-            {READINGS.map((r, i) => (
-              <Reading key={r.label} r={r} i={i} />
-            ))}
-          </ul>
-          {/* The lens: glass over the KUNING plot shows what the satellite sees there. */}
-          <figure
-            className="animate-condense absolute hidden flex-col items-center xl:flex [--i:1.5]"
-            style={{ left: "calc(44% - 62px)", top: "calc(78% - 210px)" }}
-          >
-            <div className="liquid glass rounded-full p-[7px]">
-              <div className="relative size-[124px] overflow-hidden rounded-full">
-                <Image src="/assets/lens-satellite.webp" alt="Citra satelit ilustrasi: tajuk pohon naungan menutupi kebun kopi sehingga terbaca hutan" fill sizes="124px" className="scale-110 object-cover" />
-                <div aria-hidden="true" className="absolute inset-0 rounded-full shadow-[inset_0_0_24px_rgb(14_31_24/0.45)]" />
-              </div>
-            </div>
-            <figcaption className="glass-strong -mt-sm rounded-full px-sm py-[2px] text-small font-semibold text-ink">
-              Satelit: hutan? <span className="font-normal text-muted">· Ilustrasi</span>
-            </figcaption>
-            {/* Leader line down to the KUNING pin. */}
-            <span aria-hidden="true" className="h-[80px] w-[2px] rounded-full bg-surface shadow-[0_0_4px_rgb(14_31_24/0.35)]" />
-          </figure>
-          <aside
-            aria-label="Contoh penolakan lot, data contoh"
-            className="liquid glass animate-condense absolute right-lg bottom-[18%] hidden max-w-[300px] rounded-lg p-md text-small [--i:4] xl:block"
-          >
-            <p className="font-semibold text-ink">Lot EU-2026-01</p>
-            <p className="mt-xs text-muted">Setoran dari Kebun Cikembang ditolak dan dialihkan ke lot reguler. Petani tetap bisa menjual.</p>
-            <p className="mt-sm text-small text-muted">Data contoh</p>
-          </aside>
-        </section>
+        <Jelajah />
 
         <section aria-labelledby="mengapa" className="relative">
           <div className="mx-auto grid w-full max-w-[1120px] gap-xl px-md py-2xl lg:grid-cols-[2fr_3fr] lg:items-start">
@@ -288,9 +194,6 @@ export default function Home() {
                 Satu ketukan, tanpa daftar. Masuk sebagai eksportir untuk mereview kebun dan membuat dossier, sebagai petani untuk
                 mengirim bukti, atau buka halaman pembeli dari QR karung.
               </p>
-              <Link href="/masuk" className="btn btn-secondary self-start">
-                Masuk dengan email
-              </Link>
             </div>
             <div className="reveal">
               <DemoButtons />
