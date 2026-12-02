@@ -58,6 +58,10 @@ def ai_evaluation() -> dict[str, Any] | None:
                                 "variants": {name: {k: v for k, v in m.items() if k != "queries"} for name, m in r["variants"].items()}}
         if "generation" in data:
             out["generation"] = {k: v for k, v in data["generation"].items() if k != "per_reason"}
+        if "judge" in data:
+            j = data["judge"]
+            out["judge"] = {"model": j["model"], "generated_at": j["generated_at"], "legal_basis": j["legal_basis"], "texts": j["texts"],
+                            "retrieval": {k: v for k, v in j["retrieval"].items() if k != "grades"}}
     return out or None
 
 

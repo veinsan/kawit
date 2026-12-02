@@ -44,3 +44,15 @@ def test_english_claims_are_refused() -> None:
     named = Claim(text="Peta Global Forest Cover tidak dipakai; lahan harus bebas deforestasi setelah 31 Desember 2020.",
                   chunk_id="eudr-004", quote=QUOTE)
     assert failed_check(named, CHUNK) is None
+
+
+def test_judge_metrics() -> None:
+    from app.rag.judge import cohen_kappa, ndcg_at, precision_at
+
+    grades = {"a": 2, "b": 0, "c": 1, "d": 0}
+    assert precision_at(["a", "b", "c", "d"], grades, k=4) == 0.5
+    assert ndcg_at(["a", "c", "b", "d"], grades) == 1.0  # already the best order
+    assert 0 < ndcg_at(["b", "d", "c", "a"], grades) < 1
+    assert cohen_kappa([(True, True), (False, False)] * 5) == 1.0
+    assert cohen_kappa([(True, False), (False, True)] * 5) == -1.0
+    assert cohen_kappa([]) is None
