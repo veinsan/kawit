@@ -1,10 +1,13 @@
 import random
+import re
 from decimal import Decimal
+from pathlib import Path
 
 from shapely import Polygon, box
 
 from app.geo.validate import validate_plot
-from scripts.seed_demo import GROUPS, polygon_around, plot_shape
+from scripts.seed_demo import (EXPORTER, FIXED_FARMER_ROWS, FIXED_GROUP, FIXED_GROUP_ROW, FIXED_PLOTS, GROUPS, polygon_around,
+                               plot_shape)
 
 
 def test_polygon_area_is_close_to_declared() -> None:
@@ -24,3 +27,14 @@ def test_generated_plots_are_valid_and_inside_the_area() -> None:
             assert area.covers(geom)
             validate_plot(geom, declared)
             assert declared > Decimal("0")
+
+
+def test_reset_restores_the_seed_sql_rows() -> None:
+    seed_sql = (Path(__file__).parents[3] / "supabase" / "seed.sql").read_text(encoding="utf-8")
+    flat = " ".join(seed_sql.split())
+    assert "'{}', '{}', '{}'".format(*FIXED_GROUP_ROW) in flat
+    for farmer_id, (name, doc, method) in FIXED_FARMER_ROWS.items():
+        assert re.search(rf"\('{farmer_id}', '{FIXED_GROUP}', '{EXPORTER}', [^,]+, '{name}', '{doc}', true\)", flat), name
+        assert f"('{farmer_id}', '{EXPORTER}', '{method}', now())" in flat, name
+    for plot_id, (farmer_id, label, wkt) in FIXED_PLOTS.items():
+        assert f"('{plot_id}', '{farmer_id}', '{label}', 'SRID=4326;{wkt}', 0.5)" in flat, label

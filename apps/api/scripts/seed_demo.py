@@ -2,8 +2,9 @@
 
 Run from apps/api after `supabase db reset` and `tools/geoprep/load.py`:
     uv run python -m scripts.seed_demo            # refuses if already seeded
-    uv run python -m scripts.seed_demo --reset    # removes generated rows first
-Env: DATABASE_URL.
+    uv run python -m scripts.seed_demo --reset    # demo reset: back to the seed state, then seed again
+Env: DATABASE_URL. The hosted demo is reset the same way with --env-file .env.hosted before a recording
+or judging, so every juror starts from the same story; run scripts.warm_ai afterwards when OpenAI is set.
 
 Every name is fictional and flagged is_demo ("Data contoh"). No phone numbers are generated:
 an invented Indonesian number may belong to a real person, and R-02 builds wa.me links from them.
@@ -31,6 +32,20 @@ EXPORTER = "d0000000-0000-0000-0000-0000000000e1"
 FIXED_FARMERS = ["d0000000-0000-0000-0000-0000000000f1", "d0000000-0000-0000-0000-0000000000f2",
                  "d0000000-0000-0000-0000-0000000000f3"]
 FIXED_GROUP = "d0000000-0000-0000-0000-0000000000a1"
+# The seed.sql values of the fixed rows, so a reset undoes edits made through the app.
+# tests/test_seed_demo.py checks that they still match seed.sql.
+FIXED_GROUP_ROW = ("Kelompok Tani Margamulya", "Margamulya", "Pangalengan")
+FIXED_FARMER_ROWS = {  # id: name, doc_status, consent method
+    FIXED_FARMERS[0]: ("Pak Asep", "lmdh", "app"),
+    FIXED_FARMERS[1]: ("Ibu Euis", "stdb", "paper_form"),
+    FIXED_FARMERS[2]: ("Pak Dadang", "none", "paper_form"),
+}
+FIXED_PLOTS = {  # id: farmer, label, geometry; every fixed plot is 0.5 ha
+    "d0000000-0000-0000-0000-0000000000c1": (FIXED_FARMERS[0], "Kebun Cibeureum", "POINT(107.500000 -7.148000)"),
+    "d0000000-0000-0000-0000-0000000000c2": (FIXED_FARMERS[0], "Kebun Leuweung Malabar", "POINT(107.596000 -7.272000)"),
+    "d0000000-0000-0000-0000-0000000000c3": (FIXED_FARMERS[1], "Kebun Pasir Jambu", "POINT(107.604000 -7.300000)"),
+    "d0000000-0000-0000-0000-0000000000c4": (FIXED_FARMERS[2], "Kebun Cikembang", "POINT(107.568000 -7.214000)"),
+}
 SEASON = (date(2026, 5, 1), date(2026, 9, 30))
 RANDOM_SEED = 2026
 
@@ -140,21 +155,52 @@ def seed_lots(conn: psycopg.Connection) -> dict[str, int]:
 
 
 def reset(conn: psycopg.Connection) -> None:
-    conn.execute("delete from lots where exporter_id = %s", (EXPORTER,))  # lot_items cascade
-    generated = "is_demo and not (id = any(%s::uuid[]))"
-    conn.execute(f"delete from deliveries where farmer_id in (select id from farmers where {generated})", (FIXED_FARMERS,))
-    conn.execute("delete from deliveries where farmer_id = any(%s::uuid[])", (FIXED_FARMERS,))
-    # The fixed plots are checked again below, so their old checks would only pile up.
+    """Remove everything the demo exporter gained through the app and restore the seed.sql rows.
+
+    Audit logs stay. shortcut: evidence photos and dossier files stay in their private buckets with no
+    row pointing at them; remove them through the Storage API if the buckets grow.
+    """
+    fixed_plots = list(FIXED_PLOTS)
+    exporter_plots = "select p.id from plots p join farmers f on f.id = p.farmer_id where f.created_by_exporter = %s"
+    conn.execute("delete from lots where exporter_id = %s", (EXPORTER,))  # lot_items and dossiers cascade
+    conn.execute("delete from deliveries where exporter_id = %s", (EXPORTER,))
+    conn.execute("delete from evidence_requests where exporter_id = %s", (EXPORTER,))  # their evidence cascades
+    conn.execute(f"delete from evidence where plot_id in ({exporter_plots})", (EXPORTER,))
+    # Plots, checks, reviews, consents, and phone numbers of these farmers cascade.
+    conn.execute("delete from farmers where created_by_exporter = %s and not (id = any(%s::uuid[]))",
+                 (EXPORTER, FIXED_FARMERS))
+    conn.execute("delete from plots where farmer_id = any(%s::uuid[]) and not (id = any(%s::uuid[]))",
+                 (FIXED_FARMERS, fixed_plots))
+    # The fixed plots are checked again by seed(); old checks and their reviews would only pile up.
+    conn.execute("delete from plot_checks where plot_id = any(%s::uuid[])", (fixed_plots,))
     conn.execute(
-        "delete from plot_checks where plot_id in (select id from plots where farmer_id = any(%s::uuid[]))",
-        (FIXED_FARMERS,),
+        "delete from ai_texts a where not exists (select 1 from plot_checks c where c.id = a.source_id) "
+        "and not exists (select 1 from evidence_requests r where r.id = a.source_id)"
     )
-    conn.execute(f"delete from farmers where {generated}", (FIXED_FARMERS,))
-    conn.execute(
-        "delete from farmer_groups where exporter_id = %s and id <> %s "
-        "and not exists (select 1 from farmers f where f.group_id = farmer_groups.id)",
-        (EXPORTER, FIXED_GROUP),
-    )
+    for plot_id, (farmer_id, label, wkt) in FIXED_PLOTS.items():
+        conn.execute(
+            "insert into plots (id, farmer_id, label, geom, declared_area_ha) "
+            "values (%s, %s, %s, st_geomfromtext(%s, 4326), 0.5) "
+            "on conflict (id) do update set label = excluded.label, geom = excluded.geom, "
+            "declared_area_ha = excluded.declared_area_ha, area_ha = null, updated_at = now()",
+            (plot_id, farmer_id, label, wkt),
+        )
+    conn.execute("update farmer_groups set name = %s, village = %s, kecamatan = %s where id = %s",
+                 (*FIXED_GROUP_ROW, FIXED_GROUP))
+    conn.execute("delete from consents where farmer_id = any(%s::uuid[])", (FIXED_FARMERS,))
+    conn.execute("delete from farmer_private where farmer_id = any(%s::uuid[])", (FIXED_FARMERS,))
+    for farmer_id, (name, doc, method) in FIXED_FARMER_ROWS.items():
+        # Deliveries and Pak Asep's account keep the app from deleting these farmers, so an update is enough.
+        restored = conn.execute(
+            "update farmers set name = %s, doc_status = %s, group_id = %s where id = %s", (name, doc, FIXED_GROUP, farmer_id)
+        ).rowcount
+        if restored != 1:
+            raise SystemExit(f"Fixed farmer {farmer_id} is missing; run supabase db reset (local) or restore seed.sql rows.")
+        conn.execute(
+            "insert into consents (farmer_id, exporter_id, method, granted_at) values (%s, %s, %s, now())",
+            (farmer_id, EXPORTER, method),
+        )
+    conn.execute("delete from farmer_groups where exporter_id = %s and id <> %s", (EXPORTER, FIXED_GROUP))
 
 
 def seed(conn: psycopg.Connection) -> dict:
