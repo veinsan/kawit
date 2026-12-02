@@ -15,7 +15,7 @@ const DEMO_EMAIL: Record<Role, string> = {
 async function signIn(email: string, password: string): Promise<SignInState> {
   const supabase = await createClient();
   const { data, error } = await supabase.auth.signInWithPassword({ email, password });
-  if (error || !data.user) return { error: "Email atau kata sandi salah." };
+  if (error || !data.user) return { error: "Akun demo belum bisa masuk. Coba lagi sebentar." };
 
   const { data: profile } = await supabase
     .from("profiles")
@@ -27,13 +27,6 @@ async function signIn(email: string, password: string): Promise<SignInState> {
     return { error: "Akun ini belum terdaftar sebagai eksportir atau petani." };
   }
   redirect(HOME[profile.role]);
-}
-
-export async function signInWithEmail(_: SignInState, formData: FormData): Promise<SignInState> {
-  const email = String(formData.get("email") ?? "").trim();
-  const password = String(formData.get("password") ?? "");
-  if (!email || !password) return { error: "Isi email dan kata sandi." };
-  return signIn(email, password);
 }
 
 export async function signInDemo(_: SignInState, formData: FormData): Promise<SignInState> {
