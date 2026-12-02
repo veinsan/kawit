@@ -17,7 +17,8 @@
 | API | FastAPI, Python 3.12, Pydantic | `apps/api` |
 | API database driver | psycopg 3 | PostGIS queries |
 | Geometry validation | shapely | Pure validation in the API, testable without a database |
-| AI | OpenAI Python SDK with structured output | Model name from `OPENAI_MODEL`. Pending: the AI Lead picks the model. |
+| AI | OpenAI Python SDK with structured output, pointed at Gemini's OpenAI-compatible endpoint | Chat model from `GEMINI_MODEL`, picked from a measured comparison (A-01); the Gemini embedding model for the RAG corpus (A-02). One SDK, no Gemini package. |
+| Retrieval | pgvector 0.8 in Supabase and Postgres full-text search (`english`, `indonesian`) | Hybrid search over the legal-basis corpus (section 7.1) |
 | Database | Supabase Postgres with PostGIS, Auth, Storage, Realtime | Hosted project `kawit` in `ap-southeast-1` (Singapore), created with "Grant API access to new tables automatically" on, because the migrations rely on the default table grants that the local stack also gives. Uses the publishable and secret API keys; the legacy JWT keys retire in early 2027. Public sign-ups are off. |
 | Data preprocessing | Python with rasterio, numpy, shapely | `tools/geoprep`, run once on a laptop, never deployed |
 | Package managers | pnpm for Node, uv for Python | |
@@ -27,7 +28,7 @@
 | Tests | Vitest, Playwright, pytest | Vitest covers pure helpers in `apps/web/lib`. Playwright (`apps/web/e2e`) drives the installed Chrome, so no browser download; the demo story test writes data and runs only with `E2E_ALLOW_WRITES=1` locally. |
 | Monitoring | Sentry for web and API | Off without a DSN. Collects no user info, cookies, headers, bodies, query strings, database query data, stack frame variables, or AI inputs and outputs (`apps/web/lib/sentry.ts`, `apps/api/app/main.py`) |
 
-Not used, because the MVP has no need for them: Vercel AI SDK (no streaming chat), LangGraph (no multi-step agent), pgvector (no RAG in scope), OpenTelemetry (Sentry covers errors and traces), Kubernetes, Terraform, Cloudflare. No model training: plot status is a deterministic spatial computation, so RunPod and Vast are not needed.
+Not used, because the MVP has no need for them: Vercel AI SDK (no streaming chat), LangGraph (no agent: the RAG pipeline is a fixed sequence with no tools), OpenTelemetry (Sentry covers errors and traces), Kubernetes, Terraform, Cloudflare. No model training: plot status is a deterministic spatial computation, so RunPod and Vast are not needed.
 
 ## 2. System Structure
 
@@ -219,12 +220,26 @@ Each row runs in its own savepoint as the exporter, so RLS decides every write a
 
 ## 7. AI
 
-- `apps/api/app/ai/texts.py` sends OpenAI only plain check values (areas, shares, loss by year, thresholds), the status, reason codes, and the evidence checklist. Never a farmer name, phone number, plot label (labels often carry names), plot or check id, or coordinate. A pytest fake client asserts the payload keys.
-- The call uses `responses.parse` with a one-field structured output (`text`), `store=False`, the model from `OPENAI_MODEL`, an eight-second timeout, and no retries.
+- `apps/api/app/ai/texts.py` sends the model only plain check values (areas, shares, loss by year, thresholds), the status, reason codes, and the evidence checklist. Never a farmer name, phone number, plot label (labels often carry names), plot or check id, or coordinate. A pytest fake client asserts the payload keys.
+- The call uses `chat.completions.parse` on Gemini's OpenAI-compatible endpoint (the Responses API is not documented there) with a one-field structured output (`text`), the model from `GEMINI_MODEL`, an eight-second timeout, and no retries.
+- On Gemini's free tier, Google may use prompts and answers to improve its products. That is acceptable only because no personal data is ever sent: check values, status, reason codes, the checklist, and public legal text.
 - The number check (`app/ai/numbers.py`) parses Indonesian and plain notation and accepts the text only when every number equals an allowed value after rounding to the shown precision: check values, shares, thresholds, and the years 2020 to 2025. A farmer message may contain years only.
 - On a missing key or model, an exception, a timeout, an empty or over-long text, or a failed number check, the API returns the template and `is_fallback = true`. Only AI texts are stored in `ai_texts`; the template is computed again on each call.
 - The review workspace streams the summary in its own Suspense boundary and links each measured number to the check values. The farmer's Pesan screen and the WhatsApp text use the plain message.
-- `uv run python -m scripts.warm_ai` caches summaries for the core demo plots, so the recorded demo never waits on OpenAI.
+- `uv run python -m scripts.warm_ai` caches summaries for the core demo plots, so the recorded demo never waits on the model.
+
+### 7.1 Legal Basis (RAG, A-02)
+
+Problem first: a reviewer has to justify each decision, and the EU importer receives that justification in the dossier, but a small exporter does not read EUDR articles or forestry regulations. So the RAG answers one fixed question per check: what rule makes this status, and which evidence counts. It is not a chatbot: the query comes from the status and reason codes, never from free text, so it cannot be steered into topics outside the corpus.
+
+- **Corpus.** Official texts only: Regulation (EU) 2023/1115 with its amendments, Commission guidance and FAQ, the EU Green Forum myth buster, the geolocation note behind the TRACES GeoJSON fields, the country benchmarking regulation, the JRC GFC2020 documentation and accuracy report, and the Indonesian social forestry regulations. News and vendor pages are excluded. Each source records its URL, publisher, licence, language, retrieval date, and SHA-256. A team member approves the corpus before ingest, and the approval (name, date, file hashes) is stored with it. `tools/rag/download.py` fetches the sources (EU acts through Cellar, the Publications Office API for scripts, because EUR-Lex answers scripts with a bot challenge), `tools/rag/chunk.py` writes `tools/rag/corpus/chunks.jsonl`, and `tools/rag/approve.py` records the approval in `tools/rag/corpus/approval.json` with the hash of that file. The chunker drops front matter, tables of contents, and any block with an e-mail address or phone number, because the corpus is sent to the embedding model. Two official pages refuse scripted access and are left out rather than worked around: the EU Green Forum myth buster and the Capacity4dev geolocation note.
+- **Chunks.** Split on articles, paragraphs, and section headings, about 150 to 400 words, each with a locator such as "Article 2(4)" or "Pasal 3 ayat (1)". Table `rag_chunks` holds the text, a generated `tsvector` in the chunk's language, and the embedding (`vector`, pgvector). RLS on, read by the API only.
+- **Retrieval, measured before it is chosen.** Five variants run on the evaluation set: full-text, vector, hybrid with reciprocal rank fusion (k = 60), hybrid plus a model rerank of the top 20, and hybrid with a model-rewritten query. The variant with the best recall@5 within the time budget ships. The comparison is stored in `apps/api/benchmark/rag_results.json` and shown on `/metodologi`, including the variants that lost.
+- **Generation: writer, then verifier.** The writer receives the status, the reason codes, and the retrieved chunks, nothing about the plot or the farmer, and returns at most four claims in Indonesian, each with the chunk ids it relies on and a short quote. Three checks follow. The quote must appear verbatim in the cited chunk. Every number in the claim must appear in the cited text. A second model call judges whether the cited text supports the claim. A claim that fails any check is dropped. With no claim left, the panel says "Belum ada dasar aturan yang bisa dikutip." The status never comes from this text.
+- **Human approval and cache.** The inputs are finite (status and reason code sets), so `scripts.build_legal_basis` writes every combination in advance into `legal_basis`, with the model, prompt version, chunk ids, and check results. A team member reads each text and approves it; the app shows only approved texts. The demo never calls the model for the legal basis.
+- **Where it shows.** A "Dasar aturan" panel in the review workspace, each claim linked to its source and locator, and an annex in the dossier with the texts and sources for the statuses in the lot.
+- **Evaluation.** About 40 labelled queries with the expected chunks. The team writes or corrects the labels; the model never grades its own retrieval. Retrieval: recall@5 and MRR@10 per variant. Generation: share of claims that pass all three checks, citation precision on a sample the team checks by hand, empty-panel rate, p50 and p95 time per text, and tokens per text. Results are kept per run, so a change to chunking, retrieval, or prompts shows its before and after.
+- **Limits and monitoring.** No agent and no tools. One retry per model call, then the claim or text is dropped. Each model call logs model, duration, tokens, and outcome, never content. The build script paces itself to the free-tier rate limit.
 
 ## 8. Environment Variables
 
@@ -237,13 +252,13 @@ Each row runs in its own savepoint as the exporter, so RLS decides every write a
 | `SUPABASE_SERVICE_ROLE_KEY` | api | No |
 | `WEB_ORIGINS` | api | No. Comma-separated web origins allowed by CORS |
 | `DATABASE_URL` | api | No |
-| `OPENAI_API_KEY` | api | No |
-| `OPENAI_MODEL` | api | No |
+| `GEMINI_API_KEY` | api | No. Google AI Studio key; empty turns the AI texts into templates |
+| `GEMINI_MODEL` | api | No |
 | `SENTRY_DSN` | web server and api | No. Empty turns Sentry off |
 | `NEXT_PUBLIC_SENTRY_DSN` | web browser | Yes. A Sentry DSN is public by design; it only allows sending events |
 | `DEMO_PASSWORD` | web server actions | No. Password of the demo users; `kawit-demo-lokal` from `supabase/seed.sql` locally, a secret on the hosted project. |
 
-Hosted, Vercel holds the web variables (`DEMO_PASSWORD` as a sensitive variable) and Azure holds `DATABASE_URL` (the Supabase session pooler, which has IPv4; the direct `db.*` host is IPv6 only) and `SUPABASE_SERVICE_ROLE_KEY` (the `sb_secret_` key) as secrets. The hosted data steps run from a laptop with a gitignored `apps/api/.env.hosted`: `supabase db push --db-url "$DATABASE_URL" --include-seed`, `load.py`, and `scripts.seed_demo` through `uv run --env-file`, then the demo users' password is set to the hosted `DEMO_PASSWORD`. Before a recording and before judging, the demo is reset on the hosted project: `cd apps/api && uv run --env-file .env.hosted python -m scripts.seed_demo --reset`, then `scripts.warm_ai` the same way once OpenAI is set (the reset creates new checks, so cached summaries no longer apply). New migrations reach the hosted project with `supabase db push --db-url "$DATABASE_URL"` through the same env file. The free Supabase project pauses after a week without database queries, so `.github/workflows/keepalive.yml` calls `GET /public/methodology` every 6 hours.
+Hosted, Vercel holds the web variables (`DEMO_PASSWORD` as a sensitive variable) and Azure holds `DATABASE_URL` (the Supabase session pooler, which has IPv4; the direct `db.*` host is IPv6 only) `SUPABASE_SERVICE_ROLE_KEY` (the `sb_secret_` key), and `GEMINI_API_KEY` as secrets. The hosted data steps run from a laptop with a gitignored `apps/api/.env.hosted`: `supabase db push --db-url "$DATABASE_URL" --include-seed`, `load.py`, and `scripts.seed_demo` through `uv run --env-file`, then the demo users' password is set to the hosted `DEMO_PASSWORD`. Before a recording and before judging, the demo is reset on the hosted project: `cd apps/api && uv run --env-file .env.hosted python -m scripts.seed_demo --reset`, then `scripts.warm_ai` the same way once Gemini is set (the reset creates new checks, so cached summaries no longer apply). New migrations reach the hosted project with `supabase db push --db-url "$DATABASE_URL"` through the same env file. The free Supabase project pauses after a week without database queries, so `.github/workflows/keepalive.yml` calls `GET /public/methodology` every 6 hours.
 
 Locally the API reads `apps/api/.env` (copied from `.env.example`): `uv run uvicorn app.main:app --port 8000 --env-file .env`. Values already set in the shell win. Playwright reads `E2E_BASE_URL` (default `http://localhost:3000`); the writing demo-flow test also needs `E2E_ALLOW_WRITES=1` and the local `SUPABASE_SERVICE_ROLE_KEY` for its cleanup.
 

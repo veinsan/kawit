@@ -29,7 +29,8 @@ The GitHub repository is `veinsan/kawit`, which was named `buildify` before 30 N
 | supabase-js and `@supabase/ssr` | Owner data access, auth, Realtime |
 | FastAPI | API in `apps/api`, Python 3.12 |
 | psycopg 3 and shapely | PostGIS queries and geometry validation |
-| OpenAI Python SDK | Reviewer summary and farmer message, model from `OPENAI_MODEL` |
+| OpenAI Python SDK | Gemini through its OpenAI-compatible endpoint: reviewer summary, farmer message, and the legal-basis RAG; model from `GEMINI_MODEL` |
+| pgvector | Vector and full-text hybrid search over the legal-basis corpus |
 | Supabase | Postgres with PostGIS, Auth, Storage, Realtime |
 | rasterio and numpy | One-off data preprocessing in `tools/geoprep` |
 | pnpm | Node package manager and script runner |
@@ -63,7 +64,7 @@ apps/
       engine/               # Pure status engine, no I/O
       routes/               # Endpoint modules
       geo/                  # Geometry validation and PostGIS measurement queries
-      ai/                   # OpenAI prompts, number check, template fallback
+      ai/                   # Gemini prompts, number check, template fallback, legal-basis RAG
       db.py                 # Postgres access
     benchmark/              # Desk measurement script and results.json
     tests/
@@ -99,15 +100,15 @@ Built and verified locally (status and evidence per task in `docs/TODO.md`):
 - Farmer (360 px): Kebunku, field update with GPS and photo, Setoran, Izin Data (grant and revoke), Pesan with Realtime.
 - Public: landing page, `/metodologi` with live evaluation figures, `/l/[slug]` origin page without personal data.
 - Hosted (Q-01): web https://kawit-omega.vercel.app on Vercel, API on Azure Container Apps (Malaysia West), Supabase in Singapore. Details in `docs/ARCHITECTURE.md` section 1.
-- Not done: real OpenAI run (A-01 waits for the key), Sentry DSNs.
+- Not done: the real Gemini run and model choice (A-01), the legal-basis RAG (A-02), Sentry DSNs.
 
 ## Do Not
 
 - Do not use npm or yarn. Use pnpm for Node and uv for Python.
-- Do not add dependencies outside the stack table without asking. Vercel AI SDK, LangGraph, pgvector, OpenTelemetry, Kubernetes, and Terraform are out of the stack until the team adds them.
-- Do not expose `SUPABASE_SERVICE_ROLE_KEY`, `DATABASE_URL`, `OPENAI_API_KEY`, or `DEMO_PASSWORD` to the browser. `DEMO_PASSWORD` is read only by the sign-in server action. Only `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `NEXT_PUBLIC_API_URL`, and `NEXT_PUBLIC_SENTRY_DSN` reach the browser.
+- Do not add dependencies outside the stack table without asking. Vercel AI SDK, LangGraph, OpenTelemetry, Kubernetes, and Terraform are out of the stack until the team adds them.
+- Do not expose `SUPABASE_SERVICE_ROLE_KEY`, `DATABASE_URL`, `GEMINI_API_KEY`, or `DEMO_PASSWORD` to the browser. `DEMO_PASSWORD` is read only by the sign-in server action. Only `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `NEXT_PUBLIC_API_URL`, and `NEXT_PUBLIC_SENTRY_DSN` reach the browser.
 - Do not let anonymous users read Supabase directly. Public lot data goes through `GET /public/lots/{public_slug}`.
-- Do not send farmer names, phone numbers, or exact coordinates to OpenAI, Sentry, or logs, or show them on public pages.
+- Do not send farmer names, phone numbers, or exact coordinates to Gemini or any model, Sentry, or logs, or show them on public pages.
 - Do not let the AI produce or alter numbers or statuses.
 - Do not call an external API in the main demo flow. Reference layers come from PostGIS and Supabase Storage.
 - Do not create a table without row level security.

@@ -58,10 +58,10 @@ pnpm --filter web dev                                      # from the repository
 | `DATABASE_URL` | api | Postgres connection string |
 | `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` | api | Token checks with Supabase Auth and writes to Storage |
 | `WEB_ORIGINS` | api | Comma-separated origins allowed by CORS |
-| `OPENAI_API_KEY`, `OPENAI_MODEL` | api | AI texts; when empty, the template text is used |
+| `GEMINI_API_KEY`, `GEMINI_MODEL` | api | AI texts through Gemini's OpenAI-compatible endpoint; when empty, the template text is used |
 | `SENTRY_DSN`, `NEXT_PUBLIC_SENTRY_DSN` | api, web | Error monitoring; off when empty |
 
-The service role key, database URL, OpenAI key, and demo password never reach the browser.
+The service role key, database URL, Gemini key, and demo password never reach the browser.
 
 ## Tests
 
