@@ -20,7 +20,8 @@ export function ActiveNavLinks({ items, itemClass, activeClass }: {
         aria-current={active ? "page" : undefined}
         className={`${itemClass} ${active ? activeClass : ""}`}
       >
-        {item.label}
+        {item.icon}
+        <span>{item.label}</span>
       </Link>
     );
   });

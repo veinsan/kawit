@@ -1,9 +1,9 @@
 import Link from "next/link";
-import { Suspense } from "react";
+import { type ReactNode, Suspense } from "react";
 import { ActiveNavLinks } from "@/components/nav-links";
 
 // exact: active only on this path, not on its children (for a section's root page).
-export type NavItem = { href: string; label: string; exact?: boolean };
+export type NavItem = { href: string; label: string; exact?: boolean; icon?: ReactNode };
 
 // The active state reads the pathname, which suspends on dynamic routes under
 // cacheComponents; the fallback renders the same links without it.
@@ -19,7 +19,8 @@ export function Nav({ items, label, className, itemClass, activeClass }: {
       <Suspense
         fallback={items.map((item) => (
           <Link key={item.href} href={item.href} className={itemClass}>
-            {item.label}
+            {item.icon}
+            <span>{item.label}</span>
           </Link>
         ))}
       >

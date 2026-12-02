@@ -5,7 +5,7 @@ export function Logo() {
       <span aria-hidden="true" className="font-aksara text-aksara text-accent-gold">
         ᮊᮝᮤᮒ᮪
       </span>
-      <span className="text-h1">Kawit</span>
+      <span className="font-display text-h1 leading-none font-semibold tracking-[-0.03em]">Kawit</span>
     </span>
   );
 }
