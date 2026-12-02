@@ -8,23 +8,23 @@ async function Deliveries() {
   const total = rows.reduce((sum, d) => sum + Math.round((d.grams * d.pricePerKg) / 1000), 0);
   return (
     <>
-      <p className="text-muted">
-        {rows.length} setoran, total <span className="font-semibold text-ink">{formatRupiah(total)}</span>.
+      <p className="text-text-secondary">
+        {rows.length} setoran, total <span className="font-semibold text-text-primary">{formatRupiah(total)}</span>.
       </p>
-      <ul className="flex flex-col gap-md">
+      <ul className="flex flex-col gap-4">
         {rows.map((d) => (
-          <li key={d.id} className="flex flex-col gap-xs card p-md">
-            <div className="flex items-baseline justify-between gap-sm">
+          <li key={d.id} className="flex flex-col gap-1 card p-4">
+            <div className="flex items-baseline justify-between gap-2">
               <span className="font-bold">{formatDate(d.date)}</span>
               <span className="font-bold tabular-nums">{formatRupiah(Math.round((d.grams * d.pricePerKg) / 1000))}</span>
             </div>
-            <p className="tabular-nums text-muted">
+            <p className="tabular-nums text-text-secondary">
               {formatKg(d.grams)} × {formatRupiah(d.pricePerKg)}/kg{d.plot && ` · ${d.plot}`}
             </p>
             {d.lot && (
               <p
-                className={`self-start rounded-full px-sm text-small font-semibold ${
-                  d.lot.market === "eu" ? "bg-primary-soft text-primary" : "bg-background text-muted"
+                className={`self-start rounded-full px-2 text-body-2-semibold ${
+                  d.lot.market === "eu" ? "bg-accent-50 text-accent-700" : "bg-background-secondary-default text-text-secondary"
                 }`}
               >
                 {d.lot.market === "eu" ? `Masuk lot Eropa ${d.lot.code}` : `Lot reguler ${d.lot.code}`}
@@ -39,9 +39,9 @@ async function Deliveries() {
 
 export default function SetoranPage() {
   return (
-    <section className="flex flex-col gap-lg">
-      <h1 className="text-farmer-title">Setoran</h1>
-      <Suspense fallback={<p className="text-muted">Memuat setoran...</p>}>
+    <section className="flex flex-col gap-6">
+      <h1 className="text-title-1-bold">Setoran</h1>
+      <Suspense fallback={<p className="text-text-secondary">Memuat setoran...</p>}>
         <Deliveries />
       </Suspense>
     </section>

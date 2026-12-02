@@ -37,7 +37,7 @@ export function LiveRefresh({ channel, sources, notice }: { channel: string; sou
   }, [channel]);
 
   return (
-    <p aria-live="polite" className={shown ? "rounded-md bg-primary-soft px-md py-sm font-semibold text-primary" : "sr-only"}>
+    <p aria-live="polite" className={shown ? "rounded-xl bg-accent-50 px-4 py-2 font-semibold text-accent-700" : "sr-only"}>
       {shown ?? ""}
     </p>
   );

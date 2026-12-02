@@ -102,20 +102,20 @@ export function CompareMaps({
   }, []);
 
   return (
-    <div className="grid grid-cols-2 gap-sm">
+    <div className="grid grid-cols-2 gap-2">
       {([
         [left, "2020", "Sebelum batas EUDR (31 Des 2020)"],
         [right, "2024", "Citra terbaru"],
       ] as const).map(([ref, year, caption]) => (
-        <figure key={year} className="flex flex-col gap-xs">
-          <div className="relative h-[340px] overflow-hidden rounded-lg border border-glass-edge shadow-card">
+        <figure key={year} className="flex flex-col gap-1">
+          <div className="relative h-[340px] overflow-hidden rounded-3xl border border-glass-edge shadow-card">
             <div ref={ref} className="h-full w-full" />
-            <span className="absolute left-sm top-sm z-10 rounded-full glass px-sm py-xs text-small font-bold tabular-nums">
+            <span className="absolute left-2 top-2 z-10 rounded-full glass px-2 py-1 text-body-2-bold tabular-nums">
               {year}
             </span>
             {loading > 0 && <MapLoading />}
           </div>
-          <figcaption className="text-small text-muted">
+          <figcaption className="text-body-2-regular text-text-secondary">
             Sentinel-2 cloudless {year}. {caption}
           </figcaption>
         </figure>

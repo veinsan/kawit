@@ -6,6 +6,7 @@ import { StatusBadge, type PlotStatus } from "@/components/status-badge";
 import { formatHa } from "@/lib/format";
 import { pageMetadata } from "@/lib/site";
 import { AiEvaluation, type AiEvaluationData } from "./ai-evaluation";
+import { buttonClass } from "@/lib/ui";
 
 export const metadata: Metadata = pageMetadata(
   "Metodologi · Kawit",
@@ -39,7 +40,7 @@ type Methodology = {
 };
 
 const pct = (share: string | number) => `${(Number(share) * 100).toLocaleString("id-ID", { maximumFractionDigits: 2 })}%`;
-const card = "flex flex-col gap-sm card p-md";
+const card = "flex flex-col gap-2 card p-4";
 const STATUSES: PlotStatus[] = ["HIJAU", "KUNING", "MERAH", "BIRU"];
 
 async function Content() {
@@ -53,7 +54,7 @@ async function Content() {
   return (
     <>
       <section className={card} aria-labelledby="aturan">
-        <h2 id="aturan" className="text-h2">
+        <h2 id="aturan" className="text-title-3-semibold">
           Cara status dihitung
         </h2>
         <p>
@@ -61,23 +62,23 @@ async function Content() {
           2025, dan kawasan hutan. Aturan dibaca berurutan; aturan pertama yang cocok menentukan status. Semua kondisi yang
           terpenuhi tetap dicatat sebagai alasan.
         </p>
-        <ol className="flex flex-col gap-sm">
-          <li className="flex flex-wrap items-center gap-sm">
+        <ol className="flex flex-col gap-2">
+          <li className="flex flex-wrap items-center gap-2">
             <StatusBadge status="MERAH" /> Kehilangan tutupan pohon setelah 2020 di atas {formatHa(t.LOSS_MAX_HA)} atau di atas{" "}
             {pct(t.LOSS_MAX_SHARE)} luas kebun.
           </li>
-          <li className="flex flex-wrap items-center gap-sm">
+          <li className="flex flex-wrap items-center gap-2">
             <StatusBadge status="BIRU" /> Kawasan hutan mencakup sedikitnya {pct(t.ESTATE_MIN_SHARE)} luas kebun.
           </li>
-          <li className="flex flex-wrap items-center gap-sm">
+          <li className="flex flex-wrap items-center gap-2">
             <StatusBadge status="KUNING" /> Hutan 2020 mencakup sedikitnya {pct(t.FOREST_MIN_SHARE)} luas kebun, atau ada
             kehilangan kecil di bawah ambang.
           </li>
-          <li className="flex flex-wrap items-center gap-sm">
+          <li className="flex flex-wrap items-center gap-2">
             <StatusBadge status="HIJAU" /> Selain itu.
           </li>
         </ol>
-        <p className="text-small text-muted">
+        <p className="text-body-2-regular text-text-secondary">
           Ambang kawasan hutan di atas nol karena peta kawasan hutan berskala 1:250.000, sehingga batasnya bisa meleset di tepi
           kebun. Kebun titik dianalisis sebagai lingkaran seluas luas yang dideklarasikan, dengan jari-jari √(luas × 10.000 /
           π) meter; ini metode Kawit, bukan aturan EUDR. Semua status selain HIJAU diputuskan reviewer manusia berdasarkan bukti.
@@ -85,31 +86,31 @@ async function Content() {
       </section>
 
       <section className={card} aria-labelledby="evaluasi">
-        <h2 id="evaluasi" className="text-h2">
+        <h2 id="evaluasi" className="text-title-3-semibold">
           Angka evaluasi
         </h2>
-        <dl className="grid gap-md sm:grid-cols-3">
-          <div className="flex flex-col gap-xs">
-            <dt className="text-small text-muted">Kasus hitung tangan</dt>
-            <dd className="text-metric tabular-nums">
+        <dl className="grid gap-4 sm:grid-cols-3">
+          <div className="flex flex-col gap-1">
+            <dt className="text-body-2-regular text-text-secondary">Kasus hitung tangan</dt>
+            <dd className="text-title-1-semibold tabular-nums">
               {m.engine_cases.passed} dari {m.engine_cases.total}
             </dd>
-            <dd className="text-small text-muted">Lolos. Dijalankan ulang di engine setiap halaman ini dibuka.</dd>
+            <dd className="text-body-2-regular text-text-secondary">Lolos. Dijalankan ulang di engine setiap halaman ini dibuka.</dd>
           </div>
           {b && (
-            <div className="flex flex-col gap-xs">
-              <dt className="text-small text-muted">Waktu cek kebun (p95)</dt>
-              <dd className="text-metric tabular-nums">{b.plot_check.p95_ms.toLocaleString("id-ID")} ms</dd>
-              <dd className="text-small text-muted">
+            <div className="flex flex-col gap-1">
+              <dt className="text-body-2-regular text-text-secondary">Waktu cek kebun (p95)</dt>
+              <dd className="text-title-1-semibold tabular-nums">{b.plot_check.p95_ms.toLocaleString("id-ID")} ms</dd>
+              <dd className="text-body-2-regular text-text-secondary">
                 {b.plot_check.calls} panggilan, pengukuran lokal {new Date(b.generated_at).toLocaleDateString("id-ID")}.
               </dd>
             </div>
           )}
           {b && (
-            <div className="flex flex-col gap-xs">
-              <dt className="text-small text-muted">Hutan 2020 di area demo</dt>
-              <dd className="text-metric tabular-nums">{pct(b.desk.forest2020_share_of_demo_area)}</dd>
-              <dd className="text-small text-muted">
+            <div className="flex flex-col gap-1">
+              <dt className="text-body-2-regular text-text-secondary">Hutan 2020 di area demo</dt>
+              <dd className="text-title-1-semibold tabular-nums">{pct(b.desk.forest2020_share_of_demo_area)}</dd>
+              <dd className="text-body-2-regular text-text-secondary">
                 {formatHa(b.desk.forest2020_ha)} dari {formatHa(b.desk.demo_area_ha)}.
               </dd>
             </div>
@@ -118,34 +119,34 @@ async function Content() {
         {b && (
           <>
             <h3 className="font-semibold">Kehilangan tutupan pohon per tahun di area demo</h3>
-            <table className="w-full max-w-[420px] text-small tabular-nums">
+            <table className="bui-table bui-table-sm max-w-[420px]  tabular-nums">
               <tbody>
                 {Object.entries(b.desk.loss_ha_by_year).map(([year, ha]) => (
-                  <tr key={year} className="border-t border-border">
-                    <th scope="row" className="py-xs text-left font-normal text-muted">
+                  <tr key={year}>
+                    <th scope="row" className="py-1 text-left font-normal text-text-secondary">
                       {year}
                     </th>
-                    <td className="py-xs text-right">{formatHa(ha)}</td>
+                    <td className="py-1 text-right">{formatHa(ha)}</td>
                   </tr>
                 ))}
-                <tr className="border-t border-border font-semibold">
-                  <th scope="row" className="py-xs text-left">
+                <tr className="border-t border-separator-border font-semibold">
+                  <th scope="row" className="py-1 text-left">
                     2021 sampai 2025
                   </th>
-                  <td className="py-xs text-right">{formatHa(b.desk.loss_total_ha_2021_2025)}</td>
+                  <td className="py-1 text-right">{formatHa(b.desk.loss_total_ha_2021_2025)}</td>
                 </tr>
               </tbody>
             </table>
-            <p className="text-small text-muted">
+            <p className="text-body-2-regular text-text-secondary">
               Kawasan hutan contoh seluas {formatHa(b.desk.sample_forest_estate_ha)}; {pct(b.desk.sample_forest_estate_share_marked_forest)} di
               antaranya ditandai hutan oleh GFC2020. Angka kawasan hutan memakai poligon contoh (Data contoh), bukan peta resmi.
             </p>
           </>
         )}
         <h3 className="font-semibold">Status {totalPlots.toLocaleString("id-ID")} kebun demo (Data contoh)</h3>
-        <ul className="flex flex-wrap gap-md">
+        <ul className="flex flex-wrap gap-4">
           {STATUSES.map((s) => (
-            <li key={s} className="flex items-center gap-xs tabular-nums">
+            <li key={s} className="flex items-center gap-1 tabular-nums">
               <StatusBadge status={s} /> {(m.status_counts[s] ?? 0).toLocaleString("id-ID")}
             </li>
           ))}
@@ -154,7 +155,7 @@ async function Content() {
 
       {m.ai_evaluation && (
         <section className={card} aria-labelledby="evaluasi-ai">
-          <h2 id="evaluasi-ai" className="text-h2">
+          <h2 id="evaluasi-ai" className="text-title-3-semibold">
             Evaluasi AI
           </h2>
           <AiEvaluation data={m.ai_evaluation} />
@@ -162,30 +163,30 @@ async function Content() {
       )}
 
       <section className={card} aria-labelledby="sumber">
-        <h2 id="sumber" className="text-h2">
+        <h2 id="sumber" className="text-title-3-semibold">
           Sumber data
         </h2>
-        <ul className="flex flex-col gap-sm">
+        <ul className="flex flex-col gap-2">
           {Object.entries(m.sources).map(([key, s]) => (
             <li key={key} className="flex flex-col">
               <span className="font-semibold">
                 {s.name} · {s.license}
               </span>
-              <span className="text-small text-muted">{s.attribution}</span>
+              <span className="text-body-2-regular text-text-secondary">{s.attribution}</span>
             </li>
           ))}
         </ul>
-        <p className="text-small text-muted">
+        <p className="text-body-2-regular text-text-secondary">
           Versi data: <span className="font-mono">{m.data_version}</span>
           {m.demo_area && <>. Area layanan demo: {m.demo_area.name}, Kabupaten Bandung.</>}
         </p>
       </section>
 
       <section className={card} aria-labelledby="batasan">
-        <h2 id="batasan" className="text-h2">
+        <h2 id="batasan" className="text-title-3-semibold">
           Batasan data
         </h2>
-        <ul className="flex list-disc flex-col gap-xs pl-lg">
+        <ul className="flex list-disc flex-col gap-1 pl-6">
           {m.limits.map((limit) => (
             <li key={limit}>{limit}</li>
           ))}
@@ -197,23 +198,23 @@ async function Content() {
 
 export default function MetodologiPage() {
   return (
-    <div className="mx-auto flex w-full max-w-[880px] flex-col gap-lg px-md py-lg">
-      <header className="liquid glass sticky top-sm z-30 flex items-center justify-between gap-md rounded-full py-xs pr-xs pl-md">
+    <div className="mx-auto flex w-full max-w-[880px] flex-col gap-6 px-4 py-6">
+      <header className="liquid glass sticky top-2 z-30 flex items-center justify-between gap-4 rounded-full py-1 pr-1 pl-4">
         <Link href="/" aria-label="Beranda Kawit">
           <Logo />
         </Link>
-        <Link href="/masuk" className="btn btn-primary">
+        <Link href="/masuk" className={buttonClass("primary")}>
           Masuk
         </Link>
       </header>
-      <main className="flex flex-col gap-lg">
-        <div className="flex flex-col gap-xs">
-          <h1 className="text-display">Metodologi</h1>
-          <p className="text-muted">
+      <main className="flex flex-col gap-6">
+        <div className="flex flex-col gap-1">
+          <h1 className="text-display-4-semibold">Metodologi</h1>
+          <p className="text-text-secondary">
             Cara Kawit menghitung status kebun, data yang dipakai, apa yang tidak bisa dibuktikan data itu, dan angka evaluasinya.
           </p>
         </div>
-        <Suspense fallback={<p className="text-muted">Memuat metodologi...</p>}>
+        <Suspense fallback={<p className="text-text-secondary">Memuat metodologi...</p>}>
           <Content />
         </Suspense>
       </main>

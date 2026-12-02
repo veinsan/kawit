@@ -5,6 +5,8 @@ import { DashboardIcon, FarmersIcon, LogoutIcon, LotIcon, MapIcon, PlotIcon, Rev
 import { Logo } from "@/components/logo";
 import { Nav, type NavItem } from "@/components/nav";
 import { exporterProfile } from "./eksportir/data";
+import { navRowActiveClass, navRowClass } from "@/lib/ui";
+import { cx } from "@/utils/cx";
 
 const NAV: NavItem[] = [
   { href: "/eksportir", label: "Dasbor", exact: true, icon: <DashboardIcon /> },
@@ -19,13 +21,13 @@ async function Account() {
   const exporter = await exporterProfile();
   if (!exporter) return null;
   return (
-    <div className="flex min-w-0 items-center gap-sm">
-      <span aria-hidden="true" className="flex size-9 shrink-0 items-center justify-center rounded-full bg-primary font-display font-semibold text-on-primary">
+    <div className="flex min-w-0 items-center gap-2">
+      <span aria-hidden="true" className="flex size-9 shrink-0 items-center justify-center rounded-full bg-accent-700 font-semibold text-text-white">
         {exporter.name.charAt(0)}
       </span>
       <span className="flex min-w-0 flex-col leading-tight">
-        <span className="truncate text-small font-semibold">{exporter.name}</span>
-        <span className="text-small text-muted">{exporter.isDemo ? "Eksportir · Data contoh" : "Eksportir"}</span>
+        <span className="truncate text-body-2-semibold">{exporter.name}</span>
+        <span className="text-body-2-regular text-text-secondary">{exporter.isDemo ? "Eksportir · Data contoh" : "Eksportir"}</span>
       </span>
     </div>
   );
@@ -34,13 +36,13 @@ async function Account() {
 export default function ExporterLayout({ children }: LayoutProps<"/">) {
   return (
     <div className="flex min-h-screen flex-col lg:flex-row">
-      <aside className="glass sticky top-0 z-30 flex shrink-0 flex-col gap-md p-sm print:hidden lg:top-md lg:m-md lg:h-[calc(100vh-32px)] lg:w-rail lg:gap-lg lg:rounded-xl lg:p-md max-lg:rounded-none max-lg:border-x-0 max-lg:border-t-0">
-        <div className="flex items-center justify-between gap-sm px-xs lg:pt-xs">
+      <aside className="glass sticky top-0 z-30 flex shrink-0 flex-col gap-4 p-2 print:hidden lg:top-4 lg:m-4 lg:h-[calc(100vh-32px)] lg:w-rail lg:gap-6 lg:rounded-3xl lg:p-4 max-lg:rounded-none max-lg:border-x-0 max-lg:border-t-0">
+        <div className="flex items-center justify-between gap-2 px-1 lg:pt-1">
           <Link href="/eksportir" aria-label="Kawit, ke dasbor">
             <Logo />
           </Link>
           <form action={signOut} className="lg:hidden">
-            <button className="btn btn-ghost [--btn-h:40px]">
+            <button className={navRowClass}>
               <LogoutIcon /> Keluar
             </button>
           </form>
@@ -48,23 +50,23 @@ export default function ExporterLayout({ children }: LayoutProps<"/">) {
         <Nav
           items={NAV}
           label="Navigasi eksportir"
-          className="flex gap-xs overflow-x-auto max-lg:-mx-sm max-lg:px-sm lg:flex-col"
-          itemClass="flex shrink-0 items-center gap-sm rounded-full px-md py-[10px] font-medium text-muted transition-colors duration-150 hover:bg-surface/70 hover:text-ink"
-          activeClass="bg-surface text-primary shadow-[0_6px_16px_-8px_rgb(14_31_24/0.35),inset_0_0_0_1px_rgb(15_59_46/0.08)]"
+          className="flex gap-1 overflow-x-auto max-lg:-mx-2 max-lg:px-2 lg:flex-col"
+          itemClass={cx(navRowClass, "shrink-0")}
+          activeClass={navRowActiveClass}
         />
-        <div className="mt-auto hidden flex-col gap-md lg:flex">
+        <div className="mt-auto hidden flex-col gap-4 lg:flex">
           <Suspense fallback={null}>
             <Account />
           </Suspense>
           <form action={signOut}>
-            <button className="btn btn-ghost w-full justify-start px-md">
+            <button className={cx(navRowClass, "w-full")}>
               <LogoutIcon /> Keluar
             </button>
           </form>
-          <p className="px-xs text-small text-muted">Kawit menyiapkan bukti. Keputusan kepatuhan EUDR ada di operator UE.</p>
+          <p className="px-1 text-body-2-regular text-text-secondary">Kawit menyiapkan bukti. Keputusan kepatuhan EUDR ada di operator UE.</p>
         </div>
       </aside>
-      <main className="settle min-w-0 flex-1 p-md lg:py-lg lg:pr-lg lg:pl-sm print:p-0">{children}</main>
+      <main className="settle min-w-0 flex-1 p-4 lg:py-6 lg:pr-6 lg:pl-2 print:p-0">{children}</main>
     </div>
   );
 }

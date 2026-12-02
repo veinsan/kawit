@@ -5,24 +5,25 @@ import { aiText } from "@/lib/ai";
 import { REQUEST_STATUS } from "@/lib/farmer";
 import { formatDate } from "@/lib/format";
 import { farmerRequests } from "../data";
+import { buttonClass } from "@/lib/ui";
 
 // The plain-language explanation for the farmer (A-01), or the checklist template.
 async function PlainMessage({ requestId }: { requestId: string }) {
   const plain = await aiText(`/ai/farmer-message/${requestId}`);
   if (!plain) return null;
-  return <p className="rounded-lg bg-background p-sm">{plain.text}</p>;
+  return <p className="rounded-3xl bg-background-secondary-default p-2">{plain.text}</p>;
 }
 
 async function Requests() {
   const requests = await farmerRequests();
   if (requests.length === 0) return <p>Belum ada pesan dari eksportir.</p>;
   return (
-    <ul className="flex flex-col gap-md">
+    <ul className="flex flex-col gap-4">
       {requests.map((r) => (
-        <li key={r.id} className="flex flex-col gap-sm card p-lg">
-          <div className="flex items-baseline justify-between gap-sm">
+        <li key={r.id} className="flex flex-col gap-2 card p-6">
+          <div className="flex items-baseline justify-between gap-2">
             <span className="font-bold">{r.plot}</span>
-            <span className="text-small text-muted">{formatDate(r.createdAt)}</span>
+            <span className="text-body-2-regular text-text-secondary">{formatDate(r.createdAt)}</span>
           </div>
           {r.status === "terkirim" && (
             <Suspense fallback={null}>
@@ -30,13 +31,13 @@ async function Requests() {
             </Suspense>
           )}
           <p className="whitespace-pre-line">{r.message}</p>
-          <p className={r.status === "terkirim" ? "font-semibold text-status-kuning" : "font-semibold text-primary"}>
+          <p className={r.status === "terkirim" ? "font-semibold text-status-kuning" : "font-semibold text-accent-700"}>
             {REQUEST_STATUS[r.status] ?? r.status}
           </p>
           {r.status === "terkirim" && (
             <Link
               href={`/petani/kebunku/${r.plotId}?permintaan=${r.id}`}
-              className="btn btn-primary text-farmer-body [--btn-h:56px]"
+              className={buttonClass("primary", "medium", "text-title-3-semibold h-14 rounded-2xl")}
             >
               Kirim bukti
             </Link>
@@ -49,11 +50,11 @@ async function Requests() {
 
 export default function PesanPage() {
   return (
-    <section className="flex flex-col gap-lg">
-      <h1 className="text-farmer-title">Pesan</h1>
+    <section className="flex flex-col gap-6">
+      <h1 className="text-title-1-bold">Pesan</h1>
       {/* RLS limits Realtime to this farmer's own requests. */}
       <LiveRefresh channel="farmer-requests" sources={[{ table: "evidence_requests" }]} notice="Ada pesan baru dari eksportir." />
-      <Suspense fallback={<p className="text-muted">Memuat pesan...</p>}>
+      <Suspense fallback={<p className="text-text-secondary">Memuat pesan...</p>}>
         <Requests />
       </Suspense>
     </section>

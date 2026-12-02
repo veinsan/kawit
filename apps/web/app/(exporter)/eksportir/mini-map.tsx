@@ -50,7 +50,7 @@ export function MiniMap({ references, points }: { references: ReferenceUrls | nu
   }, []);
 
   return (
-    <div className="relative h-[360px] overflow-hidden rounded-lg border border-glass-edge shadow-card">
+    <div className="relative h-[360px] overflow-hidden rounded-3xl border border-glass-edge shadow-card">
       <div ref={container} className="h-full w-full" aria-label="Peta mini kebun, klik untuk membuka peta risiko" role="img" />
       {loading && <MapLoading />}
     </div>

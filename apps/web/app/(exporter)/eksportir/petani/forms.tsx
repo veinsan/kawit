@@ -3,16 +3,16 @@
 import { useActionState } from "react";
 import { createFarmer, createGroup, importCsv, type ImportResult } from "./actions";
 import { DOC_LABEL } from "./labels";
+import { buttonClass, fieldClass } from "@/lib/ui";
 
-const input = "field";
-const button =
-  "btn btn-primary";
-const label = "flex flex-col gap-xs text-small font-medium";
+const input = fieldClass;
+const button = buttonClass("primary");
+const label = "flex flex-col gap-1 text-body-2-medium";
 
 function Message({ state }: { state: { error?: string; ok?: string } | null }) {
   if (!state) return null;
   return (
-    <p role={state.error ? "alert" : "status"} className="text-small font-semibold text-ink">
+    <p role={state.error ? "alert" : "status"} className="text-body-2-semibold text-text-primary">
       {state.error ?? state.ok}
     </p>
   );
@@ -21,13 +21,13 @@ function Message({ state }: { state: { error?: string; ok?: string } | null }) {
 export function GroupForm() {
   const [state, action, pending] = useActionState(createGroup, null);
   return (
-    <form action={action} className="flex flex-col gap-sm">
-      <h3 className="text-h2">Tambah kelompok</h3>
+    <form action={action} className="flex flex-col gap-2">
+      <h3 className="text-title-3-semibold">Tambah kelompok</h3>
       <label className={label}>
         Nama kelompok
         <input name="name" required className={input} />
       </label>
-      <div className="grid grid-cols-2 gap-sm">
+      <div className="grid grid-cols-2 gap-2">
         <label className={label}>
           Desa
           <input name="village" required className={input} />
@@ -48,8 +48,8 @@ export function GroupForm() {
 export function FarmerForm({ groups }: { groups: { id: string; name: string }[] }) {
   const [state, action, pending] = useActionState(createFarmer, null);
   return (
-    <form action={action} className="flex flex-col gap-sm">
-      <h3 className="text-h2">Tambah petani</h3>
+    <form action={action} className="flex flex-col gap-2">
+      <h3 className="text-title-3-semibold">Tambah petani</h3>
       <label className={label}>
         Nama petani
         <input name="name" required className={input} />
@@ -67,7 +67,7 @@ export function FarmerForm({ groups }: { groups: { id: string; name: string }[] 
           ))}
         </select>
       </label>
-      <div className="grid grid-cols-2 gap-sm">
+      <div className="grid grid-cols-2 gap-2">
         <label className={label}>
           Dokumen lahan
           <select name="doc_status" className={input} defaultValue="none">
@@ -83,7 +83,7 @@ export function FarmerForm({ groups }: { groups: { id: string; name: string }[] 
           <input name="phone" type="tel" placeholder="0812..." className={input} />
         </label>
       </div>
-      <label className="flex items-center gap-sm text-small">
+      <label className="flex items-center gap-2 text-body-2-regular">
         <input type="checkbox" name="paper_consent" className="size-4" />
         Petani sudah menandatangani formulir izin data
       </label>
@@ -97,24 +97,24 @@ export function FarmerForm({ groups }: { groups: { id: string; name: string }[] 
 
 function ImportSummary({ result }: { result: ImportResult }) {
   return (
-    <div className="flex flex-col gap-sm" role="status">
+    <div className="flex flex-col gap-2" role="status">
       <p className="font-semibold">
         {result.accepted.length} baris diterima: {result.groups_created} kelompok, {result.farmers_created} petani,{" "}
         {result.plots_created} kebun baru. {result.rejected.length} baris ditolak.
       </p>
       {result.rejected.length > 0 && (
-        <table className="w-full text-left text-small">
-          <thead className="text-muted">
+        <table className="bui-table bui-table-sm">
+          <thead className="text-text-secondary">
             <tr>
-              <th className="py-xs pr-md font-medium">Baris</th>
-              <th className="py-xs font-medium">Alasan ditolak</th>
+              <th className="py-1 pr-4 font-medium">Baris</th>
+              <th className="py-1 font-medium">Alasan ditolak</th>
             </tr>
           </thead>
           <tbody>
             {result.rejected.map((row) => (
-              <tr key={row.line} className="border-t border-border">
-                <td className="py-xs pr-md tabular-nums">{row.line}</td>
-                <td className="py-xs">{row.reason}</td>
+              <tr key={row.line}>
+                <td className="py-1 pr-4 tabular-nums">{row.line}</td>
+                <td className="py-1">{row.reason}</td>
               </tr>
             ))}
           </tbody>
@@ -127,23 +127,23 @@ function ImportSummary({ result }: { result: ImportResult }) {
 export function ImportForm() {
   const [state, action, pending] = useActionState(importCsv, null);
   return (
-    <form action={action} className="flex flex-col gap-sm">
-      <h2 className="text-h2">Impor dari CSV</h2>
-      <p className="text-small text-muted">
+    <form action={action} className="flex flex-col gap-2">
+      <h2 className="text-title-3-semibold">Impor dari CSV</h2>
+      <p className="text-body-2-regular text-text-secondary">
         Satu baris untuk satu kebun, atau satu petani bila kolom kebun kosong. Kebun hanya diimpor untuk petani dengan
         izin_kertas = ya.{" "}
-        <a href="/contoh-impor.csv" download className="font-semibold text-primary underline">
+        <a href="/contoh-impor.csv" download className="font-semibold text-accent-700 underline">
           Unduh contoh CSV
         </a>
       </p>
-      <div className="flex flex-wrap items-center gap-sm">
-        <input name="file" type="file" accept=".csv,text/csv" required className="text-small" />
+      <div className="flex flex-wrap items-center gap-2">
+        <input name="file" type="file" accept=".csv,text/csv" required className="text-body-2-regular" />
         <button disabled={pending} className={button}>
           {pending ? "Mengimpor..." : "Impor"}
         </button>
       </div>
       {state?.error && (
-        <p role="alert" className="text-small font-semibold text-ink">
+        <p role="alert" className="text-body-2-semibold text-text-primary">
           {state.error}
         </p>
       )}

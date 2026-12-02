@@ -3,16 +3,16 @@
 import { useActionState, useState } from "react";
 import { createLot, recordDelivery, type FormState } from "./actions";
 import type { FarmerPlots } from "./data";
+import { buttonClass, fieldClass } from "@/lib/ui";
 
-const input = "field";
-const label = "flex flex-col gap-xs text-small font-medium";
-const button =
-  "btn btn-primary";
+const input = fieldClass;
+const label = "flex flex-col gap-1 text-body-2-medium";
+const button = buttonClass("primary");
 
 function Message({ state }: { state: FormState }) {
   if (!state) return null;
   return (
-    <p role={state.error ? "alert" : "status"} className="text-small font-semibold text-ink">
+    <p role={state.error ? "alert" : "status"} className="text-body-2-semibold text-text-primary">
       {state.error ?? state.ok}
     </p>
   );
@@ -21,9 +21,9 @@ function Message({ state }: { state: FormState }) {
 export function LotForm() {
   const [state, action, pending] = useActionState(createLot, null);
   return (
-    <form action={action} className="flex flex-col gap-sm">
-      <h2 className="text-h2">Buat lot</h2>
-      <div className="grid grid-cols-2 gap-sm">
+    <form action={action} className="flex flex-col gap-2">
+      <h2 className="text-title-3-semibold">Buat lot</h2>
+      <div className="grid grid-cols-2 gap-2">
         <label className={label}>
           Kode lot
           <input name="code" required placeholder="EU-2026-02" className={input} />
@@ -33,12 +33,12 @@ export function LotForm() {
           <input name="harvest_season" defaultValue="2026" className={input} />
         </label>
       </div>
-      <fieldset className="flex gap-md text-small">
-        <legend className="mb-xs font-medium">Pasar</legend>
-        <label className="flex items-center gap-xs">
+      <fieldset className="flex gap-4 text-body-2-regular">
+        <legend className="mb-1 font-medium">Pasar</legend>
+        <label className="flex items-center gap-1">
           <input type="radio" name="market" value="eu" required className="size-4 accent-primary" /> Eropa
         </label>
-        <label className="flex items-center gap-xs">
+        <label className="flex items-center gap-1">
           <input type="radio" name="market" value="reguler" className="size-4 accent-primary" /> Reguler
         </label>
       </fieldset>
@@ -56,9 +56,9 @@ export function DeliveryForm({ farmers }: { farmers: FarmerPlots[] }) {
   const plots = farmers.find((f) => f.id === farmerId)?.plots ?? [];
   const today = new Date().toISOString().slice(0, 10);
   return (
-    <form action={action} className="flex flex-col gap-sm">
-      <h2 className="text-h2">Catat setoran</h2>
-      <div className="grid grid-cols-2 gap-sm">
+    <form action={action} className="flex flex-col gap-2">
+      <h2 className="text-title-3-semibold">Catat setoran</h2>
+      <div className="grid grid-cols-2 gap-2">
         <label className={label}>
           Petani
           <select name="farmer_id" required value={farmerId} onChange={(e) => setFarmerId(e.target.value)} className={input}>
@@ -94,7 +94,7 @@ export function DeliveryForm({ farmers }: { farmers: FarmerPlots[] }) {
           <input name="delivered_on" type="date" required defaultValue={today} className={input} />
         </label>
       </div>
-      <p className="text-small text-muted">Setoran tanpa kebun hanya bisa masuk lot reguler.</p>
+      <p className="text-body-2-regular text-text-secondary">Setoran tanpa kebun hanya bisa masuk lot reguler.</p>
       <button disabled={pending} className={button}>
         Simpan setoran
       </button>

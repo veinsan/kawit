@@ -21,14 +21,14 @@ export function DeleteButton({ action, id, label, confirmText, className }: Prop
       onSubmit={(event) => {
         if (!window.confirm(confirmText)) event.preventDefault();
       }}
-      className="flex flex-col items-start gap-xs"
+      className="flex flex-col items-start gap-1"
     >
       <input type="hidden" name="id" value={id} />
       <button disabled={pending} className={`${className} disabled:opacity-60`}>
         {pending ? "Menghapus..." : label}
       </button>
       {state?.error && (
-        <p role="alert" className="text-small font-semibold text-ink">
+        <p role="alert" className="text-body-2-semibold text-text-primary">
           {state.error}
         </p>
       )}

@@ -24,22 +24,22 @@ export async function LegalBasis({ reasonCodes }: { reasonCodes: string[] }) {
     .returns<LegalBasisRow[]>();
   const rows = (data ?? []).filter((row) => row.claims.length > 0);
   if (rows.length === 0) {
-    return <p className="text-small text-muted">Dasar aturan untuk hasil cek ini belum disetujui tim.</p>;
+    return <p className="text-body-2-regular text-text-secondary">Dasar aturan untuk hasil cek ini belum disetujui tim.</p>;
   }
   const approvedOn = rows.map((row) => row.approved_at).sort().at(-1)!;
   return (
     <>
       {rows.map((row) => (
-        <div key={row.reason_code} className="flex flex-col gap-sm">
-          <h3 className="text-small font-semibold text-muted">{REASON_TEXT[row.reason_code] ?? row.reason_code}</h3>
-          <ul className="flex flex-col gap-md">
+        <div key={row.reason_code} className="flex flex-col gap-2">
+          <h3 className="text-body-2-semibold text-text-secondary">{REASON_TEXT[row.reason_code] ?? row.reason_code}</h3>
+          <ul className="flex flex-col gap-4">
             {row.claims.map((claim) => (
-              <li key={`${claim.chunk_id}-${claim.text}`} className="flex flex-col gap-xs">
+              <li key={`${claim.chunk_id}-${claim.text}`} className="flex flex-col gap-1">
                 <p>{claim.text}</p>
-                <blockquote lang={claim.language === "indonesian" ? "id" : "en"} className="text-small italic text-muted">
+                <blockquote lang={claim.language === "indonesian" ? "id" : "en"} className="text-body-2-regular italic text-text-secondary">
                   “{claim.quote}”
                 </blockquote>
-                <a href={claim.page_url} target="_blank" rel="noopener" className="text-small font-semibold text-primary underline">
+                <a href={claim.page_url} target="_blank" rel="noopener" className="text-body-2-semibold text-accent-700 underline">
                   {claim.source_title}
                   {claim.locator !== claim.source_title && `, ${claim.locator}`}
                 </a>
@@ -48,7 +48,7 @@ export async function LegalBasis({ reasonCodes }: { reasonCodes: string[] }) {
           </ul>
         </div>
       ))}
-      <p className="text-small text-muted">
+      <p className="text-body-2-regular text-text-secondary">
         Disusun AI hanya dari teks resmi. Setiap kutipan dicek persis ada di sumbernya, lalu disetujui tim pada{" "}
         {formatDate(approvedOn)}. Keputusan kepatuhan tetap di operator UE.
       </p>

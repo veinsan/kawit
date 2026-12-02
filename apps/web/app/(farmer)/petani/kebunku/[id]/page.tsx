@@ -27,16 +27,16 @@ async function Field({ params, searchParams }: PageProps<"/petani/kebunku/[id]">
 
   return (
     <>
-      <div className="flex flex-col gap-xs">
-        <Link href="/petani/kebunku" className="inline-flex w-fit items-center gap-xs rounded-full py-xs pr-sm text-small font-semibold text-primary hover:underline">
+      <div className="flex flex-col gap-1">
+        <Link href="/petani/kebunku" className="inline-flex w-fit items-center gap-1 rounded-full py-1 pr-2 text-body-2-semibold text-accent-700 hover:underline">
           <ArrowLeftIcon size={16} />
           Kembali
         </Link>
-        <h1 className="text-farmer-title">{plot.label}</h1>
-        <p className="text-muted">Ambil lokasi dan foto saat Bapak atau Ibu berdiri di kebun.</p>
+        <h1 className="text-title-1-bold">{plot.label}</h1>
+        <p className="text-text-secondary">Ambil lokasi dan foto saat Bapak atau Ibu berdiri di kebun.</p>
       </div>
       {request && (
-        <div className="rounded-lg border border-status-kuning bg-status-kuning-soft p-md">
+        <div className="rounded-3xl border border-status-kuning bg-status-kuning-soft p-4">
           <p className="font-semibold">Permintaan dari eksportir</p>
           <p className="whitespace-pre-line">{request.message}</p>
         </div>
@@ -48,8 +48,8 @@ async function Field({ params, searchParams }: PageProps<"/petani/kebunku/[id]">
 
 export default function FieldUpdatePage(props: PageProps<"/petani/kebunku/[id]">) {
   return (
-    <section className="flex flex-col gap-lg">
-      <Suspense fallback={<p className="text-muted">Memuat kebun...</p>}>
+    <section className="flex flex-col gap-6">
+      <Suspense fallback={<p className="text-text-secondary">Memuat kebun...</p>}>
         <Field {...props} />
       </Suspense>
     </section>

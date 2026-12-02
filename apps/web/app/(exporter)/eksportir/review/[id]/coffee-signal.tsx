@@ -20,7 +20,7 @@ export async function CoffeeSignal({ coffeeHa, analysisAreaHa }: { coffeeHa: num
   if (!data) return null;
   const s = data.value;
   return (
-    <p className="text-small">
+    <p className="text-body-2-regular">
       <span className="font-semibold">Sinyal model kopi:</span> {pct(coffeeHa / analysisAreaHa)} luas analisis terbaca kopi (
       {formatHa(coffeeHa)}). {s.model} {s.year}, diuji pada {s.labelled_points} titik berlabel tim: presisi {pct(s.precision_jrc_forest)}
       {s.recall_jrc_forest !== null && `, recall ${pct(s.recall_jrc_forest)}`} di area hutan JRC. Bukti tambahan untuk reviewer; status tetap

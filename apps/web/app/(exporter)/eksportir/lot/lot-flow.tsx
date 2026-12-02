@@ -17,7 +17,7 @@ const NODE_COLOR: Record<FlowKind, string> = {
 const kg = (value: number) => `${value.toLocaleString("id-ID", { maximumFractionDigits: 0 })} kg`;
 
 export function LotFlow({ nodes, links }: { nodes: FlowNode[]; links: FlowLink[] }) {
-  if (links.length === 0) return <p className="text-small text-muted">Belum ada setoran.</p>;
+  if (links.length === 0) return <p className="text-body-2-regular text-text-secondary">Belum ada setoran.</p>;
 
   function Node({ x, y, width, height, index }: SankeyNodeProps) {
     const node = nodes[index];
@@ -30,7 +30,7 @@ export function LotFlow({ nodes, links }: { nodes: FlowNode[]; links: FlowLink[]
           y={y + height / 2}
           textAnchor={last ? "end" : "start"}
           dominantBaseline="middle"
-          className="text-small"
+          className="text-body-2-regular"
           // A surface-colored halo keeps the label readable where it crosses a flow.
           style={{ fill: "var(--color-ink)", stroke: "var(--color-surface)", strokeWidth: 4, paintOrder: "stroke" }}
         >
@@ -53,7 +53,7 @@ export function LotFlow({ nodes, links }: { nodes: FlowNode[]; links: FlowLink[]
   }
 
   return (
-    <figure className="flex flex-col gap-sm">
+    <figure className="flex flex-col gap-2">
       <div className="h-[420px] w-full">
         <ResponsiveContainer>
           <Sankey
@@ -69,11 +69,11 @@ export function LotFlow({ nodes, links }: { nodes: FlowNode[]; links: FlowLink[]
           </Sankey>
         </ResponsiveContainer>
       </div>
-      <figcaption className="flex flex-wrap gap-md text-small text-muted">
-        <span className="flex items-center gap-xs">
-          <span aria-hidden="true" className="h-1 w-6 rounded-full bg-primary opacity-60" /> Setoran dari kebun terverifikasi (hijau tua)
+      <figcaption className="flex flex-wrap gap-4 text-body-2-regular text-text-secondary">
+        <span className="flex items-center gap-1">
+          <span aria-hidden="true" className="h-1 w-6 rounded-full bg-accent-700 opacity-60" /> Setoran dari kebun terverifikasi (hijau tua)
         </span>
-        <span className="flex items-center gap-xs">
+        <span className="flex items-center gap-1">
           <span aria-hidden="true" className="h-1 w-6 rounded-full bg-muted opacity-70" /> Setoran tertahan (abu-abu): kebun belum lolos,
           tidak bisa masuk lot Eropa
         </span>

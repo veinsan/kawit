@@ -107,7 +107,7 @@ export function RiskMap({ references, plots }: { references: ReferenceUrls | nul
           const marker = markers.get(id);
           if (!marker) {
             const el = document.createElement("span");
-            el.className = "pointer-events-none text-small font-bold text-on-primary tabular-nums";
+            el.className = "pointer-events-none text-body-2-bold text-text-white tabular-nums";
             el.textContent = text;
             markers.set(id, new maplibregl.Marker({ element: el }).setLngLat(at).addTo(map));
           } else if (marker.getElement().textContent !== text || marker.getLngLat().lng !== at[0] || marker.getLngLat().lat !== at[1]) {
@@ -196,31 +196,31 @@ export function RiskMap({ references, plots }: { references: ReferenceUrls | nul
   const counts = STATUSES.map((s) => [s, plots.points.features.filter((f) => f.properties.status === s).length] as const);
 
   return (
-    <div className="relative h-[calc(100vh-150px)] min-h-[560px] overflow-hidden rounded-lg border border-glass-edge shadow-card">
+    <div className="relative h-[calc(100vh-150px)] min-h-[560px] overflow-hidden rounded-3xl border border-glass-edge shadow-card">
       {/* MapLibre's own CSS sets position: relative on this element, so size it instead of insetting it. */}
       <div ref={container} className="h-full w-full" />
       {loading && <MapLoading />}
 
       <section
         aria-label="Lapisan peta"
-        className="absolute left-md top-md z-10 flex w-[260px] flex-col gap-sm glass rounded-lg p-md"
+        className="absolute left-4 top-4 z-10 flex w-[260px] flex-col gap-2 glass rounded-3xl p-4"
       >
-        <h2 className="text-h2">Lapisan</h2>
+        <h2 className="text-title-3-semibold">Lapisan</h2>
         {LAYERS.map((layer) => (
-          <label key={layer.id} className="flex items-center gap-sm text-small">
+          <label key={layer.id} className="flex items-center gap-2 text-body-2-regular">
             <input
               type="checkbox"
               className="size-4"
               checked={visible[layer.id]}
               onChange={(e) => setVisible((v) => ({ ...v, [layer.id]: e.target.checked }))}
             />
-            {layer.id === "forest2020" && <span aria-hidden="true" className="size-3 rounded-sm bg-map-forest2020/60" />}
-            {layer.id === "loss" && <span aria-hidden="true" className="size-3 rounded-sm bg-map-loss" />}
+            {layer.id === "forest2020" && <span aria-hidden="true" className="size-3 rounded-2lg bg-map-forest2020/60" />}
+            {layer.id === "loss" && <span aria-hidden="true" className="size-3 rounded-2lg bg-map-loss" />}
             {layer.id === "estate" && <span aria-hidden="true" className="h-0 w-3 border-t-2 border-dashed border-map-estate" />}
             {layer.label}
           </label>
         ))}
-        <label className="flex flex-col gap-xs border-t border-border pt-sm text-small">
+        <label className="flex flex-col gap-1 border-t border-separator-border pt-2 text-body-2-regular">
           <span className="font-medium">
             Kehilangan tutupan s.d. <span className="tabular-nums">{year}</span>
           </span>
@@ -234,15 +234,15 @@ export function RiskMap({ references, plots }: { references: ReferenceUrls | nul
             aria-valuetext={year === FIRST_YEAR ? "2020, belum ada kehilangan setelah batas EUDR" : `sampai ${year}`}
             className="accent-primary"
           />
-          <span className="flex justify-between text-muted tabular-nums">
+          <span className="flex justify-between text-text-secondary tabular-nums">
             <span>{FIRST_YEAR}</span>
             <span>{LAST_YEAR}</span>
           </span>
         </label>
-        <fieldset className="flex flex-col gap-xs border-t border-border pt-sm text-small">
+        <fieldset className="flex flex-col gap-1 border-t border-separator-border pt-2 text-body-2-regular">
           <legend className="sr-only">Tampilkan kebun dengan status</legend>
           {counts.map(([status, n]) => (
-            <label key={status} className={`flex items-center gap-sm ${STATUS_STYLES[status].text}`}>
+            <label key={status} className={`flex items-center gap-2 ${STATUS_STYLES[status].text}`}>
               <input
                 type="checkbox"
                 className="size-4"
@@ -251,7 +251,7 @@ export function RiskMap({ references, plots }: { references: ReferenceUrls | nul
               />
               <StatusIcon status={status} size={14} />
               <span className="font-semibold">{status}</span>
-              <span className="ml-auto tabular-nums text-ink">{n} kebun</span>
+              <span className="ml-auto tabular-nums text-text-primary">{n} kebun</span>
             </label>
           ))}
         </fieldset>

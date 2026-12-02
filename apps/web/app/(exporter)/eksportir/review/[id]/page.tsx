@@ -24,7 +24,7 @@ function dateTime(iso: string): string {
   return new Date(iso).toLocaleString("id-ID", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Asia/Jakarta" });
 }
 
-const card = "flex flex-col gap-sm card p-md";
+const card = "flex flex-col gap-2 card p-4";
 
 async function Workspace({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -34,24 +34,24 @@ async function Workspace({ params }: { params: Promise<{ id: string }> }) {
 
   return (
     <>
-      <div className="flex flex-wrap items-start justify-between gap-md">
-        <div className="flex flex-col gap-xs">
-          <Link href="/eksportir/review" className="inline-flex w-fit items-center gap-xs rounded-full py-xs pr-sm text-small font-semibold text-primary hover:underline">
+      <div className="flex flex-wrap items-start justify-between gap-4">
+        <div className="flex flex-col gap-1">
+          <Link href="/eksportir/review" className="inline-flex w-fit items-center gap-1 rounded-full py-1 pr-2 text-body-2-semibold text-accent-700 hover:underline">
             <ArrowLeftIcon size={16} />
             Kembali ke antrean
           </Link>
-          <h1 className="text-h1">{plot.label}</h1>
-          <p className="text-muted">
+          <h1 className="text-title-1-semibold">{plot.label}</h1>
+          <p className="text-text-secondary">
             {plot.farmer.name}
-            {plot.farmer.isDemo && <span className="ml-sm text-small">Data contoh</span>} · {plot.farmer.group},{" "}
+            {plot.farmer.isDemo && <span className="ml-2 text-body-2-regular">Data contoh</span>} · {plot.farmer.group},{" "}
             {plot.farmer.village}, {plot.farmer.kecamatan}
           </p>
         </div>
-        <div className="flex items-center gap-sm">
+        <div className="flex items-center gap-2">
           {latest && <StatusBadge status={latest.status} />}
           <span
-            className={`rounded-full border px-sm py-xs text-small font-semibold ${
-              plot.verified ? "border-primary bg-primary-soft text-primary" : "border-border text-muted"
+            className={`rounded-full border px-2 py-1 text-body-2-semibold ${
+              plot.verified ? "border-accent-600 bg-accent-50 text-accent-700" : "border-separator-border text-text-secondary"
             }`}
           >
             {plot.verified ? "Terverifikasi: boleh masuk lot Eropa" : "Belum terverifikasi"}
@@ -59,8 +59,8 @@ async function Workspace({ params }: { params: Promise<{ id: string }> }) {
         </div>
       </div>
 
-      <div className="grid grid-cols-12 gap-lg">
-        <div className="col-span-12 flex flex-col gap-lg xl:col-span-8">
+      <div className="grid grid-cols-12 gap-6">
+        <div className="col-span-12 flex flex-col gap-6 xl:col-span-8">
           <CompareMaps
             references={references}
             geometry={plot.geometry}
@@ -70,10 +70,10 @@ async function Workspace({ params }: { params: Promise<{ id: string }> }) {
 
           {latest && latest.status !== "HIJAU" && (
             <section className={card} aria-labelledby="ringkasan">
-              <h2 id="ringkasan" className="text-h2">
+              <h2 id="ringkasan" className="text-title-3-semibold">
                 Ringkasan untuk reviewer
               </h2>
-              <Suspense fallback={<p className="text-small text-muted">Menyusun ringkasan...</p>}>
+              <Suspense fallback={<p className="text-body-2-regular text-text-secondary">Menyusun ringkasan...</p>}>
                 <AiSummary checkId={latest.id} />
               </Suspense>
             </section>
@@ -81,20 +81,20 @@ async function Workspace({ params }: { params: Promise<{ id: string }> }) {
 
           {latest && (
             <section className={card} aria-labelledby="dasar-aturan">
-              <h2 id="dasar-aturan" className="text-h2">
+              <h2 id="dasar-aturan" className="text-title-3-semibold">
                 Dasar aturan
               </h2>
-              <Suspense fallback={<p className="text-small text-muted">Memuat dasar aturan...</p>}>
+              <Suspense fallback={<p className="text-body-2-regular text-text-secondary">Memuat dasar aturan...</p>}>
                 <LegalBasis reasonCodes={latest.reasonCodes} />
               </Suspense>
             </section>
           )}
 
           {latest && (
-            <div className="grid grid-cols-2 gap-lg">
+            <div className="grid grid-cols-2 gap-6">
               <section id="hasil-cek" className={card}>
-                <h2 className="text-h2">Hasil cek</h2>
-                <ul className="flex list-disc flex-col gap-xs pl-md text-small">
+                <h2 className="text-title-3-semibold">Hasil cek</h2>
+                <ul className="flex list-disc flex-col gap-1 pl-4 text-body-2-regular">
                   {latest.reasonCodes.map((code) => (
                     <li key={code}>{REASON_TEXT[code] ?? code}</li>
                   ))}
@@ -103,45 +103,45 @@ async function Workspace({ params }: { params: Promise<{ id: string }> }) {
                 <Suspense fallback={null}>
                   <CoffeeSignal coffeeHa={latest.coffeeHa} analysisAreaHa={latest.analysisAreaHa} />
                 </Suspense>
-                <p className="text-small text-muted">
+                <p className="text-body-2-regular text-text-secondary">
                   Dicek {formatDate(latest.computedAt)}. Luas dinyatakan {formatHa(plot.declaredAreaHa)}.
                 </p>
               </section>
 
               <section className={card}>
-                <h2 className="text-h2">Bukti yang dibutuhkan</h2>
+                <h2 className="text-title-3-semibold">Bukti yang dibutuhkan</h2>
                 {latest.status === "HIJAU" ? (
-                  <p className="text-small text-muted">Kebun HIJAU tidak memerlukan bukti tambahan.</p>
+                  <p className="text-body-2-regular text-text-secondary">Kebun HIJAU tidak memerlukan bukti tambahan.</p>
                 ) : (
-                  <ul className="flex flex-col gap-xs text-small">
+                  <ul className="flex flex-col gap-1 text-body-2-regular">
                     {EVIDENCE_CHECKLIST[latest.status].map((item) => (
-                      <li key={item} className="flex items-start gap-sm">
-                        <span aria-hidden="true" className="mt-[3px] size-3 shrink-0 rounded-sm border border-muted" />
+                      <li key={item} className="flex items-start gap-2">
+                        <span aria-hidden="true" className="mt-[3px] size-3 shrink-0 rounded-2lg border border-muted" />
                         {item}
                       </li>
                     ))}
                   </ul>
                 )}
-                <p className="text-small">
+                <p className="text-body-2-regular">
                   Dokumen lahan tercatat: <span className="font-semibold">{DOC_LABEL[plot.farmer.docStatus]}</span>
                 </p>
                 <h3 className="font-semibold">Bukti dari petani</h3>
                 {plot.evidence.length === 0 ? (
-                  <p className="text-small text-muted">Belum ada bukti yang dikirim petani.</p>
+                  <p className="text-body-2-regular text-text-secondary">Belum ada bukti yang dikirim petani.</p>
                 ) : (
-                  <ul className="flex flex-col gap-sm text-small">
+                  <ul className="flex flex-col gap-2 text-body-2-regular">
                     {plot.evidence.map((e) => (
-                      <li key={e.id} className="flex gap-sm border-t border-border pt-sm first:border-t-0 first:pt-0">
+                      <li key={e.id} className="flex gap-2 border-t border-separator-border pt-2 first:border-t-0 first:pt-0">
                         {e.photoUrl && (
                           <a href={e.photoUrl} target="_blank" rel="noopener" className="shrink-0">
                             {/* Signed Storage URL, which next/image would have to proxy. */}
                             {/* eslint-disable-next-line @next/next/no-img-element */}
-                            <img src={e.photoUrl} alt="Foto kebun dari petani" className="size-[88px] rounded-md object-cover" />
+                            <img src={e.photoUrl} alt="Foto kebun dari petani" className="size-[88px] rounded-3xl object-cover" />
                           </a>
                         )}
-                        <span className="flex flex-col gap-xs">
+                        <span className="flex flex-col gap-1">
                           <span className="font-semibold">{e.kind === "photo" ? "Foto kebun" : e.kind === "gps" ? "Lokasi GPS" : "Dokumen"}</span>
-                          <span className="text-muted">{dateTime(e.createdAt)} WIB{e.requestId && " · menjawab permintaan"}</span>
+                          <span className="text-text-secondary">{dateTime(e.createdAt)} WIB{e.requestId && " · menjawab permintaan"}</span>
                           {e.distanceM !== null && (
                             // Over 100 m the photo was probably not taken in this plot; worth a question.
                             <span className={`tabular-nums ${e.distanceM > 100 ? "font-semibold text-status-merah" : ""}`}>
@@ -159,7 +159,7 @@ async function Workspace({ params }: { params: Promise<{ id: string }> }) {
           )}
         </div>
 
-        <aside className="col-span-12 flex flex-col gap-lg xl:col-span-4">
+        <aside className="col-span-12 flex flex-col gap-6 xl:col-span-4">
           <LiveRefresh
             channel={`review-${plot.id}`}
             sources={[
@@ -178,16 +178,16 @@ async function Workspace({ params }: { params: Promise<{ id: string }> }) {
             <section className={card}>
               <RequestForm plotId={plot.id} template={requestMessage(plot.label, EVIDENCE_CHECKLIST[latest.status])} />
               {plot.requests.length > 0 && (
-                <ol className="flex flex-col gap-sm border-t border-border pt-sm text-small">
+                <ol className="flex flex-col gap-2 border-t border-separator-border pt-2 text-body-2-regular">
                   {plot.requests.map((r) => (
-                    <li key={r.id} className="flex flex-col gap-xs">
-                      <span className="flex justify-between gap-sm">
-                        <span className={r.status === "terkirim" ? "font-semibold text-status-kuning" : "font-semibold text-primary"}>
+                    <li key={r.id} className="flex flex-col gap-1">
+                      <span className="flex justify-between gap-2">
+                        <span className={r.status === "terkirim" ? "font-semibold text-status-kuning" : "font-semibold text-accent-700"}>
                           {REQUEST_STATUS[r.status] ?? r.status}
                         </span>
-                        <span className="tabular-nums text-muted">{dateTime(r.createdAt)}</span>
+                        <span className="tabular-nums text-text-secondary">{dateTime(r.createdAt)}</span>
                       </span>
-                      <span className="line-clamp-2 text-muted">{r.message}</span>
+                      <span className="line-clamp-2 text-text-secondary">{r.message}</span>
                     </li>
                   ))}
                 </ol>
@@ -195,25 +195,25 @@ async function Workspace({ params }: { params: Promise<{ id: string }> }) {
             </section>
           )}
           <section className={card}>
-            <h2 className="text-h2">Riwayat keputusan</h2>
+            <h2 className="text-title-3-semibold">Riwayat keputusan</h2>
             {plot.reviews.length === 0 ? (
-              <p className="text-small text-muted">Belum ada keputusan.</p>
+              <p className="text-body-2-regular text-text-secondary">Belum ada keputusan.</p>
             ) : (
-              <ol className="flex flex-col gap-sm text-small">
+              <ol className="flex flex-col gap-2 text-body-2-regular">
                 {plot.reviews.map((r) => (
-                  <li key={r.id} className="flex flex-col gap-xs border-t border-border pt-sm first:border-t-0 first:pt-0">
-                    <span className="flex justify-between gap-sm">
+                  <li key={r.id} className="flex flex-col gap-1 border-t border-separator-border pt-2 first:border-t-0 first:pt-0">
+                    <span className="flex justify-between gap-2">
                       <span className="font-semibold">{DECISION_LABEL[r.decision]}</span>
-                      <span className="tabular-nums text-muted">{formatDate(r.created_at)}</span>
+                      <span className="tabular-nums text-text-secondary">{formatDate(r.created_at)}</span>
                     </span>
                     <span>{r.reason}</span>
-                    {!r.onLatest && <span className="text-muted">Untuk bentuk kebun lama, tidak berlaku lagi.</span>}
+                    {!r.onLatest && <span className="text-text-secondary">Untuk bentuk kebun lama, tidak berlaku lagi.</span>}
                   </li>
                 ))}
               </ol>
             )}
           </section>
-          <p className="text-small text-muted">Kawit menyiapkan bukti. Keputusan kepatuhan EUDR ada di operator UE.</p>
+          <p className="text-body-2-regular text-text-secondary">Kawit menyiapkan bukti. Keputusan kepatuhan EUDR ada di operator UE.</p>
         </aside>
       </div>
     </>
@@ -222,8 +222,8 @@ async function Workspace({ params }: { params: Promise<{ id: string }> }) {
 
 export default function ReviewWorkspacePage({ params }: PageProps<"/eksportir/review/[id]">) {
   return (
-    <section className="flex flex-col gap-lg">
-      <Suspense fallback={<p className="text-muted">Memuat kebun...</p>}>
+    <section className="flex flex-col gap-6">
+      <Suspense fallback={<p className="text-text-secondary">Memuat kebun...</p>}>
         <Workspace params={params} />
       </Suspense>
     </section>

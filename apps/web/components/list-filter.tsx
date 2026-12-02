@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { STATUS_STYLES, StatusIcon, type PlotStatus } from "@/components/status-badge";
 import { STATUSES, type ListQuery } from "@/lib/list-query";
+import { buttonClass, fieldClass } from "@/lib/ui";
+import { cx } from "@/utils/cx";
 
 function href(path: string, status: PlotStatus | null, q: string): string {
   const params = new URLSearchParams();
@@ -24,15 +26,15 @@ export function ListFilter({
   total: number;
   placeholder: string;
 }) {
-  const chip = "inline-flex min-h-[36px] items-center gap-xs rounded-full px-md text-small font-semibold transition-colors duration-150";
+  const chip = "inline-flex min-h-[36px] items-center gap-1 rounded-full px-4 text-body-2-semibold transition-colors duration-150";
   const statuses = STATUSES.filter((s) => counts[s] !== undefined);
   return (
-    <div className="flex flex-wrap items-center justify-between gap-sm">
-      <nav aria-label="Saring status" className="flex flex-wrap gap-xs">
+    <div className="flex flex-wrap items-center justify-between gap-2">
+      <nav aria-label="Saring status" className="flex flex-wrap gap-1">
         <Link
           href={href(path, null, query.q)}
           aria-current={query.status === null ? "true" : undefined}
-          className={`${chip} ${query.status === null ? "bg-primary text-on-primary" : "bg-surface/70 text-muted hover:bg-surface hover:text-ink"}`}
+          className={`${chip} ${query.status === null ? "bg-accent-700 text-text-white" : "bg-background-primary-default/70 text-text-secondary hover:bg-background-primary-default hover:text-text-primary"}`}
         >
           Semua <span className="tabular-nums opacity-80">{total.toLocaleString("id-ID")}</span>
         </Link>
@@ -44,7 +46,7 @@ export function ListFilter({
               key={s}
               href={href(path, active ? null : s, query.q)}
               aria-current={active ? "true" : undefined}
-              className={`${chip} ${style.text} ${active ? `${style.soft} shadow-[inset_0_0_0_1.5px_currentColor]` : "bg-surface/70 hover:bg-surface"}`}
+              className={`${chip} ${style.text} ${active ? `${style.soft} shadow-[inset_0_0_0_1.5px_currentColor]` : "bg-background-primary-default/70 hover:bg-background-primary-default"}`}
             >
               <StatusIcon status={s} size={14} />
               {s} <span className="tabular-nums opacity-80">{(counts[s] ?? 0).toLocaleString("id-ID")}</span>
@@ -52,13 +54,13 @@ export function ListFilter({
           );
         })}
       </nav>
-      <form action={path} method="get" role="search" className="flex items-center gap-xs">
+      <form action={path} method="get" role="search" className="flex items-center gap-1">
         {query.status && <input type="hidden" name="status" value={query.status} />}
         <label className="sr-only" htmlFor="list-q">
           Cari
         </label>
-        <input id="list-q" name="q" type="search" defaultValue={query.q} placeholder={placeholder} className="field w-[240px] text-small" />
-        <button className="btn btn-secondary [--btn-h:40px]">Cari</button>
+        <input id="list-q" name="q" type="search" defaultValue={query.q} placeholder={placeholder} className={cx(fieldClass, "w-[240px]")} />
+        <button className={buttonClass("secondary", "medium", "h-10")}>Cari</button>
       </form>
     </div>
   );

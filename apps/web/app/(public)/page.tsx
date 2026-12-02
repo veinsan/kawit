@@ -6,6 +6,8 @@ import { StatusIcon } from "@/components/status-badge";
 import { pageMetadata } from "@/lib/site";
 import { Jelajah } from "./jelajah";
 import { DemoButtons } from "./masuk/sign-in-forms";
+import { buttonClass, navRowClass } from "@/lib/ui";
+import { cx } from "@/utils/cx";
 
 export const metadata: Metadata = pageMetadata(
   "Kawit · Bukti kebun bebas deforestasi untuk lot kopi Eropa",
@@ -44,22 +46,22 @@ const SOURCES: Record<string, { label: string; href: string }> = {
 export default function Home() {
   return (
     <div className="flex flex-1 flex-col">
-      <header className="fixed inset-x-0 top-0 z-40 px-sm pt-sm sm:px-md sm:pt-md">
-        <nav aria-label="Navigasi utama" className="liquid glass mx-auto flex w-full max-w-[1120px] items-center justify-between gap-md rounded-full py-xs pr-xs pl-md">
+      <header className="fixed inset-x-0 top-0 z-40 px-2 pt-2 sm:px-4 sm:pt-4">
+        <nav aria-label="Navigasi utama" className="liquid glass mx-auto flex w-full max-w-[1120px] items-center justify-between gap-4 rounded-full py-1 pr-1 pl-4">
           <Link href="/" aria-label="Kawit, beranda">
             <Logo />
           </Link>
-          <div className="flex items-center gap-xs">
-            <a href="#cara-kerja" className="btn btn-ghost hidden md:inline-flex">
+          <div className="flex items-center gap-1">
+            <a href="#cara-kerja" className={cx(navRowClass, "hidden md:inline-flex")}>
               Cara kerja
             </a>
-            <a href="#biru" className="btn btn-ghost hidden md:inline-flex">
+            <a href="#biru" className={cx(navRowClass, "hidden md:inline-flex")}>
               Jalur BIRU
             </a>
-            <Link href="/metodologi" className="btn btn-ghost hidden sm:inline-flex">
+            <Link href="/metodologi" className={cx(navRowClass, "hidden sm:inline-flex")}>
               Metodologi
             </Link>
-            <Link href="/masuk" className="btn btn-primary">
+            <Link href="/masuk" className={buttonClass("primary")}>
               Masuk
             </Link>
           </div>
@@ -70,12 +72,12 @@ export default function Home() {
         <Jelajah />
 
         <section aria-labelledby="mengapa" className="relative">
-          <div className="mx-auto grid w-full max-w-[1120px] gap-xl px-md py-2xl lg:grid-cols-[2fr_3fr] lg:items-start">
-            <div className="reveal flex flex-col gap-md">
-              <h2 id="mengapa" className="font-display text-display font-semibold">
+          <div className="mx-auto grid w-full max-w-[1120px] gap-10 px-4 py-18 lg:grid-cols-[2fr_3fr] lg:items-start">
+            <div className="reveal flex flex-col gap-4">
+              <h2 id="mengapa" className="text-display-4-semibold">
                 Peta hutan global tidak bisa membedakan kopi naungan dari hutan.
               </h2>
-              <p className="text-muted">
+              <p className="text-text-secondary">
                 Komisi Eropa menyatakan agroforestri bukan hutan. Tanpa alur bukti, eksportir kecil tidak bisa memisahkan alarm palsu
                 dari pembukaan lahan nyata, dan berisiko mengeluarkan petani yang sah dari lot Eropa.
               </p>
@@ -84,12 +86,12 @@ export default function Home() {
               {FACTS.map((f, i) => (
                 <div
                   key={f.value}
-                  className={`flex flex-col gap-xs p-lg ${i % 2 === 1 ? "sm:border-l" : ""} ${i > 1 ? "border-t" : i === 1 ? "max-sm:border-t" : ""} border-border`}
+                  className={`flex flex-col gap-1 p-6 ${i % 2 === 1 ? "sm:border-l" : ""} ${i > 1 ? "border-t" : i === 1 ? "max-sm:border-t" : ""} border-separator-border`}
                 >
-                  <dt className="font-display text-metric font-semibold tabular-nums text-primary">{f.value}</dt>
-                  <dd className="text-small text-muted">
+                  <dt className="text-title-1-semibold tabular-nums text-accent-700">{f.value}</dt>
+                  <dd className="text-body-2-regular text-text-secondary">
                     {f.text}{" "}
-                    <a href={`#sumber-${f.source}`} className="font-semibold text-primary underline">
+                    <a href={`#sumber-${f.source}`} className="font-semibold text-accent-700 underline">
                       {f.source}
                     </a>
                   </dd>
@@ -100,39 +102,39 @@ export default function Home() {
         </section>
 
         <section id="cara-kerja" aria-labelledby="cara-kerja-title" className="scroll-mt-24">
-          <div className="mx-auto flex w-full max-w-[1120px] flex-col gap-xl px-md pb-2xl">
-            <h2 id="cara-kerja-title" className="reveal max-w-[22ch] font-display text-display font-semibold">
+          <div className="mx-auto flex w-full max-w-[1120px] flex-col gap-10 px-4 pb-18">
+            <h2 id="cara-kerja-title" className="reveal max-w-[22ch] text-display-4-semibold">
               Dari titik kebun sampai dossier lot, dalam satu alur.
             </h2>
-            <ol className="relative grid gap-xl sm:grid-cols-2 lg:grid-cols-4 lg:gap-lg">
+            <ol className="relative grid gap-10 sm:grid-cols-2 lg:grid-cols-4 lg:gap-6">
               {/* The track joining the steps on wide screens. */}
               <span aria-hidden="true" className="absolute top-[88px] right-[12%] left-[12%] hidden h-px bg-gradient-to-r from-transparent via-sage to-transparent lg:block" />
               {STEPS.map((step, i) => (
-                <li key={step.title} className="reveal relative flex flex-col gap-sm">
-                  <div className="liquid glass relative flex size-[176px] items-center justify-center rounded-full">
+                <li key={step.title} className="reveal relative flex flex-col gap-2">
+                  <div className="liquid glass parallax-scroll relative flex size-[176px] items-center justify-center rounded-full [--depth:18px]">
                     <Image src={step.image} alt="" width={150} height={150} className="size-[150px] rounded-full" />
-                    <span aria-hidden="true" className="absolute top-sm right-sm flex size-8 items-center justify-center rounded-full bg-primary font-display text-small font-semibold text-on-primary tabular-nums">
+                    <span aria-hidden="true" className="absolute top-2 right-2 flex size-8 items-center justify-center rounded-full bg-accent-700 text-body-2-semibold text-text-white tabular-nums">
                       {i + 1}
                     </span>
                   </div>
-                  <h3 className="text-h2">{step.title}</h3>
-                  <p className="text-small text-muted">{step.text}</p>
+                  <h3 className="text-title-3-semibold">{step.title}</h3>
+                  <p className="text-body-2-regular text-text-secondary">{step.text}</p>
                 </li>
               ))}
             </ol>
           </div>
         </section>
 
-        <section id="biru" aria-labelledby="biru-title" className="scroll-mt-24 px-sm sm:px-md">
-          <div className="liquid reveal mx-auto grid w-full max-w-[1152px] gap-xl overflow-hidden rounded-xl bg-gradient-to-br from-status-biru-soft via-surface/80 to-mist p-lg shadow-card sm:p-xl lg:grid-cols-[0.9fr_1.1fr] lg:items-center">
-            <div className="relative mx-auto aspect-square w-full max-w-[380px]">
-              <div aria-hidden="true" className="absolute inset-[8%] rounded-full bg-surface/70 blur-2xl" />
+        <section id="biru" aria-labelledby="biru-title" className="scroll-mt-24 px-2 sm:px-4">
+          <div className="liquid reveal mx-auto grid w-full max-w-[1152px] gap-10 overflow-hidden rounded-3xl bg-gradient-to-br from-status-biru-soft via-surface/80 to-mist p-6 shadow-card sm:p-10 lg:grid-cols-[0.9fr_1.1fr] lg:items-center">
+            <div className="parallax-scroll relative mx-auto aspect-square w-full max-w-[380px] [--depth:36px]">
+              <div aria-hidden="true" className="absolute inset-[8%] rounded-full bg-background-primary-default/70 blur-2xl" />
               <Image src="/assets/biru.webp" alt="" width={480} height={480} className="relative size-full" />
             </div>
-            <div className="flex flex-col gap-md">
-              <h2 id="biru-title" className="font-display text-display font-semibold">
+            <div className="flex flex-col gap-4">
+              <h2 id="biru-title" className="text-display-4-semibold">
                 Jalur{" "}
-                <span className="inline-flex items-baseline gap-xs text-status-biru">
+                <span className="inline-flex items-baseline gap-1 text-status-biru">
                   <span className="self-center">
                     <StatusIcon status="BIRU" size={28} />
                   </span>
@@ -140,14 +142,14 @@ export default function Home() {
                 </span>{" "}
                 untuk kopi di kawasan hutan
               </h2>
-              <p className="text-ink/80">
+              <p className="text-text-primary/80">
                 Kebun di lahan Perhutani tidak otomatis ditolak. Kawit memberinya status BIRU dan meminta bukti yang tepat, supaya kopi
                 agroforestri yang sah tetap bisa masuk lot Eropa.
               </p>
-              <ul className="flex flex-col gap-sm">
+              <ul className="flex flex-col gap-2">
                 {BIRU_EVIDENCE.map((item) => (
-                  <li key={item} className="glass flex items-start gap-sm rounded-md p-sm">
-                    <span className="mt-[2px] flex size-6 shrink-0 items-center justify-center rounded-full bg-status-biru text-on-primary">
+                  <li key={item} className="glass flex items-start gap-2 rounded-xl p-2">
+                    <span className="mt-[2px] flex size-6 shrink-0 items-center justify-center rounded-full bg-status-biru text-text-white">
                       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                         <path d="M20 6 9 17l-5-5" />
                       </svg>
@@ -160,7 +162,7 @@ export default function Home() {
           </div>
         </section>
 
-        <section aria-label="Untuk petani dan eksportir" className="mx-auto w-full max-w-[1120px] px-md py-2xl">
+        <section aria-label="Untuk petani dan eksportir" className="mx-auto w-full max-w-[1120px] px-4 py-18">
           <div className="card reveal grid overflow-hidden md:grid-cols-2">
             {[
               {
@@ -174,23 +176,23 @@ export default function Home() {
                 image: "/assets/dossier-fee.webp",
               },
             ].map((b, i) => (
-              <article key={b.title} className={`flex flex-col gap-md p-lg sm:p-xl ${i === 1 ? "border-border max-md:border-t md:border-l" : ""}`}>
-                <Image src={b.image} alt="" width={160} height={160} className="size-40 -mt-sm -ml-sm" />
-                <h2 className="font-display text-h1 font-semibold">{b.title}</h2>
-                <p className="max-w-[48ch] text-muted">{b.text}</p>
+              <article key={b.title} className={`flex flex-col gap-4 p-6 sm:p-10 ${i === 1 ? "border-separator-border max-md:border-t md:border-l" : ""}`}>
+                <Image src={b.image} alt="" width={160} height={160} className="parallax-scroll size-40 -mt-2 -ml-sm [--depth:22px]" />
+                <h2 className="text-title-1-semibold">{b.title}</h2>
+                <p className="max-w-[48ch] text-text-secondary">{b.text}</p>
               </article>
             ))}
           </div>
         </section>
 
-        <section id="demo" aria-labelledby="demo-title" className="scroll-mt-24 px-sm pb-2xl sm:px-md">
-          <div className="relative isolate mx-auto grid w-full max-w-[1152px] gap-xl overflow-hidden rounded-xl p-lg sm:p-xl lg:grid-cols-2 lg:items-center">
-            <Image src="/assets/hero-landscape-sm.webp" alt="" fill sizes="(min-width: 1152px) 1152px, 100vw" className="-z-20 object-cover object-bottom" />
-            <div className="liquid glass-strong reveal flex flex-col gap-md rounded-lg p-lg">
-              <h2 id="demo-title" className="font-display text-display font-semibold">
+        <section id="demo" aria-labelledby="demo-title" className="scroll-mt-24 px-2 pb-18 sm:px-4">
+          <div className="relative isolate mx-auto grid w-full max-w-[1152px] gap-10 overflow-hidden rounded-3xl p-6 sm:p-10 lg:grid-cols-2 lg:items-center">
+            <Image src="/assets/hero-landscape-sm.webp" alt="" fill sizes="(min-width: 1152px) 1152px, 100vw" className="parallax-scroll scale-115 -z-20 object-cover object-bottom [--depth:48px]" />
+            <div className="liquid glass-strong reveal flex flex-col gap-4 rounded-3xl p-6">
+              <h2 id="demo-title" className="text-display-4-semibold">
                 Coba alur lengkapnya dalam tiga menit.
               </h2>
-              <p className="max-w-[44ch] text-ink/80">
+              <p className="max-w-[44ch] text-text-primary/80">
                 Satu ketukan, tanpa daftar. Masuk sebagai eksportir untuk mereview kebun dan membuat dossier, sebagai petani untuk
                 mengirim bukti, atau buka halaman pembeli dari QR karung.
               </p>
@@ -202,18 +204,18 @@ export default function Home() {
         </section>
       </main>
 
-      <footer className="mx-auto flex w-full max-w-[1120px] flex-col gap-md px-md pb-xl text-small text-muted">
-        <div className="flex flex-wrap items-center justify-between gap-md border-t border-border pt-lg">
+      <footer className="mx-auto flex w-full max-w-[1120px] flex-col gap-4 px-4 pb-10 text-body-2-regular text-text-secondary">
+        <div className="flex flex-wrap items-center justify-between gap-4 border-t border-separator-border pt-6">
           <Logo />
           <p className="italic">Unggal siki aya kawitna. Kawit, Techcomfest 2027.</p>
         </div>
         <p>
           Kawit menyiapkan bukti. Keputusan kepatuhan EUDR ada di operator UE.{" "}
-          <Link href="/metodologi" className="font-semibold text-primary underline">
+          <Link href="/metodologi" className="font-semibold text-accent-700 underline">
             Metodologi dan batasan data
           </Link>
         </p>
-        <ul className="flex flex-col gap-xs">
+        <ul className="flex flex-col gap-1">
           {Object.entries(SOURCES).map(([id, s]) => (
             <li key={id} id={`sumber-${id}`}>
               {id}:{" "}

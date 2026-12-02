@@ -10,12 +10,12 @@ async function LoadedMap() {
 
 export default function PetaPage() {
   return (
-    <section className="flex flex-col gap-md">
-      <div className="flex flex-col gap-xs">
-        <h1 className="text-h1">Peta Risiko</h1>
-        <p className="text-muted">Klik kebun untuk melihat status, alasan, dan riwayat ceknya. Geser tahun untuk melihat kapan tutupan pohon hilang.</p>
+    <section className="flex flex-col gap-4">
+      <div className="flex flex-col gap-1">
+        <h1 className="text-title-1-semibold">Peta Risiko</h1>
+        <p className="text-text-secondary">Klik kebun untuk melihat status, alasan, dan riwayat ceknya. Geser tahun untuk melihat kapan tutupan pohon hilang.</p>
       </div>
-      <Suspense fallback={<p className="text-muted">Memuat peta...</p>}>
+      <Suspense fallback={<p className="text-text-secondary">Memuat peta...</p>}>
         <LoadedMap />
       </Suspense>
     </section>

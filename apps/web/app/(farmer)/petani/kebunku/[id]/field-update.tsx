@@ -3,10 +3,12 @@
 import Link from "next/link";
 import { useState } from "react";
 import { createClient } from "@/lib/supabase/client";
+import { buttonClass } from "@/lib/ui";
 
 type Position = { lat: number; lon: number; accuracy: number };
 
-const button = "btn w-full text-farmer-body [--btn-h:56px]";
+// Farmer actions keep 56 px targets (docs/DESIGN.md) on BoardUI's button recipe.
+const button = (variant: "primary" | "secondary", extra?: string) => buttonClass(variant, "medium", `h-14 w-full rounded-2xl text-title-3-semibold ${extra ?? ""}`);
 
 // Phone photos are often 5 to 10 MB; 1600 px JPEG keeps evidence readable on a slow connection.
 async function compress(file: File): Promise<Blob> {
@@ -95,10 +97,10 @@ export function FieldUpdate({ farmerId, plotId, requestId }: { farmerId: string;
 
   if (state === "sent") {
     return (
-      <div role="status" className="flex flex-col gap-md rounded-lg border border-status-hijau bg-status-hijau-soft p-lg">
-        <p className="text-farmer-title text-status-hijau">Bukti terkirim</p>
+      <div role="status" className="flex flex-col gap-4 rounded-3xl border border-status-hijau bg-status-hijau-soft p-6">
+        <p className="text-title-1-bold text-status-hijau">Bukti terkirim</p>
         <p>Eksportir akan memeriksa bukti ini. Terima kasih.</p>
-        <Link href="/petani/kebunku" className={`${button} btn-primary`}>
+        <Link href="/petani/kebunku" className={button("primary")}>
           Kembali ke Kebunku
         </Link>
       </div>
@@ -106,8 +108,8 @@ export function FieldUpdate({ farmerId, plotId, requestId }: { farmerId: string;
   }
 
   return (
-    <div className="flex flex-col gap-md">
-      <button type="button" onClick={locate} disabled={locating} className={`${button} btn-secondary`}>
+    <div className="flex flex-col gap-4">
+      <button type="button" onClick={locate} disabled={locating} className={button("secondary")}>
         {locating ? "Membaca lokasi..." : position ? "Ambil lokasi lagi" : "1. Ambil lokasi"}
       </button>
       {position && (
@@ -117,7 +119,7 @@ export function FieldUpdate({ farmerId, plotId, requestId }: { farmerId: string;
         </p>
       )}
 
-      <label className={`${button} btn-secondary cursor-pointer`}>
+      <label className={button("secondary", "cursor-pointer")}>
         {photo ? "Ganti foto" : "2. Ambil foto kebun"}
         <input
           type="file"
@@ -130,14 +132,14 @@ export function FieldUpdate({ farmerId, plotId, requestId }: { farmerId: string;
       {preview && (
         // A local object URL, which next/image cannot optimise.
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={preview} alt="Foto kebun yang akan dikirim" className="max-h-[240px] w-full rounded-lg object-cover" />
+        <img src={preview} alt="Foto kebun yang akan dikirim" className="max-h-[240px] w-full rounded-3xl object-cover" />
       )}
 
       <button
         type="button"
         onClick={send}
         disabled={state === "sending" || (!photo && !position)}
-        className={`${button} btn-primary`}
+        className={button("primary")}
       >
         {state === "sending" ? "Mengirim..." : "3. Kirim bukti"}
       </button>

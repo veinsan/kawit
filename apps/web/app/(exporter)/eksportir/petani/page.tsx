@@ -13,9 +13,9 @@ type Group = {
   farmers: { id: string; name: string; doc_status: string; is_demo: boolean; plots: { count: number }[] }[];
 };
 
-const card = "card p-md";
-const small = "rounded-md px-sm py-xs text-small font-semibold";
-const field = "min-h-[36px] rounded-md border border-border px-sm";
+const card = "card p-4";
+const small = "rounded-3xl px-2 py-1 text-body-2-semibold";
+const field = "min-h-[36px] rounded-3xl border border-separator-border px-2";
 
 async function Directory() {
   const supabase = await createClient();
@@ -32,7 +32,7 @@ async function Directory() {
 
   return (
     <>
-      <div className="grid grid-cols-12 gap-lg">
+      <div className="grid grid-cols-12 gap-6">
         <section className={`${card} col-span-12 lg:col-span-6`}>
           <GroupForm />
         </section>
@@ -41,13 +41,13 @@ async function Directory() {
         </section>
       </div>
 
-      {list.length === 0 && <p className="text-muted">Belum ada kelompok. Tambahkan kelompok atau impor CSV.</p>}
+      {list.length === 0 && <p className="text-text-secondary">Belum ada kelompok. Tambahkan kelompok atau impor CSV.</p>}
       {list.map((group) => (
-        <section key={group.id} className={`${card} flex flex-col gap-sm`}>
-          <div className="flex items-start justify-between gap-md">
+        <section key={group.id} className={`${card} flex flex-col gap-2`}>
+          <div className="flex items-start justify-between gap-4">
             <div>
-              <h2 className="text-h2">{group.name}</h2>
-              <p className="text-small text-muted">
+              <h2 className="text-title-3-semibold">{group.name}</h2>
+              <p className="text-body-2-regular text-text-secondary">
                 {group.village}, {group.kecamatan} · {group.farmers.length} petani
               </p>
             </div>
@@ -57,19 +57,19 @@ async function Directory() {
                 id={group.id}
                 label="Hapus kelompok"
                 confirmText={`Hapus ${group.name}?`}
-                className={`${small} text-muted hover:bg-primary-soft`}
+                className={`${small} text-text-secondary hover:bg-accent-50`}
               />
             )}
           </div>
           {group.farmers.length > 0 && (
-            <table className="w-full text-left">
-              <thead className="text-small text-muted">
+            <table className="bui-table bui-table-sm">
+              <thead className="text-body-2-regular text-text-secondary">
                 <tr>
-                  <th className="py-xs font-medium">Petani</th>
-                  <th className="py-xs font-medium">Dokumen lahan</th>
-                  <th className="py-xs font-medium">Izin data</th>
-                  <th className="py-xs font-medium">Kebun</th>
-                  <th className="py-xs font-medium">
+                  <th className="py-1 font-medium">Petani</th>
+                  <th className="py-1 font-medium">Dokumen lahan</th>
+                  <th className="py-1 font-medium">Izin data</th>
+                  <th className="py-1 font-medium">Kebun</th>
+                  <th className="py-1 font-medium">
                     <span className="sr-only">Aksi</span>
                   </th>
                 </tr>
@@ -78,31 +78,31 @@ async function Directory() {
                 {group.farmers.map((farmer) => {
                   const hasConsent = consented.has(farmer.id);
                   return (
-                    <tr key={farmer.id} className="border-t border-border align-top">
-                      <td className="py-sm">
+                    <tr key={farmer.id} className="border-t border-separator-border align-top">
+                      <td className="py-2">
                         {farmer.name}
-                        {farmer.is_demo && <span className="ml-sm text-small text-muted">Data contoh</span>}
+                        {farmer.is_demo && <span className="ml-2 text-body-2-regular text-text-secondary">Data contoh</span>}
                       </td>
-                      <td className="py-sm">{DOC_LABEL[farmer.doc_status]}</td>
-                      <td className="py-sm">
+                      <td className="py-2">{DOC_LABEL[farmer.doc_status]}</td>
+                      <td className="py-2">
                         {hasConsent ? (
-                          <span className="font-semibold text-primary">Aktif</span>
+                          <span className="font-semibold text-accent-700">Aktif</span>
                         ) : (
-                          <form action={recordPaperConsent} className="flex flex-col items-start gap-xs">
-                            <span className="text-muted">Belum ada</span>
+                          <form action={recordPaperConsent} className="flex flex-col items-start gap-1">
+                            <span className="text-text-secondary">Belum ada</span>
                             <input type="hidden" name="id" value={farmer.id} />
-                            <button className={`${small} border border-primary text-primary hover:bg-primary-soft`}>
+                            <button className={`${small} border border-accent-600 text-accent-700 hover:bg-accent-50`}>
                               Catat izin kertas
                             </button>
                           </form>
                         )}
                       </td>
                       {/* Plots of farmers without consent are hidden by RLS, so no count is shown. */}
-                      <td className="py-sm tabular-nums">{hasConsent ? (farmer.plots[0]?.count ?? 0) : "–"}</td>
-                      <td className="py-sm">
+                      <td className="py-2 tabular-nums">{hasConsent ? (farmer.plots[0]?.count ?? 0) : "–"}</td>
+                      <td className="py-2">
                         <details>
-                          <summary className="cursor-pointer text-small font-semibold text-primary">Ubah</summary>
-                          <form action={updateFarmer} className="mt-sm flex flex-col gap-xs">
+                          <summary className="cursor-pointer text-body-2-semibold text-accent-700">Ubah</summary>
+                          <form action={updateFarmer} className="mt-2 flex flex-col gap-1">
                             <input type="hidden" name="id" value={farmer.id} />
                             <input name="name" defaultValue={farmer.name} aria-label="Nama petani" className={field} />
                             <select
@@ -117,15 +117,15 @@ async function Directory() {
                                 </option>
                               ))}
                             </select>
-                            <button className={`${small} bg-primary text-on-primary`}>Simpan</button>
+                            <button className={`${small} bg-accent-700 text-text-white`}>Simpan</button>
                           </form>
-                          <div className="mt-xs">
+                          <div className="mt-1">
                             <DeleteButton
                               action={deleteFarmer}
                               id={farmer.id}
                               label="Hapus petani"
                               confirmText={`Hapus ${farmer.name} beserta kebun dan izin datanya? Tindakan ini tidak bisa dibatalkan.`}
-                              className={`${small} text-muted hover:bg-primary-soft`}
+                              className={`${small} text-text-secondary hover:bg-accent-50`}
                             />
                           </div>
                         </details>
@@ -144,17 +144,17 @@ async function Directory() {
 
 export default function PetaniPage() {
   return (
-    <section className="flex flex-col gap-lg">
-      <div className="flex flex-col gap-xs">
-        <h1 className="text-h1">Petani</h1>
-        <p className="text-muted">
+    <section className="flex flex-col gap-6">
+      <div className="flex flex-col gap-1">
+        <h1 className="text-title-1-semibold">Petani</h1>
+        <p className="text-text-secondary">
           Kelompok tani, petani, dan izin data. Kebun dan nomor telepon hanya terlihat untuk petani dengan izin aktif.
         </p>
       </div>
       <section className={card}>
         <ImportForm />
       </section>
-      <Suspense fallback={<p className="text-muted">Memuat petani...</p>}>
+      <Suspense fallback={<p className="text-text-secondary">Memuat petani...</p>}>
         <Directory />
       </Suspense>
     </section>

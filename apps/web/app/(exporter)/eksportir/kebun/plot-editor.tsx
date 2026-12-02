@@ -19,6 +19,7 @@ import { REASON_TEXT } from "@/lib/reasons";
 import { savePlot, type PlotGeometry, type SaveResult } from "./actions";
 import type { ReferenceUrls } from "@/lib/reference";
 import type { FarmerOption } from "./data";
+import { buttonClass, fieldClass } from "@/lib/ui";
 
 type Shape = "point" | "polygon";
 
@@ -155,21 +156,21 @@ export function PlotEditor({ plotId, farmers, initial, references }: Props) {
     setSaving(false);
   }
 
-  const field = "field";
-  const labelClass = "flex flex-col gap-xs text-small font-medium";
+  const field = fieldClass;
+  const labelClass = "flex flex-col gap-1 text-body-2-medium";
 
   return (
-    <div className="grid grid-cols-12 gap-lg">
-      <div className="col-span-12 flex flex-col gap-sm xl:col-span-8">
-        <div className="flex flex-wrap items-center gap-sm" role="group" aria-label="Bentuk kebun">
+    <div className="grid grid-cols-12 gap-6">
+      <div className="col-span-12 flex flex-col gap-2 xl:col-span-8">
+        <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Bentuk kebun">
           {(["point", "polygon"] as const).map((s) => (
             <button
               key={s}
               type="button"
               aria-pressed={shape === s}
               onClick={() => chooseShape(s)}
-              className={`min-h-[40px] rounded-md border px-md font-semibold ${
-                shape === s ? "border-primary bg-primary-soft text-primary" : "border-border bg-surface text-ink"
+              className={`min-h-[40px] rounded-3xl border px-4 font-semibold ${
+                shape === s ? "border-accent-600 bg-accent-50 text-accent-700" : "border-separator-border bg-background-primary-default text-text-primary"
               }`}
             >
               {s === "point" ? "Titik" : "Poligon"}
@@ -178,26 +179,26 @@ export function PlotEditor({ plotId, farmers, initial, references }: Props) {
           <button
             type="button"
             onClick={() => draw.current?.setMode("select")}
-            className="btn btn-secondary"
+            className={buttonClass("secondary")}
           >
             Ubah bentuk
           </button>
-          <p className="text-small text-muted">
+          <p className="text-body-2-regular text-text-secondary">
             {shape === "point"
               ? "Klik peta untuk menaruh titik kebun."
               : "Klik tiap sudut kebun, lalu klik titik pertama untuk menutup."}
           </p>
         </div>
-        <div className="relative h-[520px] w-full overflow-hidden rounded-lg border border-glass-edge shadow-card">
+        <div className="relative h-[520px] w-full overflow-hidden rounded-3xl border border-glass-edge shadow-card">
           <div ref={container} className="h-full w-full" />
           {loading && <MapLoading />}
         </div>
-        <p className="text-small text-muted">
+        <p className="text-body-2-regular text-text-secondary">
           Citra satelit Sentinel-2 2024. Arsiran hijau: hutan 2020 (JRC). Garis putus biru: kawasan hutan (Data contoh). Garis putih: wilayah layanan.
         </p>
       </div>
 
-      <aside className="col-span-12 flex flex-col gap-sm card p-md xl:col-span-4">
+      <aside className="col-span-12 flex flex-col gap-2 card p-4 xl:col-span-4">
         {!plotId && (
           <label className={labelClass}>
             Petani
@@ -219,9 +220,9 @@ export function PlotEditor({ plotId, farmers, initial, references }: Props) {
           Luas yang dinyatakan (ha)
           <input value={area} onChange={(e) => setArea(e.target.value)} inputMode="decimal" placeholder="0,5" className={field} />
         </label>
-        <fieldset className="flex flex-col gap-xs">
-          <legend className="text-small font-medium">Atau isi koordinat titik</legend>
-          <div className="grid grid-cols-2 gap-sm">
+        <fieldset className="flex flex-col gap-1">
+          <legend className="text-body-2-medium">Atau isi koordinat titik</legend>
+          <div className="grid grid-cols-2 gap-2">
             <input
               aria-label="Bujur"
               placeholder="107.596000"
@@ -242,7 +243,7 @@ export function PlotEditor({ plotId, farmers, initial, references }: Props) {
           <button
             type="button"
             onClick={() => setPointFromInputs(lon, lat)}
-            className="btn btn-secondary"
+            className={buttonClass("secondary")}
           >
             Pasang titik
           </button>
@@ -251,31 +252,31 @@ export function PlotEditor({ plotId, farmers, initial, references }: Props) {
           type="button"
           onClick={save}
           disabled={saving}
-          className="btn btn-primary"
+          className={buttonClass("primary")}
         >
           {saving ? "Menyimpan dan mengecek..." : "Simpan dan cek kebun"}
         </button>
 
         {result && !result.ok && (
-          <p role="alert" className="rounded-md border border-border bg-background p-sm font-semibold text-ink">
+          <p role="alert" className="rounded-3xl border border-separator-border bg-background-secondary-default p-2 font-semibold text-text-primary">
             {result.error}
           </p>
         )}
         {result?.ok && (
-          <div role="status" className="flex flex-col gap-sm rounded-md border border-border bg-background p-sm">
+          <div role="status" className="flex flex-col gap-2 rounded-3xl border border-separator-border bg-background-secondary-default p-2">
             <StatusBadge status={result.status} />
-            <ul className="flex list-disc flex-col gap-xs pl-md text-small">
+            <ul className="flex list-disc flex-col gap-1 pl-4 text-body-2-regular">
               {result.reasonCodes.map((code) => (
                 <li key={code}>{REASON_TEXT[code] ?? code}</li>
               ))}
             </ul>
-            <p className="text-small text-muted">Luas analisis {result.analysisAreaHa.replace(".", ",")} ha.</p>
-            <Link href="/eksportir/kebun" className="text-small font-semibold text-primary underline">
+            <p className="text-body-2-regular text-text-secondary">Luas analisis {result.analysisAreaHa.replace(".", ",")} ha.</p>
+            <Link href="/eksportir/kebun" className="text-body-2-semibold text-accent-700 underline">
               Kembali ke daftar kebun
             </Link>
           </div>
         )}
-        <p className="text-small text-muted">Kawit menyiapkan bukti. Keputusan kepatuhan EUDR ada di operator UE.</p>
+        <p className="text-body-2-regular text-text-secondary">Kawit menyiapkan bukti. Keputusan kepatuhan EUDR ada di operator UE.</p>
       </aside>
     </div>
   );

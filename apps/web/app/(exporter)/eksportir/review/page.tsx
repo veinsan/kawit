@@ -11,32 +11,32 @@ import { reviewQueue, type QueueItem } from "./data";
 function QueueTable({ items, empty }: { items: QueueItem[]; empty: string }) {
   if (items.length === 0) return <EmptyState>{empty}</EmptyState>;
   return (
-    <table className="w-full text-left">
-      <thead className="text-small text-muted">
+    <table className="bui-table bui-table-sm">
+      <thead className="text-body-2-regular text-text-secondary">
         <tr>
-          <th className="py-xs font-medium">Kebun</th>
-          <th className="py-xs font-medium">Petani</th>
-          <th className="py-xs font-medium">Kelompok</th>
-          <th className="py-xs font-medium">Status</th>
-          <th className="py-xs font-medium">Dicek</th>
-          <th className="py-xs font-medium">Keputusan</th>
+          <th className="py-1 font-medium">Kebun</th>
+          <th className="py-1 font-medium">Petani</th>
+          <th className="py-1 font-medium">Kelompok</th>
+          <th className="py-1 font-medium">Status</th>
+          <th className="py-1 font-medium">Dicek</th>
+          <th className="py-1 font-medium">Keputusan</th>
         </tr>
       </thead>
       <tbody>
         {items.map((item) => (
-          <tr key={item.id} className="border-t border-border">
-            <td className="py-sm">
-              <Link href={`/eksportir/review/${item.id}`} className="font-semibold text-primary underline">
+          <tr key={item.id}>
+            <td className="py-2">
+              <Link href={`/eksportir/review/${item.id}`} className="font-semibold text-accent-700 underline">
                 {item.label}
               </Link>
             </td>
-            <td className="py-sm">{item.farmer}</td>
-            <td className="py-sm text-small text-muted">{item.group}</td>
-            <td className="py-sm">
+            <td className="py-2">{item.farmer}</td>
+            <td className="py-2 text-body-2-regular text-text-secondary">{item.group}</td>
+            <td className="py-2">
               <StatusBadge status={item.status} />
             </td>
-            <td className="py-sm text-small tabular-nums text-muted">{formatDate(item.checkedAt)}</td>
-            <td className="py-sm text-small">{item.decision ? DECISION_LABEL[item.decision] : "Belum"}</td>
+            <td className="py-2 text-body-2-regular tabular-nums text-text-secondary">{formatDate(item.checkedAt)}</td>
+            <td className="py-2 text-body-2-regular">{item.decision ? DECISION_LABEL[item.decision] : "Belum"}</td>
           </tr>
         ))}
       </tbody>
@@ -56,18 +56,18 @@ async function Queue({ searchParams }: { searchParams: Promise<Record<string, st
   const filtered = query.status !== null || query.q !== "";
   return (
     <>
-      <section className="flex flex-col gap-md card p-md">
-        <h2 className="text-h2">
-          Perlu keputusan <span className="tabular-nums text-muted">({open.length})</span>
+      <section className="flex flex-col gap-4 card p-4">
+        <h2 className="text-title-3-semibold">
+          Perlu keputusan <span className="tabular-nums text-text-secondary">({open.length})</span>
         </h2>
         <ListFilter path="/eksportir/review" query={query} counts={counts} total={all.filter(isOpen).length} placeholder="Cari kebun, petani, kelompok" />
         <QueueTable items={open} empty={filtered ? "Tidak ada kebun yang cocok dengan saringan ini." : "Semua kebun yang ditandai sudah diputuskan."} />
       </section>
-      <details className="card p-md">
-        <summary className="cursor-pointer text-h2">
-          Sudah diputuskan <span className="tabular-nums text-muted">({decided.length})</span>
+      <details className="card p-4">
+        <summary className="cursor-pointer text-title-3-semibold">
+          Sudah diputuskan <span className="tabular-nums text-text-secondary">({decided.length})</span>
         </summary>
-        <div className="mt-sm">
+        <div className="mt-2">
           <QueueTable items={decided} empty="Belum ada keputusan." />
         </div>
       </details>
@@ -77,14 +77,14 @@ async function Queue({ searchParams }: { searchParams: Promise<Record<string, st
 
 export default function ReviewPage({ searchParams }: PageProps<"/eksportir/review">) {
   return (
-    <section className="flex flex-col gap-lg">
-      <div className="flex flex-col gap-xs">
-        <h1 className="text-h1">Review</h1>
-        <p className="text-muted">
+    <section className="flex flex-col gap-6">
+      <div className="flex flex-col gap-1">
+        <h1 className="text-title-1-semibold">Review</h1>
+        <p className="text-text-secondary">
           Kebun berstatus KUNING, MERAH, atau BIRU perlu keputusan manusia sebelum setorannya boleh masuk lot Eropa.
         </p>
       </div>
-      <Suspense fallback={<p className="text-muted">Memuat antrean...</p>}>
+      <Suspense fallback={<p className="text-text-secondary">Memuat antrean...</p>}>
         <Queue searchParams={searchParams} />
       </Suspense>
     </section>

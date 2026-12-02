@@ -5,6 +5,7 @@ import { ArrowLeftIcon } from "@/components/icons";
 import { Logo } from "@/components/logo";
 import { pageMetadata } from "@/lib/site";
 import { DemoButtons } from "./sign-in-forms";
+import { navRowClass } from "@/lib/ui";
 
 export const metadata: Metadata = pageMetadata(
   "Masuk · Kawit",
@@ -14,7 +15,7 @@ export const metadata: Metadata = pageMetadata(
 export default function MasukPage() {
   return (
     <main className="grid min-h-screen flex-1 lg:grid-cols-[1.1fr_0.9fr]">
-      <section className="relative hidden min-h-screen flex-col gap-xl overflow-hidden bg-[linear-gradient(180deg,var(--color-mist)_0%,#DCF0E8_60%,var(--color-background)_100%)] px-xl py-lg lg:flex">
+      <section className="relative hidden min-h-screen flex-col gap-10 overflow-hidden bg-[linear-gradient(180deg,var(--color-mist)_0%,#DCF0E8_60%,var(--color-background)_100%)] px-10 py-6 lg:flex">
         <Link href="/" aria-label="Kawit, ke beranda" className="relative z-10 w-fit">
           <Logo />
         </Link>
@@ -26,35 +27,35 @@ export default function MasukPage() {
           priority
           className="animate-unveil pointer-events-none absolute -bottom-[4%] left-1/2 w-[112%] max-w-none -translate-x-1/2 [mask-image:radial-gradient(ellipse_at_center,black_58%,transparent_76%)] select-none"
         />
-        <div className="relative z-10 flex max-w-[34ch] flex-col gap-md pt-lg">
-          <p className="animate-rise font-display text-title font-semibold text-ink">Satu peta. Tiga cara melihat kebun.</p>
-          <p className="animate-rise max-w-[46ch] text-lead text-ink/80 [--i:1]">
+        <div className="relative z-10 flex max-w-[34ch] flex-col gap-4 pt-6">
+          <p className="animate-rise text-display-2-semibold text-text-primary">Satu peta. Tiga cara melihat kebun.</p>
+          <p className="animate-rise max-w-[46ch] text-headline-regular text-text-primary/80 [--i:1]">
             Eksportir memeriksa kebun dan menyusun lot, petani mengirim bukti dari kebun, pembeli melihat asal kopi dari QR karung.
           </p>
         </div>
       </section>
 
-      <section className="flex min-h-screen flex-col px-md py-lg sm:px-xl">
-        <div className="flex items-center justify-between gap-sm lg:justify-end">
+      <section className="flex min-h-screen flex-col px-4 py-6 sm:px-10">
+        <div className="flex items-center justify-between gap-2 lg:justify-end">
           <Link href="/" aria-label="Kawit, ke beranda" className="lg:hidden">
             <Logo />
           </Link>
-          <Link href="/" className="btn btn-ghost [--btn-h:40px]">
+          <Link href="/" className={navRowClass}>
             <ArrowLeftIcon size={18} /> Beranda
           </Link>
         </div>
 
-        <div className="mx-auto flex w-full max-w-[560px] flex-1 flex-col justify-center gap-lg py-xl">
-          <div className="animate-rise flex flex-col gap-xs">
-            <h1 className="font-display text-display font-semibold">Lanjut ke demo</h1>
-            <p className="text-muted">Pilih peran. Tanpa daftar, tanpa email, tanpa kata sandi.</p>
+        <div className="mx-auto flex w-full max-w-[560px] flex-1 flex-col justify-center gap-6 py-10">
+          <div className="animate-rise flex flex-col gap-1">
+            <h1 className="text-display-4-semibold">Lanjut ke demo</h1>
+            <p className="text-text-secondary">Pilih peran. Tanpa daftar, tanpa email, tanpa kata sandi.</p>
           </div>
           <div className="animate-rise [--i:1]">
             <DemoButtons layout="grid" />
           </div>
         </div>
 
-        <p className="text-center text-small text-muted">
+        <p className="text-center text-body-2-regular text-text-secondary">
           Lingkungan demo · Semua nama dan kebun adalah Data contoh. Kawit menyiapkan bukti; keputusan kepatuhan EUDR ada di operator UE.
         </p>
       </section>

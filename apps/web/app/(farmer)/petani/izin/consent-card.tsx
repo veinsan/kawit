@@ -1,9 +1,11 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import { buttonClass } from "@/lib/ui";
 import { type ConsentState, grantConsent, revokeConsent } from "./actions";
 
-const button = "btn w-full text-farmer-body [--btn-h:56px]";
+// Farmer actions keep 56 px targets (docs/DESIGN.md) on BoardUI's button recipe.
+const button = (variant: "primary" | "secondary" | "danger", extra?: string) => buttonClass(variant, "medium", `h-14 w-full rounded-2xl text-title-3-semibold ${extra ?? ""}`);
 
 export function ConsentCard({ exporter }: { exporter: { id: string; name: string; active: boolean; since: string | null } }) {
   const [confirming, setConfirming] = useState(false);
@@ -17,34 +19,34 @@ export function ConsentCard({ exporter }: { exporter: { id: string; name: string
     });
 
   return (
-    <article className="flex flex-col gap-md card p-lg">
-      <div className="flex flex-col gap-xs">
-        <h2 className="text-farmer-title">{exporter.name}</h2>
-        <p className={exporter.active ? "font-semibold text-primary" : "text-muted"}>
+    <article className="flex flex-col gap-4 card p-6">
+      <div className="flex flex-col gap-1">
+        <h2 className="text-title-1-bold">{exporter.name}</h2>
+        <p className={exporter.active ? "font-semibold text-accent-700" : "text-text-secondary"}>
           {exporter.active ? "Boleh melihat data kebun" : "Tidak boleh melihat data kebun"}
         </p>
       </div>
       {exporter.active && !confirming && (
-        <button type="button" onClick={() => setConfirming(true)} className={`${button} bg-surface/80 text-status-merah shadow-[inset_0_0_0_1.5px_var(--color-status-merah)]`}>
+        <button type="button" onClick={() => setConfirming(true)} className={button("secondary", "text-status-merah")}>
           Cabut izin
         </button>
       )}
       {exporter.active && confirming && (
-        <div className="flex flex-col gap-sm">
+        <div className="flex flex-col gap-2">
           <p>
             Eksportir ini tidak bisa lagi melihat kebun, nomor HP, dan foto Bapak atau Ibu. Kopi dari kebun ini tidak bisa masuk
             lot Eropa eksportir ini.
           </p>
-          <button type="button" disabled={pending} onClick={() => run(revokeConsent)} className={`${button} bg-status-merah text-on-primary`}>
+          <button type="button" disabled={pending} onClick={() => run(revokeConsent)} className={button("danger")}>
             Ya, cabut izin
           </button>
-          <button type="button" onClick={() => setConfirming(false)} className={`${button} btn-secondary`}>
+          <button type="button" onClick={() => setConfirming(false)} className={button("secondary")}>
             Batal
           </button>
         </div>
       )}
       {!exporter.active && (
-        <button type="button" disabled={pending} onClick={() => run(grantConsent)} className={`${button} btn-primary`}>
+        <button type="button" disabled={pending} onClick={() => run(grantConsent)} className={button("primary")}>
           Izinkan
         </button>
       )}

@@ -6,6 +6,7 @@ import { deletePlot, type PlotGeometry } from "../actions";
 import { referenceUrls } from "@/lib/reference";
 import { plotDetail } from "../data";
 import { PlotEditor } from "../plot-editor";
+import { buttonClass } from "@/lib/ui";
 
 async function EditPlot({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -14,12 +15,12 @@ async function EditPlot({ params }: { params: Promise<{ id: string }> }) {
   const status = plot.plot_checks[0]?.status;
   return (
     <>
-      <div className="flex flex-col gap-xs">
-        <h1 className="text-h1">{plot.label}</h1>
-        <p className="flex items-center gap-sm text-muted">
+      <div className="flex flex-col gap-1">
+        <h1 className="text-title-1-semibold">{plot.label}</h1>
+        <p className="flex items-center gap-2 text-text-secondary">
           {plot.farmers?.name} · status saat ini {status ? <StatusBadge status={status} /> : "belum dicek"}
         </p>
-        <p className="text-small text-muted">Mengubah bentuk membuat cek baru. Keputusan review atas bentuk lama tidak berlaku lagi.</p>
+        <p className="text-body-2-regular text-text-secondary">Mengubah bentuk membuat cek baru. Keputusan review atas bentuk lama tidak berlaku lagi.</p>
       </div>
       <PlotEditor
         plotId={plot.id}
@@ -37,7 +38,7 @@ async function EditPlot({ params }: { params: Promise<{ id: string }> }) {
         id={plot.id}
         label="Hapus kebun"
         confirmText={`Hapus ${plot.label} beserta riwayat cek, review, dan buktinya? Tindakan ini tidak bisa dibatalkan.`}
-        className="btn btn-ghost"
+        className={buttonClass("ghost")}
       />
     </>
   );
@@ -45,8 +46,8 @@ async function EditPlot({ params }: { params: Promise<{ id: string }> }) {
 
 export default function EditPlotPage({ params }: PageProps<"/eksportir/kebun/[id]">) {
   return (
-    <section className="flex flex-col gap-lg">
-      <Suspense fallback={<p className="text-muted">Memuat kebun...</p>}>
+    <section className="flex flex-col gap-6">
+      <Suspense fallback={<p className="text-text-secondary">Memuat kebun...</p>}>
         <EditPlot params={params} />
       </Suspense>
     </section>

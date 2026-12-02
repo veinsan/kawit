@@ -14,6 +14,7 @@ import {
 import { ArrowLeftIcon, ArrowRightIcon, CheckIcon } from "@/components/icons";
 import { STATUS_STYLES, StatusBadge, StatusIcon, type PlotStatus } from "@/components/status-badge";
 import { rubberBand, swipeTarget } from "@/lib/carousel";
+import { buttonClass } from "@/lib/ui";
 
 type Stop = {
   name: string;
@@ -112,20 +113,20 @@ function Pin({ stop, i, seen, onOpen, pinRef }: {
       type="button"
       onClick={onOpen}
       aria-label={stop.status ? `Lihat ${stop.name}, status ${stop.status}` : `Lihat ${stop.name}`}
-      className="animate-condense group absolute flex -translate-x-[18px] -translate-y-1/2 items-center gap-xs"
+      className="animate-condense group absolute flex -translate-x-[18px] -translate-y-1/2 items-center gap-1"
       style={{ left: stop.x, top: stop.y, "--i": i } as CSSProperties}
     >
       <span
-        className={`liquid glass flex size-9 items-center justify-center rounded-full transition-transform duration-200 group-hover:scale-110 group-active:scale-[0.97] ${
-          style ? style.text : "text-primary"
+        className={`liquid glass flex size-9 items-center justify-center rounded-full transition-transform duration-200 group-hover:scale-110 group-active:brightness-95 ${
+          style ? style.text : "text-accent-700"
         }`}
       >
         {stop.status ? <StatusIcon status={stop.status} size={18} /> : <span className="size-2.5 rounded-full bg-current" />}
       </span>
-      <span className="liquid glass-strong hidden items-center gap-xs rounded-full px-sm py-[3px] text-small font-semibold whitespace-nowrap text-ink transition-transform duration-200 group-hover:translate-x-0.5 md:flex">
+      <span className="liquid glass-strong hidden items-center gap-1 rounded-full px-2 py-[3px] text-body-2-semibold whitespace-nowrap text-text-primary transition-transform duration-200 group-hover:translate-x-0.5 md:flex">
         {stop.name}
         {seen && (
-          <span className="text-primary" aria-hidden="true">
+          <span className="text-accent-700" aria-hidden="true">
             <CheckIcon size={14} />
           </span>
         )}
@@ -139,12 +140,12 @@ function LotCard({ seen, onOpen }: { seen: number[]; onOpen: () => void }) {
     <button
       type="button"
       onClick={onOpen}
-      className="liquid glass-strong flex items-center gap-sm rounded-lg p-sm pr-md text-left transition-transform duration-200 hover:-translate-y-0.5 active:scale-[0.97]"
+      className="liquid glass-strong flex items-center gap-2 rounded-3xl p-2 pr-4 text-left transition-transform duration-200 hover:-translate-y-0.5 active:brightness-95"
     >
       <Image src="/assets/step-dossier.webp" alt="" width={48} height={48} className="size-12" />
       <span className="flex flex-col gap-[6px]">
-        <span className="text-small font-semibold text-ink">Lot EU-2026-01</span>
-        <span className="text-small text-muted">
+        <span className="text-body-2-semibold text-text-primary">Lot EU-2026-01</span>
+        <span className="text-body-2-regular text-text-secondary">
           {seen.length} dari {PLOTS.length} kebun diperiksa
         </span>
         <span className="flex gap-[3px]" aria-hidden="true">
@@ -169,7 +170,7 @@ function Slide({ stop, i, current }: { stop: Stop; i: number; current: boolean }
       aria-roledescription="slide"
       aria-label={`${i + 1} dari ${STOPS.length}`}
       inert={!current}
-      className="grid h-full w-full shrink-0 items-center gap-lg px-md pt-[136px] pb-[132px] lg:grid-cols-[1.2fr_1fr] lg:gap-xl lg:px-2xl"
+      className="grid h-full w-full shrink-0 items-center gap-6 px-4 pt-[136px] pb-[132px] lg:grid-cols-[1.2fr_1fr] lg:gap-10 lg:px-18"
     >
       <div className="relative mx-auto w-full max-w-[760px]">
         <Image src={stop.image} alt={stop.alt} width={1200} height={800} loading="eager" draggable={false} className={`h-auto w-full select-none ${FEATHER}`} />
@@ -180,47 +181,47 @@ function Slide({ stop, i, current }: { stop: Stop; i: number; current: boolean }
                 <Image src="/assets/lens-satellite.webp" alt="Citra satelit ilustrasi: tajuk pohon naungan menutupi kopi sehingga terbaca hutan" fill sizes="120px" className="scale-110 object-cover" />
               </div>
             </div>
-            <figcaption className="glass-strong -mt-sm rounded-full px-sm py-[2px] text-small font-semibold text-ink">
-              Satelit: hutan? <span className="font-normal text-muted">· Ilustrasi</span>
+            <figcaption className="glass-strong -mt-2 rounded-full px-2 py-[2px] text-body-2-semibold text-text-primary">
+              Satelit: hutan? <span className="font-normal text-text-secondary">· Ilustrasi</span>
             </figcaption>
           </figure>
         )}
       </div>
-      <div className="flex flex-col gap-md">
-        <h2 className="font-display text-display font-semibold uppercase">{stop.name}</h2>
-        <p className="-mt-sm text-muted">{stop.area} · Data contoh</p>
+      <div className="flex flex-col gap-4">
+        <h2 className="text-display-4-semibold uppercase">{stop.name}</h2>
+        <p className="-mt-2 text-text-secondary">{stop.area} · Data contoh</p>
         {stop.status && (
           <div>
             <StatusBadge status={stop.status} />
           </div>
         )}
-        <dl className="flex flex-col gap-sm">
-          <div className="glass rounded-md p-sm">
-            <dt className="text-small font-semibold text-muted">{stop.status ? "Yang dibaca satelit" : "Aturan lot"}</dt>
+        <dl className="flex flex-col gap-2">
+          <div className="glass rounded-xl p-2">
+            <dt className="text-body-2-semibold text-text-secondary">{stop.status ? "Yang dibaca satelit" : "Aturan lot"}</dt>
             <dd>{stop.seen}</dd>
           </div>
-          <div className="glass rounded-md p-sm">
-            <dt className="text-small font-semibold text-muted">Yang dilakukan Kawit</dt>
+          <div className="glass rounded-xl p-2">
+            <dt className="text-body-2-semibold text-text-secondary">Yang dilakukan Kawit</dt>
             <dd>{stop.action}</dd>
           </div>
         </dl>
         {!stop.status && (
           <>
-            <ul className="flex flex-col gap-xs">
+            <ul className="flex flex-col gap-1">
               {PLOTS.map((p) => (
-                <li key={p.name} className="flex items-center justify-between gap-sm text-small">
-                  <span className="flex items-center gap-sm">
+                <li key={p.name} className="flex items-center justify-between gap-2 text-body-2-regular">
+                  <span className="flex items-center gap-2">
                     {p.status && <StatusBadge status={p.status} />} {p.name}
                   </span>
-                  <span className="text-muted">{p.outcome}</span>
+                  <span className="text-text-secondary">{p.outcome}</span>
                 </li>
               ))}
             </ul>
-            <div className="flex flex-wrap gap-sm">
-              <a href="#demo" className="btn btn-primary">
+            <div className="flex flex-wrap gap-2">
+              <a href="#demo" className={buttonClass("primary")}>
                 Coba sebagai eksportir <ArrowRightIcon size={18} />
               </a>
-              <Link href="/l/contoh" className="btn btn-secondary">
+              <Link href="/l/contoh" className={buttonClass("secondary")}>
                 Lihat halaman pembeli
               </Link>
             </div>
@@ -345,31 +346,35 @@ export function Jelajah() {
     >
       {/* Clouds part once on load. */}
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-20 overflow-hidden">
-        <span className="absolute top-[10%] -left-[15%] h-[90%] w-[75%] -translate-x-[75%] rounded-full bg-surface/90 opacity-0 blur-3xl [animation:part-left_1700ms_var(--ease-out-expo)_200ms_both]" />
-        <span className="absolute top-[5%] -right-[15%] h-[95%] w-[75%] translate-x-[75%] rounded-full bg-surface/90 opacity-0 blur-3xl [animation:part-right_1700ms_var(--ease-out-expo)_200ms_both]" />
+        <span className="absolute top-[10%] -left-[15%] h-[90%] w-[75%] -translate-x-[75%] rounded-full bg-background-primary-default/90 opacity-0 blur-3xl [animation:part-left_1700ms_var(--ease-out-expo)_200ms_both]" />
+        <span className="absolute top-[5%] -right-[15%] h-[95%] w-[75%] translate-x-[75%] rounded-full bg-background-primary-default/90 opacity-0 blur-3xl [animation:part-right_1700ms_var(--ease-out-expo)_200ms_both]" />
       </div>
 
       {!open && (
-        <div className="relative flex flex-1 flex-col items-center px-md pt-[116px] sm:pt-[128px]">
-          <h1 id="hero-title" className="animate-rise text-center font-display text-title font-semibold text-ink">
+        <div className="relative flex flex-1 flex-col items-center px-4 pt-[116px] sm:pt-[128px]">
+          {/* Parallax: the copy lifts away faster than the map, which trails behind it. */}
+          <div className="parallax-hero flex flex-col items-center [--depth:-70px]">
+          <h1 id="hero-title" className="animate-rise text-center text-display-4-semibold text-text-primary md:text-display-2-semibold">
             Setiap biji punya asal-usulnya.
           </h1>
-          <p className="animate-rise mt-sm max-w-[60ch] text-center text-lead text-ink/80 [--i:1]">
+          <p className="animate-rise mt-2 max-w-[60ch] text-center text-headline-regular text-text-primary/80 [--i:1]">
             Kawit membantu eksportir kopi kecil di Kabupaten Bandung membuktikan setiap kebun di balik lot Eropa bebas deforestasi.
             Pilih kebun di peta untuk melihat caranya.
           </p>
-          <div className="animate-rise mt-md flex flex-wrap justify-center gap-sm [--i:2]">
-            <Link href="/masuk" className="btn btn-primary [--btn-h:48px] px-lg">
+          <div className="animate-rise mt-4 flex flex-wrap justify-center gap-2 [--i:2]">
+            <Link href="/masuk" className={buttonClass("primary", "medium", "h-12 px-6")}>
               Masuk <ArrowRightIcon size={18} />
             </Link>
-            <button type="button" onClick={() => openStop(0)} className="btn btn-secondary [--btn-h:48px] px-lg">
+            <button type="button" onClick={() => openStop(0)} className={buttonClass("secondary", "medium", "h-12 px-6")}>
               Mulai jelajah
             </button>
           </div>
+          </div>
 
+          <div className="parallax-hero flex w-full justify-center [--depth:110px]">
           <div
             onPointerMove={onMapPointerMove}
-            className="relative mt-sm aspect-[16/9] w-[min(140%,1120px,calc((100svh_-_390px)*1.7778))] min-w-[480px] max-sm:mt-md"
+            className="relative mt-2 aspect-[16/9] w-[min(140%,1120px,calc((100svh_-_390px)*1.7778))] min-w-[480px] max-sm:mt-4"
             style={
               diving !== null
                 ? { transformOrigin: `${focus.x} ${focus.y}`, transform: "scale(1.7)", opacity: 0, filter: "blur(6px)", transition: `transform ${DIVE_MS}ms ease-in, opacity ${DIVE_MS}ms ease-in, filter ${DIVE_MS}ms ease-in` }
@@ -402,7 +407,8 @@ export function Jelajah() {
               ))}
             </div>
           </div>
-          <p className="mt-xs text-center text-small text-muted">Ilustrasi · Data contoh · Ketuk pin untuk melihat kebun</p>
+          </div>
+          <p className="mt-1 text-center text-body-2-regular text-text-secondary">Ilustrasi · Data contoh · Ketuk pin untuk melihat kebun</p>
         </div>
       )}
 
@@ -432,12 +438,12 @@ export function Jelajah() {
             ))}
           </div>
 
-          <button type="button" onClick={backToMap} className="btn btn-secondary absolute top-[92px] left-md z-10 sm:top-[104px]">
+          <button type="button" onClick={backToMap} className={buttonClass("secondary", "medium", "absolute top-[92px] left-4 z-10 sm:top-[104px]")}>
             <ArrowLeftIcon size={18} /> Peta kebun
           </button>
 
-          <div className="liquid glass-strong absolute bottom-lg left-1/2 z-10 flex -translate-x-1/2 items-center gap-xs rounded-full p-xs">
-            <button type="button" onClick={() => go(index - 1)} disabled={index === 0} aria-label="Sebelumnya" className="btn btn-ghost [--btn-h:44px] w-11 px-0">
+          <div className="liquid glass-strong absolute bottom-6 left-1/2 z-10 flex -translate-x-1/2 items-center gap-1 rounded-full p-1">
+            <button type="button" onClick={() => go(index - 1)} disabled={index === 0} aria-label="Sebelumnya" className={buttonClass("ghost", "medium", "h-11 w-11 px-0")}>
               <ArrowLeftIcon size={18} />
             </button>
             {STOPS.map((stop, i) => (
@@ -451,12 +457,12 @@ export function Jelajah() {
               >
                 <span
                   className={`block h-2 rounded-full transition-[width,background-color] duration-300 ${
-                    i === index ? "w-5 bg-primary" : "w-2 bg-ink/25"
+                    i === index ? "w-5 bg-accent-700" : "w-2 bg-ink/25"
                   }`}
                 />
               </button>
             ))}
-            <button type="button" onClick={() => go(index + 1)} disabled={index === LAST} aria-label="Berikutnya" className="btn btn-ghost [--btn-h:44px] w-11 px-0">
+            <button type="button" onClick={() => go(index + 1)} disabled={index === LAST} aria-label="Berikutnya" className={buttonClass("ghost", "medium", "h-11 w-11 px-0")}>
               <ArrowRightIcon size={18} />
             </button>
           </div>
@@ -466,7 +472,7 @@ export function Jelajah() {
         </div>
       )}
 
-      <div className="z-10 flex justify-center px-md pb-lg lg:absolute lg:bottom-lg lg:left-md lg:p-0">
+      <div className="z-10 flex justify-center px-4 pb-6 lg:absolute lg:bottom-6 lg:left-4 lg:p-0">
         <LotCard seen={seen} onOpen={() => openStop(LAST)} />
       </div>
     </section>
