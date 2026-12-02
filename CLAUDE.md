@@ -32,7 +32,7 @@ The GitHub repository is `veinsan/kawit`, which was named `buildify` before 30 N
 | OpenAI Python SDK | Gemini through its OpenAI-compatible endpoint: reviewer summary, farmer message, and the legal-basis RAG; model from `GEMINI_MODEL` |
 | pgvector | Vector and full-text hybrid search over the legal-basis corpus |
 | Supabase | Postgres with PostGIS, Auth, Storage, Realtime |
-| rasterio and numpy | One-off data preprocessing in `tools/geoprep` |
+| rasterio, numpy, and earthengine-api | One-off data preprocessing in `tools/geoprep`, including the coffee signal export (G-04) |
 | pnpm | Node package manager and script runner |
 | uv | Python package manager and runner |
 | Vitest, Playwright, pytest | Tests |
