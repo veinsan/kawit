@@ -4,9 +4,9 @@ import { useActionState } from "react";
 import { createFarmer, createGroup, importCsv, type ImportResult } from "./actions";
 import { DOC_LABEL } from "./labels";
 
-const input = "min-h-[40px] rounded-md border border-border bg-surface px-sm";
+const input = "field";
 const button =
-  "min-h-[40px] rounded-md bg-primary px-md font-semibold text-on-primary hover:bg-primary-hover disabled:opacity-60";
+  "btn btn-primary";
 const label = "flex flex-col gap-xs text-small font-medium";
 
 function Message({ state }: { state: { error?: string; ok?: string } | null }) {

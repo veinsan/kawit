@@ -4,10 +4,10 @@ import { useActionState, useState } from "react";
 import { createLot, recordDelivery, type FormState } from "./actions";
 import type { FarmerPlots } from "./data";
 
-const input = "min-h-[40px] rounded-md border border-border bg-surface px-sm";
+const input = "field";
 const label = "flex flex-col gap-xs text-small font-medium";
 const button =
-  "min-h-[40px] rounded-md bg-primary px-md font-semibold text-on-primary hover:bg-primary-hover disabled:opacity-60";
+  "btn btn-primary";
 
 function Message({ state }: { state: FormState }) {
   if (!state) return null;

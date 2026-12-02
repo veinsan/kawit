@@ -18,6 +18,8 @@ export function MiniMap({ references, points }: { references: ReferenceUrls | nu
     if (!container.current) return;
     const map = createBaseMap(container.current, references);
     map.scrollZoom.disable();
+    // Outside the imagery extent, show forest ground rather than grey bands.
+    map.once("styledata", () => map.setPaintProperty("background", "background-color", "#1E2B22"));
     map.once("idle", () => setLoading(false));
     map.on("load", () => {
       if (references) addReferenceLayers(map, references, { imageryOnly: true });
@@ -48,7 +50,7 @@ export function MiniMap({ references, points }: { references: ReferenceUrls | nu
   }, []);
 
   return (
-    <div className="relative h-[320px] overflow-hidden rounded-md border border-border">
+    <div className="relative h-[360px] overflow-hidden rounded-lg border border-glass-edge shadow-card">
       <div ref={container} className="h-full w-full" aria-label="Peta mini kebun, klik untuk membuka peta risiko" role="img" />
       {loading && <MapLoading />}
     </div>

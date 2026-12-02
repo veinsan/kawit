@@ -33,12 +33,12 @@ export function DecisionForm({ plotId, checkId }: { plotId: string; checkId: str
           minLength={10}
           rows={3}
           placeholder="Contoh: perjanjian LMDH nomor ... ada, foto menunjukkan kopi di bawah naungan."
-          className="rounded-md border border-border bg-surface p-sm"
+          className="field p-sm"
         />
       </label>
       <button
         disabled={pending}
-        className="min-h-[44px] rounded-md bg-primary px-md font-semibold text-on-primary hover:bg-primary-hover disabled:opacity-60"
+        className="btn btn-primary"
       >
         {pending ? "Menyimpan..." : "Simpan keputusan"}
       </button>

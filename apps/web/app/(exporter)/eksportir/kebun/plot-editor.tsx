@@ -155,7 +155,7 @@ export function PlotEditor({ plotId, farmers, initial, references }: Props) {
     setSaving(false);
   }
 
-  const field = "min-h-[40px] rounded-md border border-border bg-surface px-sm";
+  const field = "field";
   const labelClass = "flex flex-col gap-xs text-small font-medium";
 
   return (
@@ -178,7 +178,7 @@ export function PlotEditor({ plotId, farmers, initial, references }: Props) {
           <button
             type="button"
             onClick={() => draw.current?.setMode("select")}
-            className="min-h-[40px] rounded-md border border-border bg-surface px-md font-semibold text-ink"
+            className="btn btn-secondary"
           >
             Ubah bentuk
           </button>
@@ -188,7 +188,7 @@ export function PlotEditor({ plotId, farmers, initial, references }: Props) {
               : "Klik tiap sudut kebun, lalu klik titik pertama untuk menutup."}
           </p>
         </div>
-        <div className="relative h-[520px] w-full overflow-hidden rounded-md border border-border">
+        <div className="relative h-[520px] w-full overflow-hidden rounded-lg border border-glass-edge shadow-card">
           <div ref={container} className="h-full w-full" />
           {loading && <MapLoading />}
         </div>
@@ -197,7 +197,7 @@ export function PlotEditor({ plotId, farmers, initial, references }: Props) {
         </p>
       </div>
 
-      <aside className="col-span-12 flex flex-col gap-sm rounded-md border border-border bg-surface p-md xl:col-span-4">
+      <aside className="col-span-12 flex flex-col gap-sm card p-md xl:col-span-4">
         {!plotId && (
           <label className={labelClass}>
             Petani
@@ -242,7 +242,7 @@ export function PlotEditor({ plotId, farmers, initial, references }: Props) {
           <button
             type="button"
             onClick={() => setPointFromInputs(lon, lat)}
-            className="min-h-[40px] rounded-md border border-primary bg-surface px-md font-semibold text-primary"
+            className="btn btn-secondary"
           >
             Pasang titik
           </button>
@@ -251,7 +251,7 @@ export function PlotEditor({ plotId, farmers, initial, references }: Props) {
           type="button"
           onClick={save}
           disabled={saving}
-          className="min-h-[44px] rounded-md bg-primary px-md font-semibold text-on-primary hover:bg-primary-hover disabled:opacity-60"
+          className="btn btn-primary"
         >
           {saving ? "Menyimpan dan mengecek..." : "Simpan dan cek kebun"}
         </button>

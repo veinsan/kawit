@@ -9,7 +9,7 @@ export function DossierButton({ lotId, disabled }: { lotId: string; disabled: bo
     <form action={action} className="flex flex-col gap-xs">
       <button
         disabled={pending || disabled}
-        className="min-h-[40px] self-start rounded-md bg-primary px-md font-semibold text-on-primary hover:bg-primary-hover disabled:opacity-60"
+        className="btn btn-primary self-start"
       >
         {pending ? "Menyusun dossier..." : "Buat dossier"}
       </button>

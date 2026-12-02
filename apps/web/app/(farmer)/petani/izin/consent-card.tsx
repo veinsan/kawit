@@ -3,7 +3,7 @@
 import { useState, useTransition } from "react";
 import { type ConsentState, grantConsent, revokeConsent } from "./actions";
 
-const button = "flex min-h-[56px] w-full items-center justify-center rounded-lg px-md font-semibold disabled:opacity-50";
+const button = "btn w-full text-farmer-body [--btn-h:56px]";
 
 export function ConsentCard({ exporter }: { exporter: { id: string; name: string; active: boolean; since: string | null } }) {
   const [confirming, setConfirming] = useState(false);
@@ -17,7 +17,7 @@ export function ConsentCard({ exporter }: { exporter: { id: string; name: string
     });
 
   return (
-    <article className="flex flex-col gap-md rounded-lg border border-border bg-surface p-lg">
+    <article className="flex flex-col gap-md card p-lg">
       <div className="flex flex-col gap-xs">
         <h2 className="text-farmer-title">{exporter.name}</h2>
         <p className={exporter.active ? "font-semibold text-primary" : "text-muted"}>
@@ -25,7 +25,7 @@ export function ConsentCard({ exporter }: { exporter: { id: string; name: string
         </p>
       </div>
       {exporter.active && !confirming && (
-        <button type="button" onClick={() => setConfirming(true)} className={`${button} border border-status-merah bg-surface text-status-merah`}>
+        <button type="button" onClick={() => setConfirming(true)} className={`${button} bg-surface/80 text-status-merah shadow-[inset_0_0_0_1.5px_var(--color-status-merah)]`}>
           Cabut izin
         </button>
       )}
@@ -38,13 +38,13 @@ export function ConsentCard({ exporter }: { exporter: { id: string; name: string
           <button type="button" disabled={pending} onClick={() => run(revokeConsent)} className={`${button} bg-status-merah text-on-primary`}>
             Ya, cabut izin
           </button>
-          <button type="button" onClick={() => setConfirming(false)} className={`${button} border border-border bg-surface text-ink`}>
+          <button type="button" onClick={() => setConfirming(false)} className={`${button} btn-secondary`}>
             Batal
           </button>
         </div>
       )}
       {!exporter.active && (
-        <button type="button" disabled={pending} onClick={() => run(grantConsent)} className={`${button} bg-primary text-on-primary`}>
+        <button type="button" disabled={pending} onClick={() => run(grantConsent)} className={`${button} btn-primary`}>
           Izinkan
         </button>
       )}

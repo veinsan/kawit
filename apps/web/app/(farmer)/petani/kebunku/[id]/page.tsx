@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ArrowLeftIcon } from "@/components/icons";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { createClient } from "@/lib/supabase/server";
@@ -27,7 +28,8 @@ async function Field({ params, searchParams }: PageProps<"/petani/kebunku/[id]">
   return (
     <>
       <div className="flex flex-col gap-xs">
-        <Link href="/petani/kebunku" className="font-semibold text-primary underline">
+        <Link href="/petani/kebunku" className="inline-flex w-fit items-center gap-xs rounded-full py-xs pr-sm text-small font-semibold text-primary hover:underline">
+          <ArrowLeftIcon size={16} />
           Kembali
         </Link>
         <h1 className="text-farmer-title">{plot.label}</h1>

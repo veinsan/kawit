@@ -28,7 +28,7 @@ export function PlotSidePanel({ plotId, onClose }: { plotId: string; onClose: ()
   return (
     <aside
       aria-label="Detail kebun"
-      className="absolute inset-y-0 right-0 z-20 flex w-panel max-w-full flex-col gap-md overflow-y-auto border-l border-border bg-surface p-md shadow-overlay"
+      className="absolute inset-y-sm right-sm z-20 flex w-panel max-w-[calc(100%-16px)] flex-col gap-md overflow-y-auto rounded-lg glass-strong p-md"
     >
       <div className="flex items-start justify-between gap-sm">
         <h2 className="text-h1">{panel?.label ?? "Memuat kebun..."}</h2>
@@ -97,14 +97,14 @@ export function PlotSidePanel({ plotId, onClose }: { plotId: string; onClose: ()
             {latest && latest.status !== "HIJAU" && (
               <Link
                 href={`/eksportir/review/${panel.id}`}
-                className="min-h-[40px] rounded-md bg-primary px-md py-sm text-center font-semibold text-on-primary hover:bg-primary-hover"
+                className="btn btn-primary text-center"
               >
                 Buka review
               </Link>
             )}
             <Link
               href={`/eksportir/kebun/${panel.id}`}
-              className="min-h-[40px] rounded-md border border-primary px-md py-sm text-center font-semibold text-primary hover:bg-primary-soft"
+              className="btn btn-secondary text-center"
             >
               Ubah kebun
             </Link>

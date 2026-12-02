@@ -196,14 +196,14 @@ export function RiskMap({ references, plots }: { references: ReferenceUrls | nul
   const counts = STATUSES.map((s) => [s, plots.points.features.filter((f) => f.properties.status === s).length] as const);
 
   return (
-    <div className="relative h-[calc(100vh-150px)] min-h-[560px] overflow-hidden rounded-md border border-border">
+    <div className="relative h-[calc(100vh-150px)] min-h-[560px] overflow-hidden rounded-lg border border-glass-edge shadow-card">
       {/* MapLibre's own CSS sets position: relative on this element, so size it instead of insetting it. */}
       <div ref={container} className="h-full w-full" />
       {loading && <MapLoading />}
 
       <section
         aria-label="Lapisan peta"
-        className="absolute left-md top-md z-10 flex w-[260px] flex-col gap-sm rounded-md border border-border bg-surface p-md shadow-overlay"
+        className="absolute left-md top-md z-10 flex w-[260px] flex-col gap-sm glass rounded-lg p-md"
       >
         <h2 className="text-h2">Lapisan</h2>
         {LAYERS.map((layer) => (

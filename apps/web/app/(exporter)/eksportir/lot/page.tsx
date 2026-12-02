@@ -6,7 +6,7 @@ import { deliveries, farmerPlots, lotList } from "./data";
 import { DeliveryForm, LotForm } from "./forms";
 import { LotFlow } from "./lot-flow";
 
-const card = "rounded-md border border-border bg-surface p-md";
+const card = "card p-md";
 
 async function Lots() {
   const [lots, rows, farmers] = await Promise.all([lotList(), deliveries(), farmerPlots()]);

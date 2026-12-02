@@ -13,7 +13,7 @@ type Group = {
   farmers: { id: string; name: string; doc_status: string; is_demo: boolean; plots: { count: number }[] }[];
 };
 
-const card = "rounded-md border border-border bg-surface p-md";
+const card = "card p-md";
 const small = "rounded-md px-sm py-xs text-small font-semibold";
 const field = "min-h-[36px] rounded-md border border-border px-sm";
 

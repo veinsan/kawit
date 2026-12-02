@@ -19,7 +19,7 @@ async function Requests() {
   return (
     <ul className="flex flex-col gap-md">
       {requests.map((r) => (
-        <li key={r.id} className="flex flex-col gap-sm rounded-lg border border-border bg-surface p-lg">
+        <li key={r.id} className="flex flex-col gap-sm card p-lg">
           <div className="flex items-baseline justify-between gap-sm">
             <span className="font-bold">{r.plot}</span>
             <span className="text-small text-muted">{formatDate(r.createdAt)}</span>
@@ -36,7 +36,7 @@ async function Requests() {
           {r.status === "terkirim" && (
             <Link
               href={`/petani/kebunku/${r.plotId}?permintaan=${r.id}`}
-              className="flex min-h-[56px] items-center justify-center rounded-lg bg-primary px-md font-semibold text-on-primary"
+              className="btn btn-primary text-farmer-body [--btn-h:56px]"
             >
               Kirim bukti
             </Link>

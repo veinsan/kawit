@@ -108,9 +108,9 @@ export function CompareMaps({
         [right, "2024", "Citra terbaru"],
       ] as const).map(([ref, year, caption]) => (
         <figure key={year} className="flex flex-col gap-xs">
-          <div className="relative h-[340px] overflow-hidden rounded-md border border-border">
+          <div className="relative h-[340px] overflow-hidden rounded-lg border border-glass-edge shadow-card">
             <div ref={ref} className="h-full w-full" />
-            <span className="absolute left-sm top-sm z-10 rounded-full bg-surface px-sm py-xs text-small font-bold tabular-nums shadow-overlay">
+            <span className="absolute left-sm top-sm z-10 rounded-full glass px-sm py-xs text-small font-bold tabular-nums">
               {year}
             </span>
             {loading > 0 && <MapLoading />}

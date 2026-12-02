@@ -24,7 +24,7 @@ export function LotFlow({ nodes, links }: { nodes: FlowNode[]; links: FlowLink[]
     const last = node.kind === "eu" || node.kind === "reguler" || node.kind === "none";
     return (
       <g>
-        <rect x={x} y={y} width={width} height={Math.max(height, 2)} style={{ fill: NODE_COLOR[node.kind] }} />
+        <rect x={x} y={y} width={width} height={Math.max(height, 2)} rx={3} style={{ fill: NODE_COLOR[node.kind] }} />
         <text
           x={last ? x - 8 : x + width + 8}
           y={y + height / 2}

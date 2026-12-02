@@ -16,12 +16,12 @@ export function RequestForm({ plotId, template }: { plotId: string; template: st
           defaultValue={template}
           rows={6}
           maxLength={1000}
-          className="rounded-md border border-border bg-surface p-sm font-normal"
+          className="field p-sm font-normal"
         />
       </label>
       <button
         disabled={pending}
-        className="min-h-[40px] rounded-md bg-primary px-md font-semibold text-on-primary hover:bg-primary-hover disabled:opacity-60"
+        className="btn btn-primary"
       >
         {pending ? "Mengirim..." : "Minta bukti ke petani"}
       </button>

@@ -6,7 +6,7 @@ import { createClient } from "@/lib/supabase/client";
 
 type Position = { lat: number; lon: number; accuracy: number };
 
-const button = "flex min-h-[56px] w-full items-center justify-center rounded-lg px-md font-semibold";
+const button = "btn w-full text-farmer-body [--btn-h:56px]";
 
 // Phone photos are often 5 to 10 MB; 1600 px JPEG keeps evidence readable on a slow connection.
 async function compress(file: File): Promise<Blob> {
@@ -98,7 +98,7 @@ export function FieldUpdate({ farmerId, plotId, requestId }: { farmerId: string;
       <div role="status" className="flex flex-col gap-md rounded-lg border border-status-hijau bg-status-hijau-soft p-lg">
         <p className="text-farmer-title text-status-hijau">Bukti terkirim</p>
         <p>Eksportir akan memeriksa bukti ini. Terima kasih.</p>
-        <Link href="/petani/kebunku" className={`${button} bg-primary text-on-primary`}>
+        <Link href="/petani/kebunku" className={`${button} btn-primary`}>
           Kembali ke Kebunku
         </Link>
       </div>
@@ -107,7 +107,7 @@ export function FieldUpdate({ farmerId, plotId, requestId }: { farmerId: string;
 
   return (
     <div className="flex flex-col gap-md">
-      <button type="button" onClick={locate} disabled={locating} className={`${button} border border-primary bg-surface text-primary`}>
+      <button type="button" onClick={locate} disabled={locating} className={`${button} btn-secondary`}>
         {locating ? "Membaca lokasi..." : position ? "Ambil lokasi lagi" : "1. Ambil lokasi"}
       </button>
       {position && (
@@ -117,7 +117,7 @@ export function FieldUpdate({ farmerId, plotId, requestId }: { farmerId: string;
         </p>
       )}
 
-      <label className={`${button} cursor-pointer border border-primary bg-surface text-primary`}>
+      <label className={`${button} btn-secondary cursor-pointer`}>
         {photo ? "Ganti foto" : "2. Ambil foto kebun"}
         <input
           type="file"
@@ -137,7 +137,7 @@ export function FieldUpdate({ farmerId, plotId, requestId }: { farmerId: string;
         type="button"
         onClick={send}
         disabled={state === "sending" || (!photo && !position)}
-        className={`${button} bg-primary text-on-primary disabled:opacity-50`}
+        className={`${button} btn-primary`}
       >
         {state === "sending" ? "Mengirim..." : "3. Kirim bukti"}
       </button>

@@ -8,7 +8,7 @@ import { MiniMap } from "./mini-map";
 import { plotFeatures } from "./peta/data";
 import { reviewQueue } from "./review/data";
 
-const card = "flex flex-col gap-sm rounded-md border border-border bg-surface p-md";
+const card = "flex flex-col gap-sm card p-md";
 const STATUSES: PlotStatus[] = ["HIJAU", "KUNING", "MERAH", "BIRU"];
 
 function percent(part: number, whole: number): string {

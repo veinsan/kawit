@@ -5,7 +5,17 @@ import { splitNumbers } from "@/lib/numbers";
 // each number equals one of them (docs/ARCHITECTURE.md section 7).
 export async function AiSummary({ checkId }: { checkId: string }) {
   const summary = await aiText(`/ai/plot-summary/${checkId}`);
-  if (!summary) return <p className="text-small text-muted">Ringkasan belum tersedia. Server tidak bisa dihubungi.</p>;
+  if (!summary) {
+    return (
+      <div className="flex flex-wrap items-center justify-between gap-sm">
+        <p className="text-small text-muted">Ringkasan belum tersedia karena server tidak bisa dihubungi. Hasil cek di bawah tetap lengkap.</p>
+        {/* An empty href reloads this page, which asks the API again. */}
+        <a href="" className="btn btn-secondary [--btn-h:36px] text-small">
+          Coba lagi
+        </a>
+      </div>
+    );
+  }
   return (
     <>
       <p>

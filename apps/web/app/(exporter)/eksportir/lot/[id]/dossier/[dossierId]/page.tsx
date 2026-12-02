@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ArrowLeftIcon } from "@/components/icons";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { LotQr } from "@/components/lot-qr";
@@ -35,7 +36,8 @@ async function Dossier({ params }: { params: Promise<{ id: string; dossierId: st
   return (
     <>
       <div className="flex flex-wrap items-center gap-md print:hidden">
-        <Link href={`/eksportir/lot/${id}`} className="text-small font-semibold text-primary underline">
+        <Link href={`/eksportir/lot/${id}`} className="inline-flex w-fit items-center gap-xs rounded-full py-xs pr-sm text-small font-semibold text-primary hover:underline">
+          <ArrowLeftIcon size={16} />
           Kembali ke lot {s.lot.code}
         </Link>
         <PrintButton />

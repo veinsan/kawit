@@ -37,7 +37,7 @@ async function EditPlot({ params }: { params: Promise<{ id: string }> }) {
         id={plot.id}
         label="Hapus kebun"
         confirmText={`Hapus ${plot.label} beserta riwayat cek, review, dan buktinya? Tindakan ini tidak bisa dibatalkan.`}
-        className="min-h-[40px] rounded-md border border-border px-md font-semibold text-muted hover:bg-primary-soft"
+        className="btn btn-ghost"
       />
     </>
   );

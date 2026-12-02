@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ArrowLeftIcon } from "@/components/icons";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { LotQr } from "@/components/lot-qr";
@@ -11,7 +12,7 @@ import { LotBuilder } from "./lot-builder";
 async function Dossiers({ lotId, empty }: { lotId: string; empty: boolean }) {
   const list = await dossierList(lotId);
   return (
-    <section className="flex flex-col gap-sm rounded-md border border-border bg-surface p-md">
+    <section className="flex flex-col gap-sm card p-md">
       <div className="flex flex-wrap items-start justify-between gap-md">
         <div className="flex flex-col gap-xs">
           <h2 className="text-h2">Dossier EUDR</h2>
@@ -55,7 +56,8 @@ async function Builder({ params }: { params: Promise<{ id: string }> }) {
   return (
     <>
       <div className="flex flex-col gap-xs">
-        <Link href="/eksportir/lot" className="text-small font-semibold text-primary underline">
+        <Link href="/eksportir/lot" className="inline-flex w-fit items-center gap-xs rounded-full py-xs pr-sm text-small font-semibold text-primary hover:underline">
+          <ArrowLeftIcon size={16} />
           Kembali ke daftar lot
         </Link>
         <h1 className="text-h1">
@@ -70,7 +72,7 @@ async function Builder({ params }: { params: Promise<{ id: string }> }) {
       </div>
       {lot.market === "eu" && <Dossiers lotId={lot.id} empty={lot.deliveries === 0} />}
       {lot.publicSlug && (
-        <section className="flex flex-wrap items-start gap-lg rounded-md border border-border bg-surface p-md">
+        <section className="flex flex-wrap items-start gap-lg card p-md">
           <LotQr slug={lot.publicSlug} download={`${lot.code}-qr.svg`} />
           <div className="flex max-w-[480px] flex-col gap-xs">
             <h2 className="text-h2">QR asal-usul</h2>

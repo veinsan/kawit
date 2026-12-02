@@ -13,7 +13,7 @@ async function Deliveries() {
       </p>
       <ul className="flex flex-col gap-md">
         {rows.map((d) => (
-          <li key={d.id} className="flex flex-col gap-xs rounded-lg border border-border bg-surface p-md">
+          <li key={d.id} className="flex flex-col gap-xs card p-md">
             <div className="flex items-baseline justify-between gap-sm">
               <span className="font-bold">{formatDate(d.date)}</span>
               <span className="font-bold tabular-nums">{formatRupiah(Math.round((d.grams * d.pricePerKg) / 1000))}</span>

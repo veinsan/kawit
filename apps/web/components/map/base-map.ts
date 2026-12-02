@@ -51,12 +51,10 @@ export function createBaseMap(
     },
   });
   map.addControl(new maplibregl.NavigationControl({ showCompass: false }), "top-right");
-  // On small maps the open credit box covers the plot; start it folded behind its (i) button.
+  // The open credit box covers plots; start it folded behind its (i) button on every map.
   // "idle", not "load": the control re-opens itself while the first sources load.
   map.once("idle", () => {
-    if (container.clientWidth < 640) {
-      container.querySelector(".maplibregl-ctrl-attrib")?.classList.remove("maplibregl-compact-show");
-    }
+    container.querySelector(".maplibregl-ctrl-attrib")?.classList.remove("maplibregl-compact-show");
   });
   return map;
 }

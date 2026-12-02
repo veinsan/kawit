@@ -89,7 +89,7 @@ export function LotBuilder({
 
   return (
     <div className="grid grid-cols-12 gap-lg">
-      <section className="col-span-12 flex flex-col gap-sm rounded-md border border-border bg-surface p-md xl:col-span-7">
+      <section className="col-span-12 flex flex-col gap-sm card p-md xl:col-span-7">
         <div className="flex items-baseline justify-between gap-md">
           <h2 className="text-h2">Isi lot</h2>
           <span className="text-small text-muted tabular-nums">
@@ -133,7 +133,7 @@ export function LotBuilder({
         )}
       </section>
 
-      <section className="col-span-12 flex flex-col gap-sm rounded-md border border-border bg-surface p-md xl:col-span-5">
+      <section className="col-span-12 flex flex-col gap-sm card p-md xl:col-span-5">
         <h2 className="text-h2">Tambah setoran</h2>
         <div className="flex gap-xs" role="group" aria-label="Saring setoran">
           {(["semua", "siap", "belum"] as const).map((f) => (
@@ -162,7 +162,7 @@ export function LotBuilder({
               setQuery(e.target.value);
               setLimit(PAGE);
             }}
-            className="min-h-[40px] rounded-md border border-border bg-surface px-sm font-normal"
+            className="field font-normal"
           />
         </label>
         <p className="text-small text-muted tabular-nums" aria-live="polite">
@@ -216,7 +216,7 @@ export function LotBuilder({
           type="button"
           onClick={add}
           disabled={pending || selected.size === 0}
-          className="min-h-[44px] rounded-md bg-primary px-md font-semibold text-on-primary hover:bg-primary-hover disabled:opacity-60"
+          className="btn btn-primary"
         >
           {pending ? "Memproses..." : `Masukkan ${selected.size || ""} setoran ke lot ini`}
         </button>

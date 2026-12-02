@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ArrowLeftIcon } from "@/components/icons";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { CheckFacts } from "@/components/check-facts";
@@ -23,7 +24,7 @@ function dateTime(iso: string): string {
   return new Date(iso).toLocaleString("id-ID", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Asia/Jakarta" });
 }
 
-const card = "flex flex-col gap-sm rounded-md border border-border bg-surface p-md";
+const card = "flex flex-col gap-sm card p-md";
 
 async function Workspace({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -35,7 +36,8 @@ async function Workspace({ params }: { params: Promise<{ id: string }> }) {
     <>
       <div className="flex flex-wrap items-start justify-between gap-md">
         <div className="flex flex-col gap-xs">
-          <Link href="/eksportir/review" className="text-small font-semibold text-primary underline">
+          <Link href="/eksportir/review" className="inline-flex w-fit items-center gap-xs rounded-full py-xs pr-sm text-small font-semibold text-primary hover:underline">
+            <ArrowLeftIcon size={16} />
             Kembali ke antrean
           </Link>
           <h1 className="text-h1">{plot.label}</h1>

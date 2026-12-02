@@ -20,7 +20,7 @@ async function Plots() {
       {plots.map((plot) => {
         const style = plot.status ? STATUS_STYLES[plot.status] : null;
         return (
-          <article key={plot.id} className="flex flex-col gap-md rounded-lg border border-border bg-surface p-lg">
+          <article key={plot.id} className="flex flex-col gap-md card p-lg">
             <div className="flex items-center gap-md">
               {plot.status && style && (
                 <span className={`flex size-[64px] shrink-0 items-center justify-center rounded-full ${style.soft} ${style.text}`}>
@@ -43,7 +43,7 @@ async function Plots() {
             )}
             <Link
               href={`/petani/kebunku/${plot.id}`}
-              className="flex min-h-[56px] items-center justify-center rounded-lg bg-primary px-md font-semibold text-on-primary"
+              className="btn btn-primary text-farmer-body [--btn-h:56px]"
             >
               Saya sedang di kebun
             </Link>
