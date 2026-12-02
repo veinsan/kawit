@@ -82,6 +82,7 @@ test("MERAH delivery is refused by the EU lot and moved to the regular lot", asy
   await page.goto("/eksportir/lot");
   await page.getByRole("link", { name: "EU-2026-01" }).click();
   await page.getByRole("button", { name: "Belum lolos" }).click();
+  await page.getByLabel("Cari petani, kelompok, atau kebun").fill("Cikembang");
   await page.locator("label", { hasText: "Kebun Cikembang" }).first().locator("input[type=checkbox]").check();
   await page.getByRole("button", { name: /Masukkan 1 setoran ke lot ini/ }).click();
   await expect(page.getByText(/setoran ditolak: Setoran dari kebun yang belum lolos tidak bisa masuk lot Eropa/)).toBeVisible();

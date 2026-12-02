@@ -1,12 +1,16 @@
 "use client";
 
 import { useMemo, useState, useTransition } from "react";
+import { DeleteButton } from "@/components/delete-button";
 import { StatusBadge } from "@/components/status-badge";
 import { formatDate, formatKg, formatRupiah } from "@/lib/format";
-import { addToLot, removeFromLot, type AddResult } from "../actions";
+import { addToLot, deleteDelivery, removeFromLot, type AddResult } from "../actions";
 import type { DeliveryRow, LotSummary, Market } from "../data";
 
 type Filter = "semua" | "siap" | "belum";
+
+// About 700 deliveries per season: render a page at a time and let search find the rest.
+const PAGE = 50;
 
 /** Why lot_items_eu_guard refused this delivery, in the exporter's words. */
 function refusalReason(row: DeliveryRow): string {
@@ -34,6 +38,8 @@ export function LotBuilder({
   regularLots: LotSummary[];
 }) {
   const [filter, setFilter] = useState<Filter>("semua");
+  const [query, setQuery] = useState("");
+  const [limit, setLimit] = useState(PAGE);
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [result, setResult] = useState<AddResult | null>(null);
   const [moveResult, setMoveResult] = useState<AddResult | null>(null);
@@ -45,8 +51,12 @@ export function LotBuilder({
     () =>
       rows
         .filter((r) => !r.lotId)
-        .filter((r) => (filter === "siap" ? r.verified : filter === "belum" ? !r.verified : true)),
-    [rows, filter],
+        .filter((r) => (filter === "siap" ? r.verified : filter === "belum" ? !r.verified : true))
+        .filter((r) => {
+          const q = query.trim().toLowerCase();
+          return !q || [r.farmer, r.group, r.plot ?? ""].some((t) => t.toLowerCase().includes(q));
+        }),
+    [rows, filter, query],
   );
   const byId = new Map(rows.map((r) => [r.id, r]));
   const refused = (result?.refused ?? []).filter((r) => !moveResult?.added.includes(r.id));
@@ -61,7 +71,8 @@ export function LotBuilder({
   }
 
   function add() {
-    const ids = [...selected];
+    // A selected delivery may have been deleted since it was ticked.
+    const ids = [...selected].filter((id) => byId.has(id));
     startTransition(async () => {
       setMoveResult(null);
       setResult(await addToLot(lot.id, ids));
@@ -130,7 +141,10 @@ export function LotBuilder({
               key={f}
               type="button"
               aria-pressed={filter === f}
-              onClick={() => setFilter(f)}
+              onClick={() => {
+                setFilter(f);
+                setLimit(PAGE);
+              }}
               className={`rounded-full border px-sm py-xs text-small font-semibold ${
                 filter === f ? "border-primary bg-primary-soft text-primary" : "border-border text-ink"
               }`}
@@ -139,11 +153,26 @@ export function LotBuilder({
             </button>
           ))}
         </div>
+        <label className="flex flex-col gap-xs text-small font-medium">
+          Cari petani, kelompok, atau kebun
+          <input
+            type="search"
+            value={query}
+            onChange={(e) => {
+              setQuery(e.target.value);
+              setLimit(PAGE);
+            }}
+            className="min-h-[40px] rounded-md border border-border bg-surface px-sm font-normal"
+          />
+        </label>
+        <p className="text-small text-muted tabular-nums" aria-live="polite">
+          {available.length} setoran belum masuk lot
+        </p>
         <div className="max-h-[360px] overflow-y-auto">
           <ul className="flex flex-col">
-            {available.map((r) => (
-              <li key={r.id} className="border-t border-border first:border-t-0">
-                <label className="flex cursor-pointer items-start gap-sm py-xs">
+            {available.slice(0, limit).map((r) => (
+              <li key={r.id} className="flex items-start gap-xs border-t border-border first:border-t-0">
+                <label className="flex flex-1 cursor-pointer items-start gap-sm py-xs">
                   <input
                     type="checkbox"
                     checked={selected.has(r.id)}
@@ -163,9 +192,25 @@ export function LotBuilder({
                     </span>
                   </span>
                 </label>
+                <DeleteButton
+                  action={deleteDelivery}
+                  id={r.id}
+                  label="Hapus"
+                  confirmText={`Hapus setoran ${r.farmer}, ${formatKg(r.grams)}, ${formatDate(r.deliveredOn)}?`}
+                  className="mt-xs rounded-md px-sm py-xs text-small font-semibold text-muted hover:bg-primary-soft"
+                />
               </li>
             ))}
           </ul>
+          {available.length > limit && (
+            <button
+              type="button"
+              onClick={() => setLimit((n) => n + PAGE)}
+              className="mt-xs w-full rounded-md border border-border py-xs text-small font-semibold text-primary hover:bg-primary-soft"
+            >
+              Tampilkan {Math.min(PAGE, available.length - limit)} setoran lagi
+            </button>
+          )}
         </div>
         <button
           type="button"

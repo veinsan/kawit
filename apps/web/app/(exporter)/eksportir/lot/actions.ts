@@ -2,6 +2,7 @@
 
 import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
+import type { DeleteState } from "@/components/delete-button";
 import { createClient } from "@/lib/supabase/server";
 
 export type FormState = { error?: string; ok?: string } | null;
@@ -91,4 +92,16 @@ export async function removeFromLot(formData: FormData): Promise<void> {
   const supabase = await createClient();
   await supabase.from("lot_items").delete().eq("id", String(formData.get("item_id") ?? ""));
   refresh();
+}
+
+// Only a delivery outside every lot can go: lot_items would cascade, and a dossier may already list it.
+export async function deleteDelivery(_: DeleteState, formData: FormData): Promise<DeleteState> {
+  const id = String(formData.get("id") ?? "");
+  const supabase = await createClient();
+  const { data: item } = await supabase.from("lot_items").select("id").eq("delivery_id", id).maybeSingle();
+  if (item) return { error: "Keluarkan dulu setoran ini dari lotnya." };
+  const { error } = await supabase.from("deliveries").delete().eq("id", id);
+  if (error) return { error: "Setoran gagal dihapus." };
+  refresh();
+  return null;
 }
