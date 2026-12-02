@@ -1,12 +1,15 @@
 import Link from "next/link";
 import { Suspense } from "react";
-import { StatusBadge } from "@/components/status-badge";
+import { EmptyState } from "@/components/empty-state";
+import { ListFilter } from "@/components/list-filter";
+import { StatusBadge, type PlotStatus } from "@/components/status-badge";
+import { matchesQuery, parseListQuery } from "@/lib/list-query";
 import { DECISION_LABEL } from "@/lib/evidence";
 import { formatDate } from "@/lib/format";
 import { reviewQueue, type QueueItem } from "./data";
 
 function QueueTable({ items, empty }: { items: QueueItem[]; empty: string }) {
-  if (items.length === 0) return <p className="text-muted">{empty}</p>;
+  if (items.length === 0) return <EmptyState>{empty}</EmptyState>;
   return (
     <table className="w-full text-left">
       <thead className="text-small text-muted">
@@ -41,20 +44,26 @@ function QueueTable({ items, empty }: { items: QueueItem[]; empty: string }) {
   );
 }
 
-async function Queue() {
-  const items = await reviewQueue();
+async function Queue({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+  const [all, query] = await Promise.all([reviewQueue(), searchParams.then(parseListQuery)]);
   // Field verification keeps a plot open: it is still not allowed into EU lots.
-  const open = items.filter((i) => i.decision === null || i.decision === "verifikasi_lapangan");
-  const decided = items.filter((i) => i.decision !== null && i.decision !== "verifikasi_lapangan");
+  const isOpen = (i: QueueItem) => i.decision === null || i.decision === "verifikasi_lapangan";
+  const counts: Partial<Record<PlotStatus, number>> = { KUNING: 0, MERAH: 0, BIRU: 0 };
+  for (const i of all.filter(isOpen)) counts[i.status] = (counts[i.status] ?? 0) + 1;
+  const items = all.filter((i) => matchesQuery(query, i.status, [i.label, i.farmer, i.group]));
+  const open = items.filter(isOpen);
+  const decided = items.filter((i) => !isOpen(i));
+  const filtered = query.status !== null || query.q !== "";
   return (
     <>
-      <section className="flex flex-col gap-sm rounded-md border border-border bg-surface p-md">
+      <section className="flex flex-col gap-md card p-md">
         <h2 className="text-h2">
           Perlu keputusan <span className="tabular-nums text-muted">({open.length})</span>
         </h2>
-        <QueueTable items={open} empty="Semua kebun yang ditandai sudah diputuskan." />
+        <ListFilter path="/eksportir/review" query={query} counts={counts} total={all.filter(isOpen).length} placeholder="Cari kebun, petani, kelompok" />
+        <QueueTable items={open} empty={filtered ? "Tidak ada kebun yang cocok dengan saringan ini." : "Semua kebun yang ditandai sudah diputuskan."} />
       </section>
-      <details className="rounded-md border border-border bg-surface p-md">
+      <details className="card p-md">
         <summary className="cursor-pointer text-h2">
           Sudah diputuskan <span className="tabular-nums text-muted">({decided.length})</span>
         </summary>
@@ -66,7 +75,7 @@ async function Queue() {
   );
 }
 
-export default function ReviewPage() {
+export default function ReviewPage({ searchParams }: PageProps<"/eksportir/review">) {
   return (
     <section className="flex flex-col gap-lg">
       <div className="flex flex-col gap-xs">
@@ -76,7 +85,7 @@ export default function ReviewPage() {
         </p>
       </div>
       <Suspense fallback={<p className="text-muted">Memuat antrean...</p>}>
-        <Queue />
+        <Queue searchParams={searchParams} />
       </Suspense>
     </section>
   );

@@ -1,15 +1,36 @@
 import Link from "next/link";
 import { Suspense } from "react";
-import { StatusBadge } from "@/components/status-badge";
+import { EmptyState } from "@/components/empty-state";
+import { ListFilter } from "@/components/list-filter";
+import { PlusIcon } from "@/components/icons";
+import { StatusBadge, type PlotStatus } from "@/components/status-badge";
+import { matchesQuery, parseListQuery } from "@/lib/list-query";
 import { formatHa } from "@/lib/format";
 import { plotList } from "./data";
 
-async function PlotTable() {
-  const plots = await plotList();
-  if (plots.length === 0) {
+// Most urgent first: plots that need action lead the list; the sort is stable, so labels stay ordered.
+const SEVERITY: Record<PlotStatus, number> = { MERAH: 0, BIRU: 1, KUNING: 2, HIJAU: 3 };
+const severity = (s: PlotStatus | undefined) => (s ? SEVERITY[s] : 4);
+
+async function PlotTable({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+  const [all, query] = await Promise.all([plotList(), searchParams.then(parseListQuery)]);
+  if (all.length === 0) {
     return <p className="text-muted">Belum ada kebun. Tambahkan kebun atau impor dari halaman Petani.</p>;
   }
+  const counts: Partial<Record<PlotStatus, number>> = { HIJAU: 0, KUNING: 0, MERAH: 0, BIRU: 0 };
+  for (const p of all) {
+    const s = p.plot_checks[0]?.status;
+    if (s) counts[s] = (counts[s] ?? 0) + 1;
+  }
+  const plots = all
+    .filter((p) => matchesQuery(query, p.plot_checks[0]?.status, [p.label, p.farmers?.name]))
+    .sort((a, b) => severity(a.plot_checks[0]?.status) - severity(b.plot_checks[0]?.status));
   return (
+    <>
+      <ListFilter path="/eksportir/kebun" query={query} counts={counts} total={all.length} placeholder="Cari kebun atau petani" />
+      {plots.length === 0 ? (
+        <EmptyState>Tidak ada kebun yang cocok dengan saringan ini.</EmptyState>
+      ) : (
     <table className="w-full text-left">
       <thead className="text-small text-muted">
         <tr>
@@ -41,10 +62,12 @@ async function PlotTable() {
         })}
       </tbody>
     </table>
+      )}
+    </>
   );
 }
 
-export default function KebunPage() {
+export default function KebunPage({ searchParams }: PageProps<"/eksportir/kebun">) {
   return (
     <section className="flex flex-col gap-lg">
       <div className="flex items-start justify-between gap-md">
@@ -54,14 +77,14 @@ export default function KebunPage() {
         </div>
         <Link
           href="/eksportir/kebun/baru"
-          className="min-h-[40px] rounded-md bg-primary px-md py-sm font-semibold text-on-primary hover:bg-primary-hover"
+          className="btn btn-primary"
         >
-          Tambah kebun
+          <PlusIcon size={18} /> Tambah kebun
         </Link>
       </div>
-      <section className="rounded-md border border-border bg-surface p-md">
+      <section className="card flex flex-col gap-md p-md">
         <Suspense fallback={<p className="text-muted">Memuat kebun...</p>}>
-          <PlotTable />
+          <PlotTable searchParams={searchParams} />
         </Suspense>
       </section>
     </section>
