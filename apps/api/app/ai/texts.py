@@ -1,8 +1,9 @@
 """Reviewer summary and farmer message (docs/ARCHITECTURE.md section 7, FR-18).
 
-OpenAI receives only numbers, the status, reason codes, and the evidence checklist. Never a
-farmer name, phone number, plot label (labels often carry names), or coordinate. The text
-comes back as structured output, passes the number check, or the template is used instead.
+The model (Gemini, through its OpenAI-compatible endpoint and the OpenAI SDK) receives only
+numbers, the status, reason codes, and the evidence checklist. Never a farmer name, phone number,
+plot label (labels often carry names), or coordinate. The text comes back as structured output,
+passes the number check, or the template is used instead.
 """
 
 import json
@@ -16,6 +17,7 @@ from app.ai.numbers import numbers_ok
 
 TIMEOUT_S = 8
 MAX_CHARS = 700
+GEMINI_BASE_URL = "https://generativelanguage.googleapis.com/v1beta/openai/"
 
 # Mirrors EVIDENCE_CHECKLIST in apps/web/lib/evidence.ts; keep both in sync.
 CHECKLIST: dict[str, list[str]] = {
@@ -65,7 +67,7 @@ class Client(Protocol):
     """The part of openai.OpenAI used here, so tests can pass a fake."""
 
     @property
-    def responses(self) -> Any: ...
+    def chat(self) -> Any: ...
 
 
 def _id(value: Decimal) -> str:
@@ -78,7 +80,7 @@ def _share(part: Decimal, whole: Decimal) -> Decimal:
 
 
 def facts(check: dict[str, Any]) -> dict[str, Any]:
-    """The only data that may reach OpenAI: plain values of one plot check."""
+    """The only data that may reach the model: plain values of one plot check."""
     area = Decimal(check["analysis_area_ha"])
     return {
         "status": check["status"],
@@ -122,26 +124,25 @@ def _json(value: Any) -> str:
 
 
 def default_client() -> Client | None:
-    if not (os.environ.get("OPENAI_API_KEY") and os.environ.get("OPENAI_MODEL")):
+    if not (os.environ.get("GEMINI_API_KEY") and os.environ.get("GEMINI_MODEL")):
         return None
     from openai import OpenAI
 
-    return OpenAI(timeout=TIMEOUT_S, max_retries=0)
+    return OpenAI(api_key=os.environ["GEMINI_API_KEY"], base_url=GEMINI_BASE_URL, timeout=TIMEOUT_S, max_retries=0)
 
 
 def _ask(client: Client | None, instructions: str, payload: dict[str, Any], allowed: list[Decimal], fallback: str) -> Result:
     if client is None:
         return Result(text=fallback, is_fallback=True)
     try:
-        response = client.responses.parse(
-            model=os.environ.get("OPENAI_MODEL", ""),
-            instructions=instructions,
-            input=_json(payload),
-            text_format=AiText,
+        # Chat Completions: Gemini's OpenAI-compatible endpoint does not document the Responses API.
+        response = client.chat.completions.parse(
+            model=os.environ.get("GEMINI_MODEL", ""),
+            messages=[{"role": "system", "content": instructions}, {"role": "user", "content": _json(payload)}],
+            response_format=AiText,
             timeout=TIMEOUT_S,
-            store=False,
         )
-        parsed = response.output_parsed
+        parsed = response.choices[0].message.parsed
     except Exception:  # timeout, network, refusal, schema error: all fall back the same way
         return Result(text=fallback, is_fallback=True)
     text = parsed.text.strip() if parsed else ""

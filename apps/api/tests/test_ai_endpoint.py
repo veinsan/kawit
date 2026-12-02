@@ -16,9 +16,9 @@ BIRU_PLOT = "d0000000-0000-0000-0000-0000000000c2"
 
 
 @pytest.fixture(autouse=True)
-def no_openai(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.delenv("OPENAI_API_KEY", raising=False)
-    monkeypatch.delenv("OPENAI_MODEL", raising=False)
+def no_model(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.delenv("GEMINI_API_KEY", raising=False)
+    monkeypatch.delenv("GEMINI_MODEL", raising=False)
 
 
 def latest_check() -> str:

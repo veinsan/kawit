@@ -1,7 +1,7 @@
 """Pre-generate AI reviewer summaries for the demo plots that need review, so the recorded
-demo never waits on OpenAI (docs/ARCHITECTURE.md section 7).
+demo never waits on the model (docs/ARCHITECTURE.md section 7).
 
-Run with OPENAI_API_KEY, OPENAI_MODEL, and DATABASE_URL set:
+Run with GEMINI_API_KEY, GEMINI_MODEL, and DATABASE_URL set:
     uv run python -m scripts.warm_ai
 Only texts that pass the number check are stored; others keep falling back to the template.
 """
@@ -23,7 +23,7 @@ CORE_PLOTS = [
 def main() -> None:
     client = default_client()
     if client is None:
-        raise SystemExit("OPENAI_API_KEY and OPENAI_MODEL are not set")
+        raise SystemExit("GEMINI_API_KEY and GEMINI_MODEL are not set")
     with psycopg.connect(os.environ["DATABASE_URL"], row_factory=dict_row) as conn:
         for plot_id in CORE_PLOTS:
             check = conn.execute(

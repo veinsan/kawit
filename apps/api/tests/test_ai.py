@@ -1,4 +1,4 @@
-"""A-01: number check, timeout and failure fallback, and what is sent to OpenAI (mocked)."""
+"""A-01: number check, timeout and failure fallback, and what is sent to the model (mocked)."""
 
 import json
 from decimal import Decimal
@@ -24,18 +24,18 @@ CHECK = {
 
 
 class FakeClient:
-    """Stands in for openai.OpenAI: records the request and answers with text or raises."""
+    """Stands in for openai.OpenAI pointed at Gemini: records the request and answers with text or raises."""
 
     def __init__(self, text: str | None = None, error: Exception | None = None) -> None:
         self.calls: list[dict[str, Any]] = []
         self._text, self._error = text, error
-        self.responses = SimpleNamespace(parse=self._parse)
+        self.chat = SimpleNamespace(completions=SimpleNamespace(parse=self._parse))
 
     def _parse(self, **kwargs: Any) -> Any:
         self.calls.append(kwargs)
         if self._error:
             raise self._error
-        return SimpleNamespace(output_parsed=AiText(text=self._text or ""))
+        return SimpleNamespace(choices=[SimpleNamespace(message=SimpleNamespace(parsed=AiText(text=self._text or "")))])
 
 
 def test_parse_indonesian_and_plain_numbers() -> None:
@@ -79,20 +79,21 @@ def test_request_carries_timeout_and_only_plot_check_values() -> None:
     client = FakeClient("Status BIRU, 0,4993 ha di kawasan hutan.")
     plot_summary(CHECK, client)
     call = client.calls[0]
-    assert call["timeout"] == 8 and call["store"] is False
-    payload = json.loads(call["input"])
+    assert call["timeout"] == 8
+    sent = call["messages"][1]["content"]
+    payload = json.loads(sent)
     assert set(payload) == {
         "status", "reason_codes", "analysis_area_ha", "forest2020_ha", "forest2020_share_pct", "estate_overlap_ha",
         "estate_share_pct", "loss_total_ha_2021_2025", "loss_ha_by_year", "thresholds",
     }
     # No plot id, label, name, or coordinate leaves the API.
-    assert CHECK["id"] not in call["input"] and "lat" not in call["input"] and "lon" not in call["input"]
+    assert CHECK["id"] not in sent and "lat" not in sent and "lon" not in sent
 
 
 def test_farmer_message_sends_only_status_and_checklist() -> None:
     client = FakeClient("Bapak/Ibu, mohon kirim foto kebun dan perjanjian LMDH. Kebun ada di kawasan hutan sejak sebelum 2020.")
     result = farmer_message(CHECK, client)
     assert result.is_fallback is False
-    assert set(json.loads(client.calls[0]["input"])) == {"status", "reason_codes", "bukti_yang_diminta"}
+    assert set(json.loads(client.calls[0]["messages"][1]["content"])) == {"status", "reason_codes", "bukti_yang_diminta"}
     # Any number other than a year is refused in a farmer message.
     assert farmer_message(CHECK, FakeClient("Kirim 3 foto.")).is_fallback is True
