@@ -98,7 +98,8 @@ Built and verified locally (status and evidence per task in `docs/TODO.md`):
 - Exporter: command center with KPIs from `exporter_kpis()`, risk map, plot editor with check on save, CSV import, farmers and paper consent, review workspace with AI or template summary, evidence requests with WhatsApp link and Realtime, deliveries and lot builder with the EU guard, lot flow Sankey, dossier with TRACES GeoJSON and A4 print page, lot QR.
 - Farmer (360 px): Kebunku, field update with GPS and photo, Setoran, Izin Data (grant and revoke), Pesan with Realtime.
 - Public: landing page, `/metodologi` with live evaluation figures, `/l/[slug]` origin page without personal data.
-- Not done: hosted deploy (Q-01), real OpenAI run (A-01 waits for the key), Sentry DSNs.
+- Hosted (Q-01): web https://kawit-omega.vercel.app on Vercel, API on Azure Container Apps (Malaysia West), Supabase in Singapore. Details in `docs/ARCHITECTURE.md` section 1.
+- Not done: real OpenAI run (A-01 waits for the key), Sentry DSNs.
 
 ## Do Not
 

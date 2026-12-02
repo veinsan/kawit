@@ -18,12 +18,12 @@
 | API database driver | psycopg 3 | PostGIS queries |
 | Geometry validation | shapely | Pure validation in the API, testable without a database |
 | AI | OpenAI Python SDK with structured output | Model name from `OPENAI_MODEL`. Pending: the AI Lead picks the model. |
-| Database | Supabase Postgres with PostGIS, Auth, Storage, Realtime | Pending: the team confirms the region; proposal `ap-southeast-1` (Singapore). |
+| Database | Supabase Postgres with PostGIS, Auth, Storage, Realtime | Hosted project `kawit` in `ap-southeast-1` (Singapore), created with "Grant API access to new tables automatically" on, because the migrations rely on the default table grants that the local stack also gives. Uses the publishable and secret API keys; the legacy JWT keys retire in early 2027. Public sign-ups are off. |
 | Data preprocessing | Python with rasterio, numpy, shapely | `tools/geoprep`, run once on a laptop, never deployed |
 | Package managers | pnpm for Node, uv for Python | |
-| Web hosting | Vercel | |
-| API hosting | Azure Container Apps, Docker image in GitHub Container Registry | Pending: the team confirms the region; proposal Southeast Asia. |
-| CI | GitHub Actions | Lint, typecheck, tests, API image build and deploy |
+| Web hosting | Vercel | Project `kawit` (https://kawit-omega.vercel.app), root `apps/web`, functions in `sin1` (Singapore), deploys on every push to `main`. `ENABLE_EXPERIMENTAL_COREPACK=1` makes the build use the pnpm version in `packageManager`. |
+| API hosting | Azure Container Apps, Docker image in GitHub Container Registry | App `kawit-api` in resource group `kawit-rg`, environment `kawit-env`, Malaysia West: the Azure for Students policy allows only eastasia, centralindia, japanwest, koreacentral, and malaysiawest. 0.25 vCPU, 0.5 GiB, 1 to 2 replicas, so judges never wait for a cold start. CI pushes the public image `ghcr.io/veinsan/kawit-api` (`latest` and the commit SHA) on every push to `main`; a new API version goes live with `az containerapp update -n kawit-api -g kawit-rg --image ghcr.io/veinsan/kawit-api:<sha>`. |
+| CI | GitHub Actions | Lint, typecheck, tests, API image build with a health check, and the image push to GHCR |
 | Tests | Vitest, Playwright, pytest | Vitest covers pure helpers in `apps/web/lib`. Playwright (`apps/web/e2e`) drives the installed Chrome, so no browser download; the demo story test writes data and runs only with `E2E_ALLOW_WRITES=1` locally. |
 | Monitoring | Sentry for web and API | Off without a DSN. Collects no user info, cookies, headers, bodies, query strings, database query data, stack frame variables, or AI inputs and outputs (`apps/web/lib/sentry.ts`, `apps/api/app/main.py`) |
 
@@ -240,6 +240,8 @@ Each row runs in its own savepoint as the exporter, so RLS decides every write a
 | `SENTRY_DSN` | web server and api | No. Empty turns Sentry off |
 | `NEXT_PUBLIC_SENTRY_DSN` | web browser | Yes. A Sentry DSN is public by design; it only allows sending events |
 | `DEMO_PASSWORD` | web server actions | No. Password of the demo users; `kawit-demo-lokal` from `supabase/seed.sql` locally, a secret on the hosted project. |
+
+Hosted, Vercel holds the web variables (`DEMO_PASSWORD` as a sensitive variable) and Azure holds `DATABASE_URL` (the Supabase session pooler, which has IPv4; the direct `db.*` host is IPv6 only) and `SUPABASE_SERVICE_ROLE_KEY` (the `sb_secret_` key) as secrets. The hosted data steps run from a laptop with a gitignored `apps/api/.env.hosted`: `supabase db push --db-url "$DATABASE_URL" --include-seed`, `load.py`, and `scripts.seed_demo` through `uv run --env-file`, then the demo users' password is set to the hosted `DEMO_PASSWORD`.
 
 Locally the API reads `apps/api/.env` (copied from `.env.example`): `uv run uvicorn app.main:app --port 8000 --env-file .env`. Values already set in the shell win. Playwright reads `E2E_BASE_URL` (default `http://localhost:3000`); the writing demo-flow test also needs `E2E_ALLOW_WRITES=1` and the local `SUPABASE_SERVICE_ROLE_KEY` for its cleanup.
 
