@@ -39,3 +39,6 @@ Thumbs.db
 # Test output
 apps/web/test-results/
 apps/web/playwright-report/
+
+# Legal-basis corpus downloads (tools/rag/download.py)
+tools/rag/raw/
