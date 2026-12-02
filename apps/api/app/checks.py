@@ -69,14 +69,14 @@ def run_check(conn: psycopg.Connection, plot_id: str) -> PlotCheck:
         conn.execute("update plots set area_ha = %s where id = %s", (m["analysis_area_ha"], plot_id))
     row = conn.execute(
         """insert into plot_checks (plot_id, analysis_area_ha, forest2020_ha, loss_ha_by_year,
-             loss_total_ha, estate_overlap_ha, status, reason_codes, thresholds, data_version)
-           values (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+             loss_total_ha, estate_overlap_ha, status, reason_codes, thresholds, data_version, coffee_ha)
+           values (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
            returning id, computed_at""",
         (
             plot_id, m["analysis_area_ha"], m["forest2020_ha"],
             Jsonb({k: str(v) for k, v in m["loss_ha_by_year"].items()}),
             m["loss_total_ha"], m["estate_overlap_ha"], result.status, list(result.reason_codes),
-            Jsonb(THRESHOLDS.as_dict()), meta["value"],
+            Jsonb(THRESHOLDS.as_dict()), meta["value"], m["coffee_ha"],
         ),
     ).fetchone()
     assert row is not None

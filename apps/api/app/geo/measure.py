@@ -27,7 +27,11 @@ select
             from ref_forest_estate r where st_intersects(g, r.geom)), 0) / 10000 as estate_overlap_ha,
   coalesce((select jsonb_object_agg(year, ha) from (
               select r.year, sum(st_area(st_intersection(g, r.geom)::geography)) / 10000 as ha
-              from ref_loss r where st_intersects(g, r.geom) group by r.year) y), '{}') as loss_by_year
+              from ref_loss r where st_intersects(g, r.geom) group by r.year) y), '{}') as loss_by_year,
+  -- The coffee signal (section 5.2) is null until a validated layer is loaded; the engine never reads it.
+  case when exists (select 1 from ref_coffee) then
+    coalesce((select sum(st_area(st_intersection(g, r.geom)::geography))
+              from ref_coffee r where st_intersects(g, r.geom)), 0) / 10000 end as coffee_ha
 from plot
 """
 
@@ -45,4 +49,5 @@ def measure(conn: psycopg.Connection, plot_id: str, radius_m: float | None) -> d
         "loss_ha_by_year": loss,
         # The total is the sum of the shown yearly values, so the numbers add up on screen.
         "loss_total_ha": sum(loss.values(), Decimal("0")),
+        "coffee_ha": to_area(row["coffee_ha"]) if row["coffee_ha"] is not None else None,
     }
