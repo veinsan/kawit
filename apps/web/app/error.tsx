@@ -22,7 +22,7 @@ export default function PageError({ error, retry }: { error: unknown; retry: () 
       <button
         type="button"
         onClick={() => retry()}
-        className="inline-flex min-h-[44px] w-fit items-center rounded-md bg-primary px-md font-semibold text-on-primary hover:bg-primary-hover"
+        className="inline-flex btn btn-primary w-fit"
       >
         Muat ulang
       </button>

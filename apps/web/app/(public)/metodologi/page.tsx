@@ -39,7 +39,7 @@ type Methodology = {
 };
 
 const pct = (share: string | number) => `${(Number(share) * 100).toLocaleString("id-ID", { maximumFractionDigits: 2 })}%`;
-const card = "flex flex-col gap-sm rounded-lg border border-border bg-surface p-md";
+const card = "flex flex-col gap-sm card p-md";
 const STATUSES: PlotStatus[] = ["HIJAU", "KUNING", "MERAH", "BIRU"];
 
 async function Content() {
@@ -198,12 +198,12 @@ async function Content() {
 export default function MetodologiPage() {
   return (
     <div className="mx-auto flex w-full max-w-[880px] flex-col gap-lg px-md py-lg">
-      <header className="flex items-center justify-between gap-md">
+      <header className="liquid glass sticky top-sm z-30 flex items-center justify-between gap-md rounded-full py-xs pr-xs pl-md">
         <Link href="/" aria-label="Beranda Kawit">
           <Logo />
         </Link>
-        <Link href="/masuk" className="rounded-md bg-primary px-md py-sm font-semibold text-on-primary hover:bg-primary-hover">
-          Coba demo
+        <Link href="/masuk" className="btn btn-primary">
+          Masuk
         </Link>
       </header>
       <main className="flex flex-col gap-lg">

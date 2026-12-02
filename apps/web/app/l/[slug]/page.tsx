@@ -29,7 +29,7 @@ type PublicLot = {
 };
 
 const longDate = (iso: string) => new Date(iso).toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" });
-const card = "flex flex-col gap-sm rounded-lg border border-border bg-surface p-md";
+const card = "flex flex-col gap-sm card p-md";
 
 async function Origin({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
@@ -44,11 +44,10 @@ async function Origin({ params }: { params: Promise<{ slug: string }> }) {
   return (
     <>
       <header className="flex flex-col gap-xs">
-        <p className="text-small font-semibold text-primary">
-          Asal-usul kopi
-          {lot.is_demo && <span className="ml-sm rounded-full bg-primary-soft px-sm">Data contoh</span>}
-        </p>
-        <h1 className="text-h1">Lot {lot.code}</h1>
+        <h1 className="text-h1">
+          Asal-usul lot <span className="whitespace-nowrap">{lot.code}</span>
+          {lot.is_demo && <span className="ml-sm rounded-full bg-primary-soft px-sm align-middle font-sans text-small font-semibold text-primary">Data contoh</span>}
+        </h1>
         <p className="text-muted">
           Green bean arabika dari {lot.exporter}, Kabupaten Bandung, Jawa Barat, Indonesia.
         </p>
