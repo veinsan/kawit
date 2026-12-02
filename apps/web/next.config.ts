@@ -36,6 +36,11 @@ const securityHeaders = [
 const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
+  experimental: {
+    // Vercel restores .next/cache between deploys, and the restored Turbopack cache served the
+    // previous globals.css through the Tailwind loader (stale theme on 2 Dec 2026). Build fresh.
+    turbopackFileSystemCacheForBuild: false,
+  },
   turbopack: {
     rules: {
       "*.css": {
