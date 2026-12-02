@@ -11,5 +11,11 @@
     "other/forest": 90,
     "other/nonforest": 90
   },
-  "points": 360
+  "points": 360,
+  "stratum_pixels": {
+    "fdp_coffee__jrc_forest": 172367,
+    "fdp_coffee__jrc_nonforest": 1976666,
+    "fdp_other__jrc_forest": 2235980,
+    "fdp_other__jrc_nonforest": 5624079
+  }
 }
