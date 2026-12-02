@@ -1,8 +1,11 @@
-// Fails when apps/web/app/globals.css drifts from the frontmatter of docs/DESIGN.md.
+// Fails when the token CSS (Kawit tokens in app/globals.css, BoardUI tokens in styles/theme.css)
+// drifts from the frontmatter of docs/DESIGN.md.
 import { readFileSync } from "node:fs";
 
 const design = readFileSync(new URL("../../../docs/DESIGN.md", import.meta.url), "utf8");
-const css = readFileSync(new URL("../app/globals.css", import.meta.url), "utf8");
+const css =
+  readFileSync(new URL("../app/globals.css", import.meta.url), "utf8") +
+  readFileSync(new URL("../styles/theme.css", import.meta.url), "utf8");
 const frontmatter = design.split("---")[1];
 
 // shortcut: reads only the flat `colors`, `rounded`, `spacing` blocks; extend if DESIGN.md nests deeper.

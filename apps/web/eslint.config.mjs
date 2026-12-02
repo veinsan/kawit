@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Vendored Kubai Icons runtime, kept as shipped.
+    "components/kubai/motion.js",
   ]),
 ]);
 

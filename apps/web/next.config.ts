@@ -40,6 +40,8 @@ const nextConfig: NextConfig = {
     // Vercel restores .next/cache between deploys, and the restored Turbopack cache served the
     // previous globals.css through the Tailwind loader (stale theme on 2 Dec 2026). Build fresh.
     turbopackFileSystemCacheForBuild: false,
+    // The dev cache has the same blind spot: globals.css edits did not reach the page (3 Dec 2026).
+    turbopackFileSystemCacheForDev: false,
   },
   turbopack: {
     rules: {

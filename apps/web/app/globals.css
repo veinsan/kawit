@@ -1,10 +1,12 @@
-@import "tailwindcss";
+/* BoardUI is the design system: Tailwind, its tokens (styles/theme.css), type scale
+   (styles/typography.css), and component styles (styles/globals.css). This file rebrands it
+   for Kawit and adds Kawit's own tokens. */
+@import "../styles/globals.css";
 
-/* Mirrors the YAML frontmatter of docs/DESIGN.md. Change both in the same commit; "static"
-   emits every token as a CSS variable, because the map reads colors at runtime.
-   `pnpm --filter web check:tokens` fails when they drift. */
+/* Kawit tokens. Mirrors the YAML frontmatter of docs/DESIGN.md; `pnpm --filter web check:tokens`
+   fails when they drift. "static" emits every token as a CSS variable, because the map reads
+   colors at runtime (components/map/base-map.ts). */
 @theme static {
-  --color-*: initial;
   --color-primary: #0F3B2E;
   --color-primary-hover: #0A2B21;
   --color-primary-soft: #E3EEE8;
@@ -36,65 +38,41 @@
   --color-map-forest2020: #2F6B4F;
   --color-map-loss: #A21CAF;
   --color-map-estate: #1F5FAD;
-  --color-transparent: transparent;
-  --color-current: currentColor;
 
-  --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-funnel), var(--font-jakarta), ui-sans-serif, sans-serif;
-  --font-aksara: var(--font-sundanese), var(--font-jakarta), sans-serif;
+  /* BoardUI rebrand: the accent ramp is Kawit evergreen (brand on 500, primary on 700), and the
+     neutral ramp is tinted from the same green, so every BoardUI semantic token follows. */
+  --color-accent-50: #ECF5F0;
+  --color-accent-100: #D3E9DD;
+  --color-accent-200: #A9D3BD;
+  --color-accent-300: #74B595;
+  --color-accent-400: #3F8F6C;
+  --color-accent-500: #1F5E49;
+  --color-accent-600: #174D3B;
+  --color-accent-700: #0F3B2E;
+  --color-accent-800: #0B2D23;
+  --color-accent-900: #082119;
+  --color-accent-950: #04140F;
+  --color-neutral-50: #F5F8F6;
+  --color-neutral-100: #EDF2EF;
+  --color-neutral-200: #D9E3DE;
+  --color-neutral-300: #BCCAC3;
+  --color-neutral-400: #6E8077;
+  --color-neutral-500: #4D5D55;
+  --color-neutral-600: #3D4B44;
+  --color-neutral-700: #2C3832;
+  --color-neutral-800: #1D2722;
+  --color-neutral-900: #14201A;
+  --color-neutral-950: #0E1F18;
 
-  --text-hero: clamp(2.75rem, 1.6rem + 4.4vw, 5rem);
-  --text-hero--line-height: 1.02;
-  --text-hero--letter-spacing: -0.035em;
-  --text-title: clamp(2.25rem, 1.4rem + 2.8vw, 3.75rem);
-  --text-title--line-height: 1.05;
-  --text-title--letter-spacing: -0.03em;
-  --text-display: 2.25rem;
-  --text-display--line-height: 1.1;
-  --text-display--letter-spacing: -0.025em;
-  --text-h1: 1.625rem;
-  --text-h1--line-height: 1.2;
-  --text-h1--letter-spacing: -0.02em;
-  --text-h2: 1.125rem;
-  --text-h2--line-height: 1.3;
-  --text-h2--font-weight: 600;
-  --text-lead: 1.0625rem;
-  --text-lead--line-height: 1.55;
-  --text-body: 0.9375rem;
-  --text-body--line-height: 1.5;
-  --text-small: 0.8125rem;
-  --text-small--line-height: 1.4;
-  --text-metric: 2rem;
-  --text-metric--line-height: 1.05;
-  --text-metric--letter-spacing: -0.02em;
-  --text-farmer-title: 1.5rem;
-  --text-farmer-title--line-height: 1.25;
-  --text-farmer-title--font-weight: 700;
-  --text-farmer-body: 1.125rem;
-  --text-farmer-body--line-height: 1.5;
-  --text-aksara: 1.5rem;
-  --text-aksara--line-height: 1.3;
+  /* Allo for every role; its opsz axis tightens headlines on its own. */
+  --font-sans: var(--font-allo), ui-sans-serif, system-ui, sans-serif;
+  --font-aksara: var(--font-sundanese), var(--font-allo), sans-serif;
 
-  --radius-sm: 10px;
-  --radius-md: 14px;
-  --radius-lg: 22px;
-  --radius-xl: 28px;
-  --radius-full: 9999px;
-
-  --spacing-xs: 4px;
-  --spacing-sm: 8px;
-  --spacing-md: 16px;
-  --spacing-lg: 24px;
-  --spacing-xl: 40px;
-  --spacing-2xl: 72px;
-
-  --width-rail: 248px;
+  --width-rail: 256px;
   --width-panel: 400px;
 
   --shadow-glass: inset 0 1px 0 rgb(255 255 255 / 0.9), inset 0 -1px 0 rgb(14 31 24 / 0.04),
     0 18px 40px -18px rgb(14 31 24 / 0.28), 0 2px 6px -2px rgb(14 31 24 / 0.08);
-  --shadow-card: inset 0 1px 0 rgb(255 255 255 / 0.9), 0 12px 32px -20px rgb(14 31 24 / 0.22),
-    0 1px 3px rgb(14 31 24 / 0.05);
 
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
   /* Damped spring (zeta 0.72): keeps the speed of a flick and settles with a small overshoot. */
@@ -105,22 +83,19 @@
   html {
     /* Lets <details> and other height:auto changes animate. */
     interpolate-size: allow-keywords;
-    color-scheme: light;
-    accent-color: var(--color-primary);
-    caret-color: var(--color-primary);
+    accent-color: var(--color-accent-600);
+    caret-color: var(--color-accent-600);
     scrollbar-color: rgb(14 31 24 / 0.22) transparent;
   }
 
   body {
-    background-color: var(--color-background);
-    color: var(--color-ink);
     font-family: var(--font-sans);
-    font-size: var(--text-body);
-    line-height: var(--text-body--line-height);
-    font-feature-settings: "ss01";
+    font-size: var(--text-body-regular);
+    line-height: var(--text-body-regular--line-height);
+    font-optical-sizing: auto;
   }
 
-  /* The ground behind every glass surface: the highland photo, blurred to light and color. */
+  /* The ground: the highland photo, blurred to light and color, under BoardUI's page tone. */
   body::before {
     content: "";
     position: fixed;
@@ -128,7 +103,7 @@
     z-index: -1;
     background:
       radial-gradient(120% 70% at 85% -10%, rgb(255 255 255 / 0.85), transparent 60%),
-      linear-gradient(180deg, rgb(237 242 239 / 0.35), rgb(237 242 239 / 0.85)),
+      linear-gradient(180deg, rgb(237 242 239 / 0.55), rgb(237 242 239 / 0.92)),
       url("/assets/ambient.webp") center / cover no-repeat;
   }
 
@@ -136,14 +111,9 @@
     text-wrap: balance;
   }
 
-  h1 {
-    font-family: var(--font-display);
-    font-weight: 600;
-  }
-
   ::selection {
-    background-color: rgb(143 181 160 / 0.45);
-    color: var(--color-ink);
+    background-color: var(--color-accent-100);
+    color: var(--color-text-primary);
   }
 
   a {
@@ -152,7 +122,7 @@
   }
 
   :focus-visible {
-    outline: 2px solid var(--color-focus);
+    outline: 2px solid var(--color-border-focus-ring);
     outline-offset: 2px;
   }
 
@@ -171,7 +141,7 @@
   }
 }
 
-/* Glass: full strength on public pages, the shell, and overlays. */
+/* Glass: only where a surface floats over imagery (landing pins, nav, map overlays). */
 @utility glass {
   background-color: var(--color-glass);
   -webkit-backdrop-filter: blur(22px) saturate(1.7);
@@ -215,103 +185,30 @@
   }
 }
 
-/* Working-screen container: thin glass, near-opaque so tables and numbers read as on paper. */
+/* BoardUI card recipe: every working-screen panel. */
 @utility card {
-  background-color: rgb(255 255 255 / 0.9);
-  -webkit-backdrop-filter: blur(14px) saturate(1.4);
-  backdrop-filter: blur(14px) saturate(1.4);
-  border: 1px solid var(--color-glass-edge);
-  border-radius: var(--radius-lg);
+  background-color: var(--color-background-primary-default);
+  border: 1px solid var(--color-border-button-default);
+  border-radius: var(--radius-3xl);
   box-shadow: var(--shadow-card);
 }
 
-@utility btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: var(--spacing-sm);
-  min-height: var(--btn-h, 44px);
-  padding-inline: 18px;
-  border-radius: var(--radius-full);
-  font-weight: 600;
-  white-space: nowrap;
-  transition: background-color 160ms var(--ease-out-expo), box-shadow 160ms var(--ease-out-expo),
-    transform 120ms var(--ease-out-expo), color 160ms;
-  &:active:not(:disabled) {
-    transform: scale(0.97);
-  }
-  &:disabled,
-  &[aria-disabled="true"] {
-    opacity: 0.55;
-    cursor: not-allowed;
-  }
-}
-
-@utility btn-primary {
-  color: var(--color-on-primary);
-  background: linear-gradient(180deg, var(--color-primary-light) 0%, var(--color-primary) 55%);
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.22), inset 0 -1px 0 rgb(14 31 24 / 0.3),
-    0 8px 18px -8px rgb(15 59 46 / 0.6);
-  &:hover:not(:disabled) {
-    background: linear-gradient(180deg, var(--color-primary-light-hover) 0%, var(--color-primary-hover) 60%);
-  }
-}
-
-@utility btn-secondary {
-  color: var(--color-primary);
-  background-color: rgb(255 255 255 / 0.72);
-  -webkit-backdrop-filter: blur(16px) saturate(1.6);
-  backdrop-filter: blur(16px) saturate(1.6);
-  box-shadow: inset 0 0 0 1px rgb(15 59 46 / 0.16), inset 0 1px 0 rgb(255 255 255 / 0.9),
-    0 6px 16px -10px rgb(14 31 24 / 0.3);
-  &:hover:not(:disabled) {
-    background-color: rgb(255 255 255 / 0.95);
-  }
-}
-
-@utility btn-ghost {
-  color: var(--color-muted);
-  &:hover:not(:disabled) {
-    color: var(--color-ink);
-    background-color: rgb(15 59 46 / 0.06);
-  }
-}
-
-@utility field {
-  min-height: 44px;
-  border-radius: var(--radius-md);
-  border: 1px solid var(--color-border);
-  background-color: var(--color-surface);
-  padding-inline: 12px;
-  transition: border-color 160ms, box-shadow 160ms;
-  &:hover {
-    border-color: rgb(15 59 46 / 0.3);
-  }
-  &:focus {
-    outline: none;
-    border-color: var(--color-primary);
-    box-shadow: 0 0 0 4px rgb(15 59 46 / 0.12);
-  }
-}
-
-/* MapLibre's credit control, drawn as a glass pill instead of the browser-default white bar. */
+/* MapLibre's credit control, drawn as a BoardUI pill instead of the browser-default white bar. */
 .maplibregl-ctrl.maplibregl-ctrl-attrib {
   margin: 0 8px 8px 0;
   border-radius: var(--radius-full);
-  background-color: var(--color-glass-strong);
-  -webkit-backdrop-filter: blur(16px) saturate(1.6);
-  backdrop-filter: blur(16px) saturate(1.6);
-  box-shadow: var(--shadow-glass);
-  color: var(--color-muted);
+  background-color: var(--color-background-primary-default);
+  box-shadow: var(--shadow-dropdown);
+  color: var(--color-text-secondary);
 }
 .maplibregl-ctrl.maplibregl-ctrl-attrib.maplibregl-compact-show {
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-xl);
   max-width: min(560px, calc(100% - 16px));
 }
 .maplibregl-ctrl-group:not(:empty) {
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-xl);
   overflow: hidden;
-  box-shadow: var(--shadow-glass);
+  box-shadow: var(--shadow-dropdown);
 }
 
 /* Motion: content arrives from a short blur and lift. Only opacity, transform, and filter move. */
@@ -359,6 +256,29 @@
 }
 @keyframes map-return {
   from { opacity: 0; transform: scale(1.12); filter: blur(6px); }
+}
+
+/* Scroll parallax: layers drift at their own --depth as they pass through the viewport. It uses
+   the translate property, so it composes with any transform animation on the same element. */
+@keyframes parallax-drift {
+  from { translate: 0 calc(var(--depth, 40px) * -1); }
+  to { translate: 0 var(--depth, 40px); }
+}
+@keyframes parallax-hero {
+  to { translate: 0 var(--depth, 80px); }
+}
+@supports (animation-timeline: view()) {
+  .parallax-scroll {
+    animation: parallax-drift linear both;
+    animation-timeline: view();
+    animation-range: cover;
+  }
+  /* First-viewport layers: start at rest and drift as the page scrolls away from them. */
+  .parallax-hero {
+    animation: parallax-hero linear both;
+    animation-timeline: scroll(root);
+    animation-range: 0 100vh;
+  }
 }
 
 /* The map drifts a little with the pointer; transform only, so it never repaints. */
@@ -451,6 +371,11 @@ details[open]::details-content {
   }
   .parallax {
     transform: none;
+  }
+  .parallax-scroll,
+  .parallax-hero {
+    animation: none;
+    translate: none;
   }
 }
 
