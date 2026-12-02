@@ -1,5 +1,4 @@
 import { Suspense } from "react";
-import { signOut } from "@/app/(public)/masuk/actions";
 import { exporterConsents } from "../data";
 import { ConsentCard } from "./consent-card";
 
@@ -19,9 +18,6 @@ export default function IzinPage() {
       <Suspense fallback={<p className="text-muted">Memuat izin...</p>}>
         <Exporters />
       </Suspense>
-      <form action={signOut}>
-        <button className="min-h-[56px] w-full rounded-lg border border-primary bg-surface font-semibold text-primary">Keluar</button>
-      </form>
     </section>
   );
 }
