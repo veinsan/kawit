@@ -30,8 +30,19 @@ def latest_check() -> str:
     return str(row[0])
 
 
+def uncached_biru_check() -> str:
+    """A latest BIRU check with no cached AI text: scripts.warm_ai may have cached the core plot's."""
+    with psycopg.connect(os.environ["DATABASE_URL"]) as conn:
+        row = conn.execute(
+            "select c.id from (select distinct on (plot_id) id, status from plot_checks order by plot_id, computed_at desc, id desc) c "
+            "where c.status = 'BIRU' and not exists (select 1 from ai_texts a where a.source_id = c.id) order by c.id limit 1"
+        ).fetchone()
+    assert row is not None
+    return str(row[0])
+
+
 def test_plot_summary_falls_back_to_template_and_is_not_cached() -> None:
-    check_id = latest_check()
+    check_id = uncached_biru_check()
     response = TestClient(app).post(
         f"/ai/plot-summary/{check_id}", headers={"Authorization": f"Bearer {token('eksportir@demo.kawit.test')}"}
     )

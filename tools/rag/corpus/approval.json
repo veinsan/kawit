@@ -1,0 +1,14 @@
+{
+  "reviewer": "veinsan",
+  "approved_at": "2026-12-02T13:52:44+00:00",
+  "chunks_sha256": "e6e49938e76a2e2b5e065252f08304860ab67ea9e405e1efc317041113b70df9",
+  "sources": [
+    "eudr",
+    "guidance",
+    "benchmarking",
+    "jrc-accuracy",
+    "essd-gfc2020",
+    "permenlhk-9-2021"
+  ],
+  "statement": "I read the source list, licences, and sample chunks, and approve this corpus for the legal-basis RAG."
+}
