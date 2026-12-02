@@ -8,7 +8,7 @@
 | Area | Choice | Notes |
 | --- | --- | --- |
 | Web framework | Next.js App Router, TypeScript strict | `apps/web`. Version pinned in `package.json` at F-01. |
-| Styling | Tailwind CSS v4, shadcn/ui | Pending: the team asks the organizer whether shadcn/ui counts as a template (task K-04). Fallback: hand-written components with the same tokens. |
+| Styling | Tailwind CSS v4, BoardUI (free tier), Allo, Kubai Icons | Since 2026-12-03 (W-04): BoardUI tokens and components installed as source, rebranded to Kawit evergreen; Allo self-hosted; Kubai line icons with hover motion. Pending: the team asks the organizer whether a component library counts as a template (task K-04). |
 | Maps | MapLibre GL JS 6 | Plot, reference, and imagery layers. The worker URL is set explicitly because Turbopack cannot follow MapLibre's runtime worker lookup. The basemap is the self-hosted Sentinel-2 cloudless 2024 image (MapLibre image source), so the map makes no external call |
 | Map drawing | terra-draw with its MapLibre adapter | Point and polygon drawing and editing |
 | Charts | Recharts | KPI sparklines and the lot flow Sankey diagram |

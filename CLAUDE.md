@@ -22,7 +22,9 @@ The GitHub repository is `veinsan/kawit`, which was named `buildify` before 30 N
 | --- | --- |
 | Next.js | 16.4.6, App Router, in `apps/web`, React 19.3 |
 | TypeScript | Strict mode |
-| Tailwind CSS v4 and shadcn/ui | Styling and base components. shadcn/ui use waits on task K-04. |
+| Tailwind CSS v4 and BoardUI (free tier) | Styling, design tokens, and base components, installed as source in `apps/web/components/base`, `styles/`, `utils/`, with `react-aria-components`, `@remixicon/react`, `tailwind-merge`, and `motion`. Whether a component library counts as a template waits on task K-04. |
+| Allo | Typeface (SIL OFL), self-hosted from `apps/web/app/fonts` |
+| Kubai Icons | Line icons with hover motion, generated into `apps/web/components/kubai` |
 | MapLibre GL JS and terra-draw | Maps and plot drawing |
 | Recharts | Charts and the lot flow Sankey diagram |
 | qrcode | QR images for lots |
@@ -41,7 +43,7 @@ The GitHub repository is `veinsan/kawit`, which was named `buildify` before 30 N
 
 ## Design System
 
-Tokens live in the YAML frontmatter of `docs/DESIGN.md`. The Tailwind v4 theme in `apps/web/app/globals.css` mirrors them. When a token changes, update `docs/DESIGN.md` and `globals.css` in the same change. Status colors, labels, and icons come from one component, `apps/web/components/status-badge.tsx`.
+BoardUI is the design system: semantic tokens and composite type utilities from `apps/web/styles/`, rebranded to Kawit evergreen and Allo in `apps/web/app/globals.css`, which also holds Kawit's own tokens (status, map, glass). Tokens live in the YAML frontmatter of `docs/DESIGN.md`; `pnpm --filter web check:tokens` compares them with both CSS files. When a token changes, update `docs/DESIGN.md` and the CSS in the same change. Style with semantic tokens (`text-text-secondary`, `bg-background-primary-default`, `accent-*`), composite type (`text-body-regular`, `text-title-1-semibold`), and `cx()` from `@/utils/cx`; buttons and fields through `apps/web/lib/ui.ts` or the BoardUI components. Status colors, labels, and icons come from one component, `apps/web/components/status-badge.tsx`.
 
 ## Project Structure
 
