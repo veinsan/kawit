@@ -1,0 +1,439 @@
+{
+  "generated_at": "2026-12-02T13:35:21+00:00",
+  "timeout_s": 8,
+  "runs": 2,
+  "results": [
+    {
+      "model": "gemini-3.5-flash-lite",
+      "calls": 12,
+      "ai_used": 12,
+      "p50_s": 0.95,
+      "max_s": 1.21,
+      "fallbacks": {},
+      "samples": [
+        {
+          "status": "BIRU",
+          "kind": "summary",
+          "seconds": 0.93,
+          "ai": true,
+          "why": null,
+          "text": "Status kebun ini adalah BIRU yang berarti kebun berada di kawasan hutan negara. Perlu perjanjian LMDH atau izin perhutanan sosial, foto agroforestri, dan pernyataan tidak ada tegakan yang dibuka setelah 2020. Data menunjukkan luas hutan 2020 sebesar 0,0000 ha atau 0,0%, kawasan hutan seluas 0,4993 ha, serta kehilangan tutupan pohon total 0,0000 ha. Reviewer harus memeriksa dokumen perizinan kawasan hutan serta bukti foto lapangan terkait."
+        },
+        {
+          "status": "BIRU",
+          "kind": "farmer",
+          "seconds": 1.03,
+          "ai": true,
+          "why": null,
+          "text": "Bapak/Ibu, pembeli di Eropa hanya menerima kopi dari kebun yang tidak dibuka dari hutan setelah 2020 sehingga eksportir meminta bukti untuk setiap kebun. Mohon kirimkan dokumen izin perhutanan sosial, foto sistem agroforestri di kebun, serta surat pernyataan tidak ada tegakan yang dibuka."
+        },
+        {
+          "status": "KUNING",
+          "kind": "summary",
+          "seconds": 0.91,
+          "ai": true,
+          "why": null,
+          "text": "Status kebun adalah KUNING, yang berarti peta hutan 2020 menandai pohon di kebun, sering karena pohon naungan di atas kopi, sehingga perlu foto di bawah naungan dan pernyataan tahun tanam. Luas hutan 2020 tercatat 0,4993 ha atau 100,0% dari 0,4993 ha kawasan hutan, dengan kehilangan tutupan pohon seluas 0,0000 ha antara 2021 sampai 2025. Reviewer perlu memeriksa dokumentasi lapang terkait keberadaan pohon naungan dan riwayat penanaman kopi di lokasi tersebut."
+        },
+        {
+          "status": "KUNING",
+          "kind": "farmer",
+          "seconds": 1.21,
+          "ai": true,
+          "why": null,
+          "text": "Bapak/Ibu, pembeli kopi di Eropa hanya menerima kopi dari kebun yang tidak dibuka dari hutan setelah tahun 2020, sehingga eksportir meminta bukti. Mohon kirimkan foto di bawah tajuk pohon naungan serta pernyataan tahun tanam kopi."
+        },
+        {
+          "status": "MERAH",
+          "kind": "summary",
+          "seconds": 1.09,
+          "ai": true,
+          "why": null,
+          "text": "Kebun ini berstatus MERAH, yang berarti kehilangan tutupan pohon setelah 2020 di atas ambang, perlu kunjungan lapangan, foto terbaru, dan penjelasan penyebab. Luas hutan 2020 adalah 0,0000 ha (0,0%), kawasan hutan 0,0000 ha (0,0%), dan kehilangan tutupan pohon tercatat 0,4993 ha. Reviewer perlu memeriksa bukti lapangan, dokumen foto mutakhir, serta keterangan tertulis mengenai pemicu alih fungsi lahan."
+        },
+        {
+          "status": "MERAH",
+          "kind": "farmer",
+          "seconds": 0.95,
+          "ai": true,
+          "why": null,
+          "text": "Bapak/Ibu, pembeli di Eropa hanya menerima kopi dari kebun yang tidak dibuka dari hutan setelah tahun 2020, sehingga eksportir perlu menunjukkan bukti. Mohon kirimkan kunjungan verifikasi lapangan, foto kondisi kebun saat ini, serta penjelasan penyebab kehilangan tutupan pohon."
+        },
+        {
+          "status": "BIRU",
+          "kind": "summary",
+          "seconds": 0.81,
+          "ai": true,
+          "why": null,
+          "text": "Status kebun ini adalah BIRU, yang berarti kebun berada di kawasan hutan negara. Perlu perjanjian LMDH atau izin perhutanan sosial, foto agroforestri, dan pernyataan tidak ada tegakan yang dibuka setelah 2020. Luas hutan 2020 adalah 0,0000 ha (0,0%), kawasan hutan seluas 0,4993 ha (100,0%), dan kehilangan tutupan pohon sebesar 0,0000 ha. Reviewer harus memeriksa dokumen perhutanan sosial, foto kondisi kebun, serta surat pernyataan bebas bukaan lahan pasca 2020."
+        },
+        {
+          "status": "BIRU",
+          "kind": "farmer",
+          "seconds": 0.89,
+          "ai": true,
+          "why": null,
+          "text": "Bapak/Ibu, pembeli di Eropa hanya menerima kopi dari kebun yang tidak dibuka dari hutan setelah 2020 sehingga eksportir meminta bukti. Mohon kirimkan dokumen izin perhutanan sosial atau perjanjian LMDH, foto sistem agroforestri, serta surat pernyataan tidak ada pembukaan lahan setelah 2020."
+        },
+        {
+          "status": "KUNING",
+          "kind": "summary",
+          "seconds": 1.15,
+          "ai": true,
+          "why": null,
+          "text": "Status kebun adalah KUNING yang berarti peta hutan 2020 menandai pohon di kebun, sering karena pohon naungan di atas kopi, sehingga perlu foto di bawah naungan dan pernyataan tahun tanam. Data menunjukkan luas hutan 2020 sebesar 0,4993 ha atau 100,0%, tumpang tindih kawasan hutan seluas 0,0000 ha atau 0,0%, serta kehilangan tutupan pohon 0,0000 ha dari tahun 2021 sampai 2025. Reviewer perlu memeriksa dokumentasi lapangan dan bukti visual terkait keberadaan pohon naungan tersebut."
+        },
+        {
+          "status": "KUNING",
+          "kind": "farmer",
+          "seconds": 0.85,
+          "ai": true,
+          "why": null,
+          "text": "Bapak/Ibu, pembeli di Eropa hanya menerima kopi dari kebun yang tidak dibuka dari hutan setelah tahun 2020, sehingga eksportir meminta bukti untuk setiap kebun. Mohon kirimkan foto di bawah tajuk pohon naungan dan pernyataan tahun tanam kopi agar dapat kami teruskan."
+        },
+        {
+          "status": "MERAH",
+          "kind": "summary",
+          "seconds": 1.06,
+          "ai": true,
+          "why": null,
+          "text": "Status kebun ini adalah MERAH yang berarti kehilangan tutupan pohon setelah 2020 di atas ambang, dengan luas hutan 2020 sebesar 0,0000 ha atau 0,0 %, kawasan hutan 0,0000 ha atau 0,0 %, serta kehilangan tutupan pohon 0,4993 ha. Reviewer harus memeriksa bukti berupa foto kondisi kebun terkini dan dokumen pendukung lainnya untuk memverifikasi situasi di lapangan."
+        },
+        {
+          "status": "MERAH",
+          "kind": "farmer",
+          "seconds": 0.81,
+          "ai": true,
+          "why": null,
+          "text": "Bapak/Ibu, pembeli di Eropa hanya menerima kopi dari kebun yang tidak dibuka dari hutan setelah tahun 2020, sehingga eksportir meminta bukti. Mohon kirimkan kunjungan verifikasi lapangan, foto kondisi kebun saat ini, serta penjelasan penyebab kehilangan tutupan pohon."
+        }
+      ]
+    },
+    {
+      "model": "gemini-3.1-flash-lite",
+      "calls": 12,
+      "ai_used": 8,
+      "p50_s": 2.32,
+      "max_s": 8.09,
+      "fallbacks": {
+        "error: APITimeoutError": 4
+      },
+      "samples": [
+        {
+          "status": "BIRU",
+          "kind": "summary",
+          "seconds": 8.01,
+          "ai": false,
+          "why": "error: APITimeoutError",
+          "text": "Request timed out."
+        },
+        {
+          "status": "BIRU",
+          "kind": "farmer",
+          "seconds": 8.09,
+          "ai": false,
+          "why": "error: APITimeoutError",
+          "text": "Request timed out."
+        },
+        {
+          "status": "KUNING",
+          "kind": "summary",
+          "seconds": 0.93,
+          "ai": true,
+          "why": null,
+          "text": "Status kebun saat ini adalah kuning, yang berarti peta hutan 2020 menandai pohon di kebun, sering karena pohon naungan di atas kopi sehingga perlu foto di bawah naungan dan pernyataan tahun tanam. Kebun ini memiliki 0,4993 ha atau 100,0% area yang teridentifikasi sebagai hutan tahun 2020 tanpa adanya kawasan hutan yang tumpang tindih maupun kehilangan tutupan pohon sebesar 0,0000 ha. Peninjau perlu memeriksa bukti foto kondisi tajuk pohon di lapangan serta dokumen sejarah penanaman untuk memastikan status penggunaan lahan tersebut."
+        },
+        {
+          "status": "KUNING",
+          "kind": "farmer",
+          "seconds": 0.72,
+          "ai": true,
+          "why": null,
+          "text": "Bapak/Ibu, eksportir memerlukan foto di bawah naungan pohon dan pernyataan tahun tanam untuk memastikan kebun Bapak/Ibu tidak dibuka dari hutan setelah 2020. Mohon kirimkan bukti tersebut agar kami bisa membantu melengkapi syarat dari pembeli."
+        },
+        {
+          "status": "MERAH",
+          "kind": "summary",
+          "seconds": 1.56,
+          "ai": true,
+          "why": null,
+          "text": "Status kebun saat ini adalah MERAH karena kehilangan tutupan pohon setelah 2020 telah melebihi ambang batas yang ditentukan, yang memerlukan kunjungan lapangan dan verifikasi lebih lanjut. Analisis menunjukkan bahwa luas hutan 2020 adalah 0,0000 ha dengan persentase 0,0%, tidak ada kawasan hutan yang tumpang tindih, serta terdapat kehilangan tutupan pohon sebesar 0,4993 ha. Reviewer harus memeriksa bukti foto terbaru dan dokumen pendukung yang menjelaskan penyebab terjadinya kehilangan tutupan pohon di lahan tersebut."
+        },
+        {
+          "status": "MERAH",
+          "kind": "farmer",
+          "seconds": 1.08,
+          "ai": true,
+          "why": null,
+          "text": "Bapak/Ibu, eksportir memerlukan bukti karena pembeli hanya menerima kopi dari kebun yang tidak berasal dari hutan sejak 2020. Mohon kirimkan foto kebun saat ini dan penjelasan mengenai kondisi tutupan pohon untuk proses verifikasi lapangan."
+        },
+        {
+          "status": "BIRU",
+          "kind": "summary",
+          "seconds": 2.32,
+          "ai": true,
+          "why": null,
+          "text": "Status kebun adalah BIRU, yang berarti kebun berada di kawasan hutan negara sehingga memerlukan perjanjian LMDH atau izin perhutanan sosial, foto agroforestri, dan pernyataan tidak ada tegakan yang dibuka setelah 2020. Analisis menunjukkan area ini memiliki 0,0000 ha hutan pada tahun 2020, mencakup 100,0% kawasan hutan, dan tidak mengalami kehilangan tutupan pohon dengan nilai 0,0000 ha. Reviewer perlu memeriksa kelengkapan dokumen legalitas akses lahan dan bukti lapangan terkait pengelolaan area hutan tersebut."
+        },
+        {
+          "status": "BIRU",
+          "kind": "farmer",
+          "seconds": 8.07,
+          "ai": false,
+          "why": "error: APITimeoutError",
+          "text": "Request timed out."
+        },
+        {
+          "status": "KUNING",
+          "kind": "summary",
+          "seconds": 0.82,
+          "ai": true,
+          "why": null,
+          "text": "Status kebun saat ini adalah kuning, yang berarti peta hutan 2020 menandai adanya pohon di kebun tersebut dan memerlukan pemeriksaan lebih lanjut terkait pohon naungan. Data menunjukkan luas hutan 2020 sebesar 0,4993 ha atau 100,0% dari total area, sementara kehilangan tutupan pohon tercatat 0,0000 ha. Reviewer perlu memeriksa bukti berupa foto kondisi di bawah naungan serta pernyataan tertulis mengenai tahun penanaman kopi."
+        },
+        {
+          "status": "KUNING",
+          "kind": "farmer",
+          "seconds": 1.41,
+          "ai": true,
+          "why": null,
+          "text": "Bapak/Ibu, eksportir meminta foto di bawah pohon naungan dan pernyataan tahun tanam untuk memastikan kebun bukan lahan hutan sejak 2020. Mohon kirimkan bukti tersebut agar eksportir dapat memberikan keterangan kepada pembeli."
+        },
+        {
+          "status": "MERAH",
+          "kind": "summary",
+          "seconds": 3.38,
+          "ai": true,
+          "why": null,
+          "text": "Status kebun saat ini adalah MERAH karena kehilangan tutupan pohon setelah tahun 2020 telah melampaui ambang batas yang ditentukan. Data menunjukkan luas hutan 2020 sebesar 0,0000 ha dengan persentase 0,0%, tidak ada kawasan hutan yang terdeteksi, serta terdapat kehilangan tutupan pohon sebesar 0,4993 ha. Reviewer perlu memeriksa bukti berupa dokumentasi foto terbaru, laporan kunjungan lapangan, dan penjelasan resmi terkait penyebab hilangnya tutupan pohon tersebut."
+        },
+        {
+          "status": "MERAH",
+          "kind": "farmer",
+          "seconds": 8.07,
+          "ai": false,
+          "why": "error: APITimeoutError",
+          "text": "Request timed out."
+        }
+      ]
+    },
+    {
+      "model": "gemini-2.5-flash-lite",
+      "calls": 12,
+      "ai_used": 0,
+      "p50_s": 0.08,
+      "max_s": 0.16,
+      "fallbacks": {
+        "error: NotFoundError": 12
+      },
+      "samples": [
+        {
+          "status": "BIRU",
+          "kind": "summary",
+          "seconds": 0.11,
+          "ai": false,
+          "why": "error: NotFoundError",
+          "text": "Error code: 404"
+        },
+        {
+          "status": "BIRU",
+          "kind": "farmer",
+          "seconds": 0.09,
+          "ai": false,
+          "why": "error: NotFoundError",
+          "text": "Error code: 404"
+        },
+        {
+          "status": "KUNING",
+          "kind": "summary",
+          "seconds": 0.1,
+          "ai": false,
+          "why": "error: NotFoundError",
+          "text": "Error code: 404"
+        },
+        {
+          "status": "KUNING",
+          "kind": "farmer",
+          "seconds": 0.14,
+          "ai": false,
+          "why": "error: NotFoundError",
+          "text": "Error code: 404"
+        },
+        {
+          "status": "MERAH",
+          "kind": "summary",
+          "seconds": 0.08,
+          "ai": false,
+          "why": "error: NotFoundError",
+          "text": "Error code: 404"
+        },
+        {
+          "status": "MERAH",
+          "kind": "farmer",
+          "seconds": 0.08,
+          "ai": false,
+          "why": "error: NotFoundError",
+          "text": "Error code: 404"
+        },
+        {
+          "status": "BIRU",
+          "kind": "summary",
+          "seconds": 0.08,
+          "ai": false,
+          "why": "error: NotFoundError",
+          "text": "Error code: 404"
+        },
+        {
+          "status": "BIRU",
+          "kind": "farmer",
+          "seconds": 0.08,
+          "ai": false,
+          "why": "error: NotFoundError",
+          "text": "Error code: 404"
+        },
+        {
+          "status": "KUNING",
+          "kind": "summary",
+          "seconds": 0.08,
+          "ai": false,
+          "why": "error: NotFoundError",
+          "text": "Error code: 404"
+        },
+        {
+          "status": "KUNING",
+          "kind": "farmer",
+          "seconds": 0.16,
+          "ai": false,
+          "why": "error: NotFoundError",
+          "text": "Error code: 404"
+        },
+        {
+          "status": "MERAH",
+          "kind": "summary",
+          "seconds": 0.08,
+          "ai": false,
+          "why": "error: NotFoundError",
+          "text": "Error code: 404"
+        },
+        {
+          "status": "MERAH",
+          "kind": "farmer",
+          "seconds": 0.08,
+          "ai": false,
+          "why": "error: NotFoundError",
+          "text": "Error code: 404"
+        }
+      ]
+    },
+    {
+      "model": "gemini-3.8-flash",
+      "calls": 12,
+      "ai_used": 0,
+      "p50_s": 2.09,
+      "max_s": 8.01,
+      "fallbacks": {
+        "error: APITimeoutError": 2,
+        "error: InternalServerError": 8,
+        "error: RateLimitError": 2
+      },
+      "samples": [
+        {
+          "status": "BIRU",
+          "kind": "summary",
+          "seconds": 4.25,
+          "ai": false,
+          "why": "error: InternalServerError",
+          "text": "Error code: 503"
+        },
+        {
+          "status": "BIRU",
+          "kind": "farmer",
+          "seconds": 2.42,
+          "ai": false,
+          "why": "error: InternalServerError",
+          "text": "Error code: 503"
+        },
+        {
+          "status": "KUNING",
+          "kind": "summary",
+          "seconds": 2.11,
+          "ai": false,
+          "why": "error: InternalServerError",
+          "text": "Error code: 503"
+        },
+        {
+          "status": "KUNING",
+          "kind": "farmer",
+          "seconds": 0.77,
+          "ai": false,
+          "why": "error: InternalServerError",
+          "text": "Error code: 503"
+        },
+        {
+          "status": "MERAH",
+          "kind": "summary",
+          "seconds": 8.01,
+          "ai": false,
+          "why": "error: APITimeoutError",
+          "text": "Request timed out."
+        },
+        {
+          "status": "MERAH",
+          "kind": "farmer",
+          "seconds": 2.04,
+          "ai": false,
+          "why": "error: InternalServerError",
+          "text": "Error code: 503"
+        },
+        {
+          "status": "BIRU",
+          "kind": "summary",
+          "seconds": 0.9,
+          "ai": false,
+          "why": "error: InternalServerError",
+          "text": "Error code: 503"
+        },
+        {
+          "status": "BIRU",
+          "kind": "farmer",
+          "seconds": 1.13,
+          "ai": false,
+          "why": "error: InternalServerError",
+          "text": "Error code: 503"
+        },
+        {
+          "status": "KUNING",
+          "kind": "summary",
+          "seconds": 8.01,
+          "ai": false,
+          "why": "error: APITimeoutError",
+          "text": "Request timed out."
+        },
+        {
+          "status": "KUNING",
+          "kind": "farmer",
+          "seconds": 2.09,
+          "ai": false,
+          "why": "error: InternalServerError",
+          "text": "Error code: 503"
+        },
+        {
+          "status": "MERAH",
+          "kind": "summary",
+          "seconds": 0.14,
+          "ai": false,
+          "why": "error: RateLimitError",
+          "text": "Error code: 429"
+        },
+        {
+          "status": "MERAH",
+          "kind": "farmer",
+          "seconds": 0.15,
+          "ai": false,
+          "why": "error: RateLimitError",
+          "text": "Error code: 429"
+        }
+      ]
+    }
+  ]
+}
