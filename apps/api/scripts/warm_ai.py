@@ -37,7 +37,11 @@ def main() -> None:
             if cached:
                 print(plot_id, "already cached")
                 continue
-            result = plot_summary(check, client)
+            # The model varies between calls; an offline warm-up can afford two more tries.
+            for _ in range(3):
+                result = plot_summary(check, client)
+                if not result.is_fallback:
+                    break
             if not result.is_fallback:
                 conn.execute(
                     "insert into ai_texts (kind, source_id, text, is_fallback) values ('plot_summary', %s, %s, false)",

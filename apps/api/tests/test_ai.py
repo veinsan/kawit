@@ -53,6 +53,16 @@ def test_number_check_accepts_rounded_values_and_rejects_invented_ones() -> None
     assert not numbers_ok("Sebanyak 3 pohon ditebang.", allowed)
 
 
+def test_spelled_out_numbers_are_refused() -> None:
+    # Found in the Gemini comparison: a year written as words passed a digits-only check.
+    allowed = allowed_numbers(facts(CHECK))
+    assert not numbers_ok("Aturan berlaku sejak tahun dua ribu dua puluh.", allowed)
+    assert not numbers_ok("Sekitar setengah kebun di kawasan hutan.", allowed)
+    assert not numbers_ok("Kirim tiga foto.", allowed)
+    assert numbers_ok("Salah satu bukti: perjanjian LMDH sejak 2020.", allowed)
+    assert numbers_ok("Periksa bukti kedua dari petani.", allowed)
+
+
 def test_valid_ai_summary_is_used() -> None:
     text = "Status BIRU: seluruh 0,4993 ha kebun berada di kawasan hutan, tanpa kehilangan tutupan pohon. Periksa perjanjian LMDH."
     result = plot_summary(CHECK, FakeClient(text))
@@ -84,7 +94,7 @@ def test_request_carries_timeout_and_only_plot_check_values() -> None:
     payload = json.loads(sent)
     assert set(payload) == {
         "status", "reason_codes", "analysis_area_ha", "forest2020_ha", "forest2020_share_pct", "estate_overlap_ha",
-        "estate_share_pct", "loss_total_ha_2021_2025", "loss_ha_by_year", "thresholds",
+        "estate_share_pct", "loss_total_ha_2021_2025", "loss_ha_by_year", "thresholds", "arti_status",
     }
     # No plot id, label, name, or coordinate leaves the API.
     assert CHECK["id"] not in sent and "lat" not in sent and "lon" not in sent
@@ -94,6 +104,6 @@ def test_farmer_message_sends_only_status_and_checklist() -> None:
     client = FakeClient("Bapak/Ibu, mohon kirim foto kebun dan perjanjian LMDH. Kebun ada di kawasan hutan sejak sebelum 2020.")
     result = farmer_message(CHECK, client)
     assert result.is_fallback is False
-    assert set(json.loads(client.calls[0]["messages"][1]["content"])) == {"status", "reason_codes", "bukti_yang_diminta"}
+    assert set(json.loads(client.calls[0]["messages"][1]["content"])) == {"status", "reason_codes", "bukti_yang_diminta", "fakta"}
     # Any number other than a year is refused in a farmer message.
     assert farmer_message(CHECK, FakeClient("Kirim 3 foto.")).is_fallback is True

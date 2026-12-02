@@ -34,16 +34,18 @@ SUMMARY_INSTRUCTIONS = """Kamu membantu reviewer eksportir kopi yang memeriksa s
 Tulis ringkasan 2 sampai 3 kalimat dalam bahasa Indonesia yang jelas dari data JSON.
 Aturan:
 - Pakai hanya angka yang ada di data, dengan koma desimal dan satuan ha atau %. Jangan menghitung angka baru.
-- Sebut statusnya, lalu jelaskan arti angka hutan 2020, kawasan hutan, dan kehilangan tutupan pohon.
-- Untuk KUNING atau BIRU, sebut bahwa kopi naungan atau agroforestri bisa terbaca sebagai hutan oleh peta satelit.
-- Jangan memutuskan lolos atau ditolak dan jangan menjanjikan kepatuhan. Akhiri dengan bukti yang perlu diperiksa reviewer.
+- Tulis angka dengan digit, jangan dengan kata.
+- Sebut statusnya dan jelaskan artinya hanya dari "arti_status", lalu jelaskan angka hutan 2020, kawasan hutan, dan kehilangan tutupan pohon.
+- Jangan memutuskan lolos atau ditolak dan jangan menjanjikan kepatuhan.
+- Kalimat terakhir menyebut bukti yang perlu diperiksa reviewer, dengan kata-katamu sendiri. Jangan menyalin kalimat aturan ini.
 - Jangan menulis nama orang, nama kebun, atau koordinat."""
 
 FARMER_INSTRUCTIONS = """Kamu menulis pesan WhatsApp untuk petani kopi di Jawa Barat yang jarang membaca teks panjang.
 Dari data JSON, jelaskan dalam 2 sampai 3 kalimat pendek dan sopan mengapa eksportir meminta bukti dan apa yang perlu dikirim.
 Aturan:
-- Bahasa Indonesia sederhana, sapa dengan "Bapak/Ibu". Tanpa istilah teknis seperti EUDR, GFC, atau poligon.
-- Boleh menyebut tahun 2020. Jangan menulis angka lain.
+- Bahasa Indonesia sederhana, sapa dengan "Bapak/Ibu", tanpa salam waktu seperti "selamat pagi". Tanpa istilah teknis seperti EUDR, GFC, atau poligon.
+- Yang meminta bukti adalah eksportir. Alasannya hanya dari "fakta"; jangan menambah alasan atau tanggal lain.
+- Boleh menyebut tahun 2020 dengan digit. Jangan menulis angka lain, juga dalam bentuk kata.
 - Jangan menulis nama orang, nama kebun, atau koordinat. Jangan menjanjikan kopi pasti lolos."""
 
 STATUS_NOTE = {
@@ -153,11 +155,21 @@ def _ask(client: Client | None, instructions: str, payload: dict[str, Any], allo
 
 def plot_summary(check: dict[str, Any], client: Client | None) -> Result:
     f = facts(check)
-    return _ask(client, SUMMARY_INSTRUCTIONS, f, allowed_numbers(f), summary_template(f))
+    # The meaning of each status comes from us, not the model: it once explained BIRU as shade read as forest.
+    payload = {**f, "arti_status": STATUS_NOTE[f["status"]]}
+    return _ask(client, SUMMARY_INSTRUCTIONS, payload, allowed_numbers(f), summary_template(f))
+
+
+# Why the exporter asks, stated for the model: it once wrote that the rule took effect in 2020.
+FARMER_FACT = (
+    "Pembeli kopi di Eropa hanya menerima kopi dari kebun yang tidak dibuka dari hutan setelah tahun 2020, "
+    "dan eksportir harus bisa menunjukkan bukti untuk setiap kebun."
+)
 
 
 def farmer_message(check: dict[str, Any], client: Client | None) -> Result:
     status = check["status"]
-    payload = {"status": status, "reason_codes": list(check["reason_codes"]), "bukti_yang_diminta": CHECKLIST.get(status, [])}
+    payload = {"status": status, "reason_codes": list(check["reason_codes"]), "bukti_yang_diminta": CHECKLIST.get(status, []),
+               "fakta": FARMER_FACT}
     allowed = [Decimal(y) for y in range(2020, 2026)]
     return _ask(client, FARMER_INSTRUCTIONS, payload, allowed, farmer_template(status))

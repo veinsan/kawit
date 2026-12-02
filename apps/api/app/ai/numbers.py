@@ -10,6 +10,13 @@ from decimal import Decimal, InvalidOperation
 
 NUMBER = re.compile(r"\d+(?:[.,]\d+)*")
 THOUSANDS = re.compile(r"\d{1,3}(?:\.\d{3})+")
+# A model can dodge the check by spelling numbers out ("dua ribu dua puluh"), so spelled numbers
+# fail outright. "satu" is left out: "salah satu" is common and carries no figure.
+SPELLED = re.compile(
+    r"\b(dua|tiga|empat|lima|enam|tujuh|delapan|sembilan|sepuluh|sebelas|seratus|seribu|sejuta"
+    r"|\w+ ?(puluh|belas|ratus|ribu|juta)|setengah|separuh)\b",
+    re.IGNORECASE,
+)
 
 
 def parse(token: str) -> tuple[Decimal, int]:
@@ -28,6 +35,8 @@ def numbers_in(text: str) -> list[str]:
 
 
 def numbers_ok(text: str, allowed: list[Decimal]) -> bool:
+    if SPELLED.search(text):
+        return False
     for token in numbers_in(text):
         try:
             value, places = parse(token)
