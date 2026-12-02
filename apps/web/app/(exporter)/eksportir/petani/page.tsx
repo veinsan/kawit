@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { DeleteButton } from "@/components/delete-button";
 import { createClient } from "@/lib/supabase/server";
 import { deleteFarmer, deleteGroup, recordPaperConsent, updateFarmer } from "./actions";
 import { FarmerForm, GroupForm, ImportForm } from "./forms";
@@ -51,10 +52,13 @@ async function Directory() {
               </p>
             </div>
             {group.farmers.length === 0 && (
-              <form action={deleteGroup}>
-                <input type="hidden" name="id" value={group.id} />
-                <button className={`${small} text-muted hover:bg-primary-soft`}>Hapus kelompok</button>
-              </form>
+              <DeleteButton
+                action={deleteGroup}
+                id={group.id}
+                label="Hapus kelompok"
+                confirmText={`Hapus ${group.name}?`}
+                className={`${small} text-muted hover:bg-primary-soft`}
+              />
             )}
           </div>
           {group.farmers.length > 0 && (
@@ -115,10 +119,15 @@ async function Directory() {
                             </select>
                             <button className={`${small} bg-primary text-on-primary`}>Simpan</button>
                           </form>
-                          <form action={deleteFarmer} className="mt-xs">
-                            <input type="hidden" name="id" value={farmer.id} />
-                            <button className={`${small} text-muted hover:bg-primary-soft`}>Hapus petani</button>
-                          </form>
+                          <div className="mt-xs">
+                            <DeleteButton
+                              action={deleteFarmer}
+                              id={farmer.id}
+                              label="Hapus petani"
+                              confirmText={`Hapus ${farmer.name} beserta kebun dan izin datanya? Tindakan ini tidak bisa dibatalkan.`}
+                              className={`${small} text-muted hover:bg-primary-soft`}
+                            />
+                          </div>
                         </details>
                       </td>
                     </tr>

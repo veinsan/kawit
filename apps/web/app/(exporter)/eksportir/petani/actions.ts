@@ -1,6 +1,7 @@
 "use server";
 
 import { refresh } from "next/cache";
+import type { DeleteState } from "@/components/delete-button";
 import { createClient } from "@/lib/supabase/server";
 
 // Every write runs as the signed-in exporter; RLS decides what is allowed.
@@ -98,16 +99,22 @@ export async function recordPaperConsent(formData: FormData): Promise<void> {
   refresh();
 }
 
-export async function deleteFarmer(formData: FormData): Promise<void> {
+export async function deleteFarmer(_: DeleteState, formData: FormData): Promise<DeleteState> {
   const supabase = await createClient();
-  await supabase.from("farmers").delete().eq("id", text(formData, "id"));
+  const { error } = await supabase.from("farmers").delete().eq("id", text(formData, "id"));
+  // 23503: deliveries or a farmer account still point at this farmer, and they are records to keep.
+  if (error?.code === "23503") return { error: "Petani sudah punya setoran atau akun, jadi tidak bisa dihapus." };
+  if (error) return { error: "Petani gagal dihapus." };
   refresh();
+  return null;
 }
 
-export async function deleteGroup(formData: FormData): Promise<void> {
+export async function deleteGroup(_: DeleteState, formData: FormData): Promise<DeleteState> {
   const supabase = await createClient();
-  await supabase.from("farmer_groups").delete().eq("id", text(formData, "id"));
+  const { error } = await supabase.from("farmer_groups").delete().eq("id", text(formData, "id"));
+  if (error) return { error: "Kelompok gagal dihapus." };
   refresh();
+  return null;
 }
 
 export async function importCsv(_: ImportState, formData: FormData): Promise<ImportState> {

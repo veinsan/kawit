@@ -1,7 +1,8 @@
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { StatusBadge } from "@/components/status-badge";
-import type { PlotGeometry } from "../actions";
+import { DeleteButton } from "@/components/delete-button";
+import { deletePlot, type PlotGeometry } from "../actions";
 import { referenceUrls } from "@/lib/reference";
 import { plotDetail } from "../data";
 import { PlotEditor } from "../plot-editor";
@@ -30,6 +31,13 @@ async function EditPlot({ params }: { params: Promise<{ id: string }> }) {
           declaredAreaHa: String(plot.declared_area_ha),
           geometry: { type: plot.geometry.type, coordinates: plot.geometry.coordinates } as PlotGeometry,
         }}
+      />
+      <DeleteButton
+        action={deletePlot}
+        id={plot.id}
+        label="Hapus kebun"
+        confirmText={`Hapus ${plot.label} beserta riwayat cek, review, dan buktinya? Tindakan ini tidak bisa dibatalkan.`}
+        className="min-h-[40px] rounded-md border border-border px-md font-semibold text-muted hover:bg-primary-soft"
       />
     </>
   );

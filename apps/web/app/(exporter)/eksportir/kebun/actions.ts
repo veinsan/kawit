@@ -1,6 +1,8 @@
 "use server";
 
 import { refresh } from "next/cache";
+import { redirect } from "next/navigation";
+import type { DeleteState } from "@/components/delete-button";
 import type { PlotStatus } from "@/components/status-badge";
 import { createClient } from "@/lib/supabase/server";
 
@@ -60,4 +62,15 @@ export async function savePlot(input: PlotInput): Promise<SaveResult> {
   } catch {
     return { ok: false, error: "Server cek kebun tidak bisa dihubungi. Coba lagi nanti." };
   }
+}
+
+// Checks, reviews, and evidence rows cascade with the plot (FR-04).
+// shortcut: evidence photos stay in the private bucket unreadable once their rows are gone; remove them via the API if storage cost matters.
+export async function deletePlot(_: DeleteState, formData: FormData): Promise<DeleteState> {
+  const supabase = await createClient();
+  const { error } = await supabase.from("plots").delete().eq("id", String(formData.get("id") ?? ""));
+  // 23503: deliveries point at this plot, and delivery records must stay traceable to it.
+  if (error?.code === "23503") return { error: "Kebun ini sudah punya setoran, jadi tidak bisa dihapus." };
+  if (error) return { error: "Kebun gagal dihapus." };
+  redirect("/eksportir/kebun");
 }
