@@ -8,4 +8,5 @@ dependencies = [
     "rasterio",
     "shapely",
     "psycopg[binary]",
+    "earthengine-api>=1.7.53",
 ]
