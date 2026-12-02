@@ -1,5 +1,6 @@
 import { createClient } from "@supabase/supabase-js";
 import { expect, test, type Page } from "@playwright/test";
+import { watchCsp } from "./csp";
 
 // The demo story in docs/BUSINESS.md section 15, end to end. It writes demo data, so it runs
 // only with E2E_ALLOW_WRITES=1 and the local service role key, and removes its rows after.
@@ -41,6 +42,7 @@ test.afterAll(async () => {
 
 test("BIRU plot: request evidence, farmer answers from the field, reviewer passes it", async ({ browser }) => {
   const exporter = await browser.newPage();
+  const exporterCspClean = await watchCsp(exporter);
   await signIn(exporter, "Eksportir");
   await exporter.goto(`/eksportir/review/${BIRU_PLOT}`);
   await expect(exporter.getByRole("heading", { name: "Kebun Leuweung Malabar" })).toBeVisible();
@@ -55,6 +57,7 @@ test("BIRU plot: request evidence, farmer answers from the field, reviewer passe
     permissions: ["geolocation"],
   });
   const farmer = await phone.newPage();
+  const farmerCspClean = await watchCsp(farmer);
   await signIn(farmer, "Petani");
   await farmer.getByRole("link", { name: "Pesan", exact: true }).click();
   await farmer.getByRole("link", { name: "Kirim bukti" }).first().click();
@@ -64,6 +67,7 @@ test("BIRU plot: request evidence, farmer answers from the field, reviewer passe
   await expect(farmer.getByText(/Lokasi tercatat/)).toBeVisible();
   await farmer.getByRole("button", { name: "3. Kirim bukti" }).click();
   await expect(farmer.getByText("Bukti terkirim")).toBeVisible();
+  farmerCspClean();
   await phone.close();
 
   // Realtime: the open workspace shows the answer without a reload.
@@ -74,6 +78,7 @@ test("BIRU plot: request evidence, farmer answers from the field, reviewer passe
   await exporter.locator("textarea[name=reason]").fill("Foto agroforestri dari kebun, perjanjian LMDH tercatat.");
   await exporter.getByRole("button", { name: "Simpan keputusan" }).click();
   await expect(exporter.getByText("Terverifikasi: boleh masuk lot Eropa")).toBeVisible();
+  exporterCspClean();
   await exporter.close();
 });
 
