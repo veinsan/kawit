@@ -4,7 +4,7 @@ import psycopg
 from fastapi import APIRouter, Body, Depends, HTTPException
 from pydantic import BaseModel
 
-from app.auth import current_user_id
+from app.limits import per_minute
 from app.checks import CheckError, run_check
 from app.csv_import import ImportRow, parse_csv
 from app.db import acting_as, transaction
@@ -94,7 +94,7 @@ def _save_row(conn: psycopg.Connection, row: ImportRow) -> tuple[bool, bool, str
 
 @router.post("/imports/csv")
 def import_csv(
-    body: Annotated[bytes, Body(media_type="text/csv")], user_id: str = Depends(current_user_id)
+    body: Annotated[bytes, Body(media_type="text/csv")], user_id: str = Depends(per_minute(10))
 ) -> ImportResult:
     if len(body) > MAX_BYTES:
         raise HTTPException(status_code=413, detail="Berkas CSV maksimal 1 MB")

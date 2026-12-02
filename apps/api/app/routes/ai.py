@@ -5,7 +5,7 @@ import psycopg
 from fastapi import APIRouter, Depends, HTTPException
 
 from app.ai.texts import Result, default_client, farmer_message, plot_summary
-from app.auth import current_user_id
+from app.limits import per_minute
 from app.db import acting_as, transaction
 
 router = APIRouter()
@@ -30,8 +30,12 @@ def _store(conn: psycopg.Connection, kind: str, source_id: str, result: Result) 
     return result
 
 
+# Each AI text can be an OpenAI call, and the demo account is shared, so calls are limited.
+ai_limit = per_minute(30)
+
+
 @router.post("/ai/plot-summary/{check_uuid}")
-def plot_summary_route(check_uuid: UUID, user_id: str = Depends(current_user_id)) -> Result:
+def plot_summary_route(check_uuid: UUID, user_id: str = Depends(ai_limit)) -> Result:
     check_id = str(check_uuid)
     with transaction() as conn:
         # Read as the caller: RLS returns the check only to an exporter with consent or its farmer.
@@ -46,7 +50,7 @@ def plot_summary_route(check_uuid: UUID, user_id: str = Depends(current_user_id)
 
 
 @router.post("/ai/farmer-message/{request_uuid}")
-def farmer_message_route(request_uuid: UUID, user_id: str = Depends(current_user_id)) -> Result:
+def farmer_message_route(request_uuid: UUID, user_id: str = Depends(ai_limit)) -> Result:
     request_id = str(request_uuid)
     with transaction() as conn:
         with acting_as(conn, user_id):

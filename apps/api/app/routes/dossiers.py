@@ -10,7 +10,7 @@ from psycopg.types.json import Jsonb
 from pydantic import BaseModel
 
 from app import storage
-from app.auth import current_user_id
+from app.limits import per_minute
 from app.db import acting_as, transaction
 from app.dossier import DATA_LIMITS, build_geojson, distinct
 
@@ -68,7 +68,7 @@ def _ineligible(items: list[dict[str, Any]]) -> list[str]:
 
 
 @router.post("/lots/{lot_uuid}/dossier")
-def create_dossier(lot_uuid: UUID, user_id: str = Depends(current_user_id)) -> Dossier:
+def create_dossier(lot_uuid: UUID, user_id: str = Depends(per_minute(10))) -> Dossier:
     lot_id = str(lot_uuid)
     with transaction() as conn:
         with acting_as(conn, user_id):
