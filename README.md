@@ -12,6 +12,11 @@ Kawit prepares evidence. The EU operator decides compliance.
 
 ## How it works
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/diagrams/stack-dark.png">
+  <img alt="Kawit architecture: farmers, exporters, and buyers reach the Next.js app on Vercel, which calls the FastAPI service on Azure Container Apps; FastAPI queries Postgres with PostGIS and pgvector on Supabase and asks Gemini for texts. GitHub builds the web app on Vercel and GitHub Actions deploys the API image. Offline Python scripts load the reference layers, with Earth Engine exporting the coffee signal." src="docs/diagrams/stack.png" width="880">
+</picture>
+
 | Part | What it does |
 | --- | --- |
 | `apps/web` | Next.js 16 app: exporter workspace (command center, risk map, plot editor, review, farmers, lots, dossier), farmer phone view, public pages |
