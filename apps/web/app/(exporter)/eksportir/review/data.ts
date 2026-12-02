@@ -86,6 +86,7 @@ type DetailRow = {
     loss_total_ha: number;
     estate_overlap_ha: number;
     computed_at: string;
+    coffee_ha: number | null;
   }[];
   evidence: EvidenceRow[];
 };
@@ -108,7 +109,7 @@ export type ReviewDetail = {
   declaredAreaHa: number;
   geometry: { type: "Point" | "Polygon"; coordinates: unknown };
   farmer: { name: string; docStatus: string; isDemo: boolean; group: string; village: string; kecamatan: string };
-  latest: (CheckValues & { id: string; status: PlotStatus; reasonCodes: string[]; computedAt: string }) | null;
+  latest: (CheckValues & { id: string; status: PlotStatus; reasonCodes: string[]; computedAt: string; coffeeHa: number | null }) | null;
   reviews: (Review & { onLatest: boolean })[];
   evidence: Evidence[];
   requests: EvidenceRequest[];
@@ -124,7 +125,7 @@ export async function reviewDetail(id: string): Promise<ReviewDetail | null> {
       .from("plots")
       .select(
         "id, farmer_id, label, declared_area_ha, geom, farmers(name, doc_status, is_demo, farmer_groups(name, village, kecamatan)), " +
-          "plot_checks(id, status, reason_codes, analysis_area_ha, forest2020_ha, loss_ha_by_year, loss_total_ha, estate_overlap_ha, computed_at), " +
+          "plot_checks(id, status, reason_codes, analysis_area_ha, forest2020_ha, loss_ha_by_year, loss_total_ha, estate_overlap_ha, computed_at, coffee_ha), " +
           "evidence(id, kind, created_at, storage_path, lat, lon, accuracy_m, request_id)",
       )
       .eq("id", id)
@@ -183,6 +184,7 @@ export async function reviewDetail(id: string): Promise<ReviewDetail | null> {
           lossTotalHa: Number(check.loss_total_ha),
           estateOverlapHa: Number(check.estate_overlap_ha),
           computedAt: check.computed_at,
+          coffeeHa: check.coffee_ha === null ? null : Number(check.coffee_ha),
         }
       : null,
     reviews: (reviews ?? []).map((r) => ({ ...r, onLatest: r.check_id === check?.id })),

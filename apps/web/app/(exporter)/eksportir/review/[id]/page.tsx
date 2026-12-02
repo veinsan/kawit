@@ -16,6 +16,7 @@ import { CompareMaps } from "./compare-maps";
 import { AiSummary } from "./ai-summary";
 import { DecisionForm } from "./decision-form";
 import { LegalBasis } from "./legal-basis";
+import { CoffeeSignal } from "./coffee-signal";
 import { RequestForm } from "./request-form";
 
 function dateTime(iso: string): string {
@@ -97,6 +98,9 @@ async function Workspace({ params }: { params: Promise<{ id: string }> }) {
                   ))}
                 </ul>
                 <CheckFacts check={latest} />
+                <Suspense fallback={null}>
+                  <CoffeeSignal coffeeHa={latest.coffeeHa} analysisAreaHa={latest.analysisAreaHa} />
+                </Suspense>
                 <p className="text-small text-muted">
                   Dicek {formatDate(latest.computedAt)}. Luas dinyatakan {formatHa(plot.declaredAreaHa)}.
                 </p>
