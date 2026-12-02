@@ -48,6 +48,8 @@ pnpm --filter web dev                                      # from the repository
 
 `uv run --env-file .env python -m scripts.seed_demo --reset` puts the demo back to its starting state.
 
+The AI texts need `GEMINI_API_KEY` and `GEMINI_MODEL` in `apps/api/.env`. The legal-basis RAG runs offline in four steps: `scripts.ingest_rag` (embeds the approved corpus in `tools/rag/corpus`), `scripts.eval_rag` (compares the retrieval variants), `scripts.build_legal_basis` (writes and checks the texts), then `scripts.build_legal_basis --reviewer NAME --confirm APPROVE` after a person reads them with `--show`.
+
 ## Environment variables
 
 | Variable | Where | Purpose |
