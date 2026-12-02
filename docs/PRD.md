@@ -39,6 +39,7 @@ Evaluation figures shown on `/metodologi`, each computed from the app's data and
   - **Acceptance criteria:** The login page shows three demo buttons. Each opens its view with seeded data within three seconds. Demo data is labeled "Data contoh".
 - **US-02** As an exporter, I want to sign in with email so that my supplier data is private.
   - **Acceptance criteria:** Email sign-in works through Supabase Auth. An exporter sees only farmers who granted consent to that exporter.
+  - **Status (2026-12-03, team decision):** deferred for the competition build. `/masuk` shows only the one-tap demo roles, with no email or password form. Accounts still live in Supabase Auth and RLS still limits each exporter to consented farmers, so an email form can return after the competition.
 
 ### Exporter
 

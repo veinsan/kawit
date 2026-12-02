@@ -35,6 +35,12 @@ colors:
   map-loss: "#A21CAF"
   map-estate: "#1F5FAD"
 typography:
+  title:
+    fontFamily: Funnel Display
+    fontSize: clamp(2.25rem, 1.4rem + 2.8vw, 3.75rem)
+    fontWeight: 600
+    lineHeight: 1.05
+    letterSpacing: -0.03em
   hero:
     fontFamily: Funnel Display
     fontSize: clamp(2.75rem, 1.6rem + 4.4vw, 5rem)
@@ -225,7 +231,7 @@ components:
 
 Kawit lays clear glass readings over real highland coffee. Under every screen sits the same ground: a misty West Java hillside of coffee under shade trees, blurred down to light and color. Glass panels float on that ground the way a satellite reading floats over a plot, so a reading is something you can look through and question. This is how the product makes its core point visible: shade coffee that a forest map reads as forest is a reading, not a verdict.
 
-The system runs at two densities on one palette. Public pages (landing, `/masuk`) use full glass: a full-bleed generated landscape, frosted pill navigation, glass reading chips pinned to plots, soft clay 3D objects for steps and roles. Working screens (exporter desk at 1280 px, farmer phone at 360 px) use thin glass: a frosted shell and rail, and near-opaque white cards so tables, forms, and numbers read as on paper. Exporter screens stay dense and map-first; the farmer view is large type with at most four actions.
+The system runs at two densities on one palette. Public pages (landing, `/masuk`) use full glass: the landing opens on an illustrated clay diorama map of the demo highlands with glass pins, a swipeable tour of four plot dioramas and their lot, frosted pill navigation, and soft clay 3D objects for steps and roles. Working screens (exporter desk at 1280 px, farmer phone at 360 px) use thin glass: a frosted shell and rail, and near-opaque white cards so tables, forms, and numbers read as on paper. Exporter screens stay dense and map-first; the farmer view is large type with at most four actions.
 
 The palette and fonts are proposals that still await the Frontend Lead's confirmation. The status system, the farmer view rules, and the privacy and print rules below are settled.
 
@@ -283,7 +289,8 @@ Evergreen ink on misty pale green and sky white, with sage from the landscape an
 **Character:** Funnel Display gives headlines a tight, slightly engineered voice with negative tracking; Plus Jakarta Sans keeps every working surface friendly, legible, and numeric. All three are self-hosted through `next/font`.
 
 ### Hierarchy
-- **Hero** (600, clamp 2.75rem to 5rem, 1.02, -0.035em): the landing headline only, max 13ch.
+- **Title** (600, clamp 2.25rem to 3.75rem, 1.05, -0.03em): the landing tour headline (one line on desktop) and the `/masuk` statement.
+- **Hero** (600, clamp 2.75rem to 5rem, 1.02, -0.035em): reserved for a full-bleed headline; not used since the tour replaced the photo hero.
 - **Display** (600, 2.25rem, 1.1, -0.025em): section headings on public pages and the `/masuk` title.
 - **H1** (600, 1.625rem, 1.2, -0.02em): page titles on working screens and the wordmark. Every `h1` uses Funnel Display by default.
 - **H2** (600, 1.125rem, 1.3): card and section titles, step titles.
@@ -303,7 +310,7 @@ Evergreen ink on misty pale green and sky white, with sage from the landscape an
 
 ## Layout
 
-- **Public pages:** content in a 1120 px column with 16 px side padding; framed bands (BIRU path, demo) widen to 1152 px. The hero is full-bleed, at least 720 px and up to `min(100svh, 940px)` on wide screens. Section rhythm is `2xl` (72 px) vertical, `xl` (40 px) between blocks. On phones the plot readings stack as a list below the copy; on `md` and up they pin to plots by percentage.
+- **Public pages:** content in a 1120 px column with 16 px side padding; framed bands (BIRU path, demo) widen to 1152 px. The landing tour is full-bleed on a mist-to-mint gradient, at least 640 px tall and fixed at `min(100svh, 980px)` from `lg` up. Section rhythm is `2xl` (72 px) vertical, `xl` (40 px) between blocks. Map pins sit on the map by percentage; on phones they show only their status icon and the map overflows the width a little.
 - **`/masuk`:** two columns from `lg` (landscape panel 1.1fr, form 1fr) inside a 1200 px frame; the landscape panel hides on smaller screens.
 - **Exporter screens:** a floating glass rail of 248 px, inset 16 px from the viewport and full height, beside the content area. Below `lg` the rail becomes a sticky top bar with horizontally scrolling nav. The map side panel is 400 px, floating 8 px inside the map's right edge.
 - **Farmer view:** one column, max 480 px, `md` page padding, `lg` between cards. A floating glass bottom bar holds exactly four items (Kebunku, Setoran, Izin Data, Pesan) with 60 px targets; the page reserves 120 px at the bottom for it. Designed and tested at 360 px.
@@ -367,9 +374,20 @@ A liquid-glass tile at 22 px corners with a 64 px clay object, the role verb and
 ### Map Controls
 MapLibre's attribution renders as a strong-glass pill (14 px corners when expanded); control groups take 14 px corners and the glass shadow.
 
+### Landing Tour (`app/(public)/jelajah.tsx`)
+- **Map view:** title, lead, Masuk and Mulai jelajah, then the diorama map (`jelajah-map.webp`) feathered into the ground by a radial mask. Five glass pins: four plots (status icon, name from `md`) and the lot. The map drifts up to 16 px with the pointer through `transform` only.
+- **Plot slides:** a carousel of five slides (four plots, then Lot EU-2026-01). Each slide pairs a diorama with the plot name in Funnel Display caps, its area and "Data contoh", a status badge, and two glass rows: what the satellite reads, what Kawit does. The KUNING slide carries the satellite lens labelled "Ilustrasi". The lot slide lists each plot's outcome and the demo calls to action.
+- **Lot card:** the progress card bottom-left counts plots visited and fills one status-colored segment per plot; it opens the lot slide.
+- **Controls:** back to the map, previous/next, dots, arrow keys, Escape, and drag or swipe. Rules in `lib/carousel.ts`: a drag over 22% of the width or a flick over 0.45 px/ms moves one slide; past either end the slide follows with rubber-band resistance; release settles on the spring curve.
+
 ### Motion
-- **Rise** (560 ms, expo-out, staggered 70 ms): content arrives from 10 px lower and a 6 px blur.
-- **Condense** (900 ms, from 400 ms, staggered 140 ms): glass readings lift from 18 px and 94% scale while their backdrop blur forms.
+- **Rise** (560 ms, expo-out, staggered 70 ms): content arrives from 8 px lower, 97% scale, and a 6 px blur. Nothing enters from zero scale.
+- **Condense** (900 ms, from 400 ms, staggered 140 ms): glass readings and map pins lift from 14 px and 97% scale while their backdrop blur forms.
+- **Press:** buttons, tiles, pins, and cards scale to 97% while pressed.
+- **Shake** (380 ms): every `role="alert"` error shakes once as it appears, so a refused input is obvious; under reduced motion it only flashes.
+- **Spring** (`--ease-spring`, damped at 0.72, about 4% overshoot): the carousel settles on it after a drag or a click, so a flick keeps its speed.
+- **Clouds and dive:** on load two blurred cloud banks part over the map (1700 ms); they rest hidden, so a page without animation is never covered. Opening a pin zooms the map toward it (340 ms, ease-in) and the slide rises in; leaving zooms the map back out from that pin.
+- **Accordions:** `<details>` opens to its real height through `interpolate-size: allow-keywords` instead of snapping.
 - **Unveil** (1400 ms): the hero landscape sharpens from 106% scale and a 14 px blur.
 - **Settle** (320 ms, 40 ms steps up to 160 ms): each working page's top-level blocks rise in on navigation.
 - **Reveal:** scroll-driven rise where `animation-timeline: view()` exists; content stays visible elsewhere.
