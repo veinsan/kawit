@@ -1,0 +1,180 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-03T00:00:00Z",
+  "title": "Design System: Kawit",
+  "extensions": {
+    "colorMeta": {
+      "primary": { "role": "primary", "displayName": "Evergreen", "canonical": "#0F3B2E", "tonalRamp": ["#05140F", "#0A2B21", "#0F3B2E", "#1F5E49", "#3D7D66", "#7FAE9B", "#C2DACF", "#E3EEE8"] },
+      "primary-light": { "role": "primary", "displayName": "Lit Evergreen", "canonical": "#1F5E49" },
+      "primary-soft": { "role": "primary", "displayName": "Evergreen Mist", "canonical": "#E3EEE8" },
+      "sage": { "role": "secondary", "displayName": "Sage", "canonical": "#8FB5A0" },
+      "mist": { "role": "secondary", "displayName": "Mist Blue", "canonical": "#DDEEF6" },
+      "sky": { "role": "secondary", "displayName": "Sky White", "canonical": "#EEF5F6" },
+      "accent-gold": { "role": "tertiary", "displayName": "Kawung Gold", "canonical": "#B8892B" },
+      "brand-cherry": { "role": "tertiary", "displayName": "Cherry", "canonical": "#8E1F24" },
+      "ink": { "role": "neutral", "displayName": "Forest Ink", "canonical": "#0E1F18" },
+      "muted": { "role": "neutral", "displayName": "Moss Grey", "canonical": "#4D5D55" },
+      "background": { "role": "neutral", "displayName": "Highland Mist", "canonical": "#EDF2EF" },
+      "surface": { "role": "neutral", "displayName": "Paper White", "canonical": "#FFFFFF" },
+      "border": { "role": "neutral", "displayName": "Hairline", "canonical": "#D9E3DE" },
+      "glass": { "role": "neutral", "displayName": "Glass", "canonical": "rgb(255 255 255 / 0.64)" },
+      "glass-strong": { "role": "neutral", "displayName": "Strong Glass", "canonical": "rgb(255 255 255 / 0.85)" },
+      "glass-edge": { "role": "neutral", "displayName": "Glass Edge", "canonical": "rgb(255 255 255 / 0.7)" },
+      "focus": { "role": "neutral", "displayName": "Focus Blue", "canonical": "#1F5FAD" },
+      "status-hijau": { "role": "status", "displayName": "HIJAU", "canonical": "#1E7A46" },
+      "status-kuning": { "role": "status", "displayName": "KUNING", "canonical": "#8A5A00" },
+      "status-merah": { "role": "status", "displayName": "MERAH", "canonical": "#B3261E" },
+      "status-biru": { "role": "status", "displayName": "BIRU", "canonical": "#1F5FAD" },
+      "map-forest2020": { "role": "map", "displayName": "Forest 2020 layer", "canonical": "#2F6B4F" },
+      "map-loss": { "role": "map", "displayName": "Tree cover loss layer", "canonical": "#A21CAF" },
+      "map-estate": { "role": "map", "displayName": "Forest estate outline", "canonical": "#1F5FAD" }
+    },
+    "typographyMeta": {
+      "hero": { "displayName": "Hero", "purpose": "Landing headline only." },
+      "display": { "displayName": "Display", "purpose": "Public section headings and the sign-in title." },
+      "h1": { "displayName": "H1", "purpose": "Working-screen page titles and the wordmark." },
+      "lead": { "displayName": "Lead", "purpose": "The intro paragraph under the hero." },
+      "metric": { "displayName": "Metric", "purpose": "Every KPI, area, weight, and price, tabular." },
+      "farmer-title": { "displayName": "Farmer title", "purpose": "Farmer view headings." },
+      "farmer-body": { "displayName": "Farmer body", "purpose": "All farmer view text and actions." },
+      "aksara": { "displayName": "Aksara", "purpose": "Decorative Sundanese script only." }
+    },
+    "shadows": [
+      { "name": "glass", "value": "inset 0 1px 0 rgb(255 255 255 / 0.9), inset 0 -1px 0 rgb(14 31 24 / 0.04), 0 18px 40px -18px rgb(14 31 24 / 0.28), 0 2px 6px -2px rgb(14 31 24 / 0.08)", "purpose": "Every glass and strong glass surface and MapLibre controls." },
+      { "name": "card", "value": "inset 0 1px 0 rgb(255 255 255 / 0.9), 0 12px 32px -20px rgb(14 31 24 / 0.22), 0 1px 3px rgb(14 31 24 / 0.05)", "purpose": "Working-screen cards and framed public bands." },
+      { "name": "primary-lift", "value": "inset 0 1px 0 rgb(255 255 255 / 0.22), inset 0 -1px 0 rgb(14 31 24 / 0.3), 0 8px 18px -8px rgb(15 59 46 / 0.6)", "purpose": "Primary buttons and the active farmer nav item." }
+    ],
+    "glass": [
+      { "name": "glass", "value": "background rgb(255 255 255 / 0.64); backdrop-filter blur(22px) saturate(1.7); 1px glass-edge border", "purpose": "Public pages, the shell, overlays." },
+      { "name": "glass-strong", "value": "background rgb(255 255 255 / 0.85); backdrop-filter blur(28px) saturate(1.8); 1px glass-edge border", "purpose": "Side panel, farmer bottom bar, captions over imagery." },
+      { "name": "card", "value": "background rgb(255 255 255 / 0.9); backdrop-filter blur(14px) saturate(1.4); 22px radius", "purpose": "Working content: tables, forms, numbers." },
+      { "name": "liquid", "value": "1px gradient rim (white 95% to 0 to 60%, 140deg) plus a radial sheen from the top left", "purpose": "Light-catching edge on top of glass." }
+    ],
+    "motion": [
+      { "name": "ease-out-expo", "value": "cubic-bezier(0.16, 1, 0.3, 1)", "purpose": "Every transition and entrance." },
+      { "name": "rise", "value": "560ms, from translateY(10px) blur(6px), stagger 70ms", "purpose": "Content entrance." },
+      { "name": "condense", "value": "900ms, delay 400ms + 140ms steps, from translateY(18px) scale(0.94) and no backdrop blur", "purpose": "Glass readings forming on the landscape." },
+      { "name": "unveil", "value": "1400ms, from scale(1.06) blur(14px)", "purpose": "Hero landscape entrance." },
+      { "name": "settle", "value": "320ms rise on top-level page blocks, 40ms steps to 160ms", "purpose": "Working-screen navigation." },
+      { "name": "reduced-motion", "value": "animations 180ms fade, no delay; transitions 120ms", "purpose": "prefers-reduced-motion path." }
+    ],
+    "breakpoints": [
+      { "name": "sm", "value": "640px" },
+      { "name": "md", "value": "768px" },
+      { "name": "lg", "value": "1024px" },
+      { "name": "xl", "value": "1280px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The single primary action per screen.",
+      "html": "<button class=\"ds-btn ds-btn-primary\">Masuk</button>",
+      "css": ".ds-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 18px; border: none; border-radius: 9999px; font: 600 0.9375rem/1.5 'Plus Jakarta Sans', ui-sans-serif, sans-serif; cursor: pointer; transition: background 160ms cubic-bezier(0.16,1,0.3,1), transform 120ms cubic-bezier(0.16,1,0.3,1); } .ds-btn:active { transform: scale(0.98); } .ds-btn:focus-visible { outline: 2px solid var(--color-focus, #1F5FAD); outline-offset: 2px; } .ds-btn-primary { color: #FFFFFF; background: linear-gradient(180deg, var(--color-primary-light, #1F5E49) 0%, var(--color-primary, #0F3B2E) 55%); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.22), inset 0 -1px 0 rgb(14 31 24 / 0.3), 0 8px 18px -8px rgb(15 59 46 / 0.6); } .ds-btn-primary:hover { background: linear-gradient(180deg, var(--color-primary-light-hover, #24694F) 0%, var(--color-primary-hover, #0A2B21) 60%); }"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Glass pill for the second action.",
+      "html": "<button class=\"ds-btn-secondary\">Coba akun demo</button>",
+      "css": ".ds-btn-secondary { display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px; border: none; border-radius: 9999px; font: 600 0.9375rem/1.5 'Plus Jakarta Sans', ui-sans-serif, sans-serif; color: var(--color-primary, #0F3B2E); background: rgb(255 255 255 / 0.72); backdrop-filter: blur(16px) saturate(1.6); box-shadow: inset 0 0 0 1px rgb(15 59 46 / 0.16), inset 0 1px 0 rgb(255 255 255 / 0.9), 0 6px 16px -10px rgb(14 31 24 / 0.3); cursor: pointer; transition: background-color 160ms; } .ds-btn-secondary:hover { background: rgb(255 255 255 / 0.95); } .ds-btn-secondary:focus-visible { outline: 2px solid #1F5FAD; outline-offset: 2px; }"
+    },
+    {
+      "name": "Ghost Button",
+      "kind": "button",
+      "refersTo": "button-ghost",
+      "description": "Navigation links and sign-out.",
+      "html": "<button class=\"ds-btn-ghost\">Metodologi</button>",
+      "css": ".ds-btn-ghost { display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px; border: none; border-radius: 9999px; background: transparent; font: 600 0.9375rem/1.5 'Plus Jakarta Sans', ui-sans-serif, sans-serif; color: var(--color-muted, #4D5D55); cursor: pointer; transition: background-color 160ms, color 160ms; } .ds-btn-ghost:hover { color: var(--color-ink, #0E1F18); background: rgb(15 59 46 / 0.06); } .ds-btn-ghost:focus-visible { outline: 2px solid #1F5FAD; outline-offset: 2px; }"
+    },
+    {
+      "name": "Field",
+      "kind": "input",
+      "refersTo": "field",
+      "description": "Text input on working screens and sign-in.",
+      "html": "<input class=\"ds-field\" type=\"email\" placeholder=\"Email\">",
+      "css": ".ds-field { min-height: 44px; padding: 0 12px; border: 1px solid var(--color-border, #D9E3DE); border-radius: 14px; background: var(--color-surface, #FFFFFF); color: var(--color-ink, #0E1F18); font: 400 0.9375rem/1.5 'Plus Jakarta Sans', ui-sans-serif, sans-serif; transition: border-color 160ms, box-shadow 160ms; } .ds-field:hover { border-color: rgb(15 59 46 / 0.3); } .ds-field:focus { outline: none; border-color: var(--color-primary, #0F3B2E); box-shadow: 0 0 0 4px rgb(15 59 46 / 0.12); }"
+    },
+    {
+      "name": "Status Badge",
+      "kind": "chip",
+      "refersTo": "status-badge-kuning",
+      "description": "Status as color, label, and icon; shown here for KUNING.",
+      "html": "<span class=\"ds-badge ds-badge-kuning\"><svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/></svg>KUNING</span>",
+      "css": ".ds-badge { display: inline-flex; align-items: center; gap: 4px; padding: 4px 8px; border-radius: 9999px; font: 600 0.8125rem/1.4 'Plus Jakarta Sans', ui-sans-serif, sans-serif; } .ds-badge-kuning { background: var(--color-status-kuning-soft, #FDF1D6); color: var(--color-status-kuning, #8A5A00); }"
+    },
+    {
+      "name": "Filter Chips",
+      "kind": "chip",
+      "refersTo": "filter-chip",
+      "description": "Status filter row above lists.",
+      "html": "<nav class=\"ds-chips\"><a class=\"ds-chip ds-chip-on\" href=\"#\">Semua 24</a><a class=\"ds-chip ds-chip-merah\" href=\"#\">MERAH 3</a></nav>",
+      "css": ".ds-chips { display: flex; gap: 4px; } .ds-chip { display: inline-flex; align-items: center; gap: 4px; min-height: 36px; padding: 0 16px; border-radius: 9999px; font: 600 0.8125rem/1.4 'Plus Jakarta Sans', ui-sans-serif, sans-serif; text-decoration: none; background: rgb(255 255 255 / 0.7); color: #4D5D55; transition: background-color 150ms; } .ds-chip:hover { background: #FFFFFF; } .ds-chip:focus-visible { outline: 2px solid #1F5FAD; outline-offset: 2px; } .ds-chip-on { background: var(--color-primary, #0F3B2E); color: #FFFFFF; } .ds-chip-merah { color: var(--color-status-merah, #B3261E); }"
+    },
+    {
+      "name": "Card",
+      "kind": "card",
+      "refersTo": "card",
+      "description": "Near-opaque working container; tables and numbers read as on paper.",
+      "html": "<div class=\"ds-card\"><p class=\"ds-card-label\">Kg siap Eropa</p><p class=\"ds-card-metric\">1.250 kg</p></div>",
+      "css": ".ds-card { padding: 16px; border: 1px solid rgb(255 255 255 / 0.7); border-radius: 22px; background: rgb(255 255 255 / 0.9); backdrop-filter: blur(14px) saturate(1.4); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.9), 0 12px 32px -20px rgb(14 31 24 / 0.22), 0 1px 3px rgb(14 31 24 / 0.05); font-family: 'Plus Jakarta Sans', ui-sans-serif, sans-serif; color: #0E1F18; } .ds-card-label { margin: 0; font-size: 0.8125rem; color: #4D5D55; } .ds-card-metric { margin: 0; font-size: 2rem; line-height: 1.05; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }"
+    },
+    {
+      "name": "Plot Reading",
+      "kind": "custom",
+      "refersTo": "glass",
+      "description": "Liquid glass reading pinned to a plot on the landing landscape.",
+      "html": "<span class=\"ds-reading\"><span class=\"ds-reading-disc\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 2 5 12h4l-3 5h12l-3-5h4Z\"/><path d=\"M12 17v5\"/></svg></span><span class=\"ds-reading-text\"><b>Kebun Leuweung Malabar · <span class=\"ds-biru\">BIRU</span></b><span>Kawasan hutan, jalur bukti LMDH</span></span></span>",
+      "css": ".ds-reading { display: inline-flex; align-items: center; gap: 8px; padding: 4px 16px 4px 4px; border-radius: 9999px; background: rgb(255 255 255 / 0.64); backdrop-filter: blur(22px) saturate(1.7); border: 1px solid rgb(255 255 255 / 0.7); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.9), 0 18px 40px -18px rgb(14 31 24 / 0.28), 0 2px 6px -2px rgb(14 31 24 / 0.08); font: 400 0.8125rem/1.25 'Plus Jakarta Sans', ui-sans-serif, sans-serif; } .ds-reading-disc { display: flex; width: 32px; height: 32px; align-items: center; justify-content: center; border-radius: 9999px; background: #E2ECF8; color: #1F5FAD; } .ds-reading-text { display: flex; flex-direction: column; color: #4D5D55; } .ds-reading-text b { color: #0E1F18; font-weight: 600; } .ds-biru { color: #1F5FAD; }"
+    },
+    {
+      "name": "Farmer Bottom Bar",
+      "kind": "nav",
+      "refersTo": "farmer-nav-item",
+      "description": "Four-item strong glass navigation for the 360 px farmer view.",
+      "html": "<nav class=\"ds-fnav\"><a class=\"ds-fnav-item ds-fnav-on\" href=\"#\">Kebunku</a><a class=\"ds-fnav-item\" href=\"#\">Setoran</a><a class=\"ds-fnav-item\" href=\"#\">Izin Data</a><a class=\"ds-fnav-item\" href=\"#\">Pesan</a></nav>",
+      "css": ".ds-fnav { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; max-width: 464px; padding: 4px; border-radius: 28px; background: rgb(255 255 255 / 0.85); backdrop-filter: blur(28px) saturate(1.8); border: 1px solid rgb(255 255 255 / 0.7); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.9), 0 18px 40px -18px rgb(14 31 24 / 0.28); } .ds-fnav-item { display: flex; min-height: 60px; align-items: center; justify-content: center; border-radius: 22px; font: 600 0.9375rem/1.2 'Plus Jakarta Sans', ui-sans-serif, sans-serif; color: #4D5D55; text-decoration: none; transition: background-color 150ms; } .ds-fnav-item:focus-visible { outline: 2px solid #1F5FAD; outline-offset: 2px; } .ds-fnav-on { background: #0F3B2E; color: #FFFFFF; box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.2), 0 8px 18px -8px rgb(15 59 46 / 0.6); }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Satellite Lens",
+    "overview": "Kawit lays clear glass readings over real highland coffee. Under every screen sits the same ground: a misty West Java hillside of coffee under shade trees, blurred down to light and color. Glass panels float on that ground the way a satellite reading floats over a plot, so a reading is something you can look through and question. This is how the product makes its core point visible: shade coffee that a forest map reads as forest is a reading, not a verdict.\n\nThe system runs at two densities on one palette. Public pages (landing, /masuk) use full glass: a full-bleed generated landscape, frosted pill navigation, glass reading chips pinned to plots, soft clay 3D objects for steps and roles. Working screens (exporter desk at 1280 px, farmer phone at 360 px) use thin glass: a frosted shell and rail, and near-opaque white cards so tables, forms, and numbers read as on paper. Exporter screens stay dense and map-first; the farmer view is large type with at most four actions.\n\nThe palette and fonts are proposals that still await the Frontend Lead's confirmation. The status system, the farmer view rules, and the privacy and print rules below are settled.",
+    "keyCharacteristics": [
+      "One blurred highland photograph as the fixed ground behind every surface.",
+      "Frosted white glass with a light-catching top edge and deep, soft, green-tinted shadows.",
+      "Pill controls everywhere; 14 to 28 px radii on containers.",
+      "Funnel Display for the display voice, Plus Jakarta Sans for UI and tabular numbers.",
+      "Status is always color, label, and icon, and status hues mean status only.",
+      "Motion is a short blur-and-lift: readings condense onto the landscape, working pages settle in."
+    ],
+    "rules": [
+      { "name": "The Status-Only Hue Rule", "body": "On exporter screens, red, yellow, green, and blue appear only as plot status (and the map layers above). Everything else is evergreen, ink, sage, or glass.", "section": "colors" },
+      { "name": "The Three Signals Rule", "body": "A status is never shown by color alone. Color, the label HIJAU, KUNING, MERAH, or BIRU, and its icon travel together, all from `components/status-badge.tsx`.", "section": "colors" },
+      { "name": "The Gold Is Ornament Rule", "body": "Kawung Gold and Cherry never carry text a user must read, a state, or an action.", "section": "colors" },
+      { "name": "The Tabular Numbers Rule", "body": "Money, weight, area, counts, and percentages always set tabular numerals, formatted by `lib/format.ts`.", "section": "typography" },
+      { "name": "The Aksara Is Ornament Rule", "body": "Sundanese script is `aria-hidden` decoration and never replaces Latin text a user must read.", "section": "typography" },
+      { "name": "The Plain Labels Rule", "body": "Headings carry the content directly. There are no uppercase tracked labels above headings.", "section": "typography" },
+      { "name": "The Two Glass Weights Rule", "body": "Full glass (blur 22 to 28 px) belongs to public pages, the shell, overlays, and the map side panel. Working content sits in cards at 90% white with a 14 px blur, so tables and numbers read as on paper.", "section": "elevation" },
+      { "name": "The Ground Is One Photo Rule", "body": "The ambient ground is the same blurred highland image on every screen. Screens do not add their own backgrounds.", "section": "elevation" }
+    ],
+    "dos": [
+      "Do show status as color, label, and icon together, from `components/status-badge.tsx`.",
+      "Do label demo data \"Data contoh\", including pinned samples on public pages and sample reference layers on the map legend.",
+      "Do put working content in cards (white at 90%) and keep full glass for public pages, the shell, and overlays.",
+      "Do use pill controls with a 44 px minimum, and 56 px for farmer actions.",
+      "Do give every shipping raster a `*.webp.json` provenance sidecar.",
+      "Do use token references so each value has one source. Add a token here and in `app/globals.css` before using a new color."
+    ],
+    "donts": [
+      "Don't use red, yellow, green, or blue outside the status system on exporter screens.",
+      "Don't put more than four actions on a farmer screen.",
+      "Don't show farmer names or exact coordinates on the public origin page.",
+      "Don't let aksara carry text a user must read.",
+      "Don't put tables or forms directly on full glass.",
+      "Don't add uppercase tracked labels above headings."
+    ]
+  }
+}
