@@ -100,7 +100,7 @@ Built and verified locally (status and evidence per task in `docs/TODO.md`):
 - Farmer (360 px): Kebunku, field update with GPS and photo, Setoran, Izin Data (grant and revoke), Pesan with Realtime.
 - Public: landing page, `/metodologi` with live evaluation figures, `/l/[slug]` origin page without personal data.
 - Hosted (Q-01): web https://kawit-omega.vercel.app on Vercel, API on Azure Container Apps (Malaysia West), Supabase in Singapore. Details in `docs/ARCHITECTURE.md` section 1.
-- Not done: the real Gemini run and model choice (A-01), the legal-basis RAG (A-02), Sentry DSNs.
+- Not done: Gemini on the hosted API (A-01, model `gemini-3.5-flash-lite` chosen), the legal-basis RAG (A-02), the coffee signal (G-04), Sentry DSNs.
 
 ## Do Not
 

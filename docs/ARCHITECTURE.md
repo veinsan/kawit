@@ -17,7 +17,7 @@
 | API | FastAPI, Python 3.12, Pydantic | `apps/api` |
 | API database driver | psycopg 3 | PostGIS queries |
 | Geometry validation | shapely | Pure validation in the API, testable without a database |
-| AI | OpenAI Python SDK with structured output, pointed at Gemini's OpenAI-compatible endpoint | Chat model from `GEMINI_MODEL`, picked from a measured comparison (A-01); the Gemini embedding model for the RAG corpus (A-02). One SDK, no Gemini package. |
+| AI | OpenAI Python SDK with structured output, pointed at Gemini's OpenAI-compatible endpoint | Chat model `gemini-3.5-flash-lite` from `GEMINI_MODEL`, picked by `scripts.compare_models` (A-01, `benchmark/ai_models.json`); the Gemini embedding model for the RAG corpus (A-02). One SDK, no Gemini package. |
 | Retrieval | pgvector 0.8 in Supabase and Postgres full-text search (`english`, `indonesian`) | Hybrid search over the legal-basis corpus (section 7.1) |
 | Database | Supabase Postgres with PostGIS, Auth, Storage, Realtime | Hosted project `kawit` in `ap-southeast-1` (Singapore), created with "Grant API access to new tables automatically" on, because the migrations rely on the default table grants that the local stack also gives. Uses the publishable and secret API keys; the legacy JWT keys retire in early 2027. Public sign-ups are off. |
 | Data preprocessing | Python with rasterio, numpy, shapely; `earthengine-api` for the coffee signal (section 5.2) | `tools/geoprep` and `tools/rag`, run on a laptop, never deployed |
@@ -236,10 +236,12 @@ Each row runs in its own savepoint as the exporter, so RLS decides every write a
 - `apps/api/app/ai/texts.py` sends the model only plain check values (areas, shares, loss by year, thresholds), the status, reason codes, and the evidence checklist. Never a farmer name, phone number, plot label (labels often carry names), plot or check id, or coordinate. A pytest fake client asserts the payload keys.
 - The call uses `chat.completions.parse` on Gemini's OpenAI-compatible endpoint (the Responses API is not documented there) with a one-field structured output (`text`), the model from `GEMINI_MODEL`, an eight-second timeout, and no retries.
 - On Gemini's free tier, Google may use prompts and answers to improve its products. That is acceptable only because no personal data is ever sent: check values, status, reason codes, the checklist, and public legal text.
-- The number check (`app/ai/numbers.py`) parses Indonesian and plain notation and accepts the text only when every number equals an allowed value after rounding to the shown precision: check values, shares, thresholds, and the years 2020 to 2025. A farmer message may contain years only.
+- The summary payload also carries `arti_status`, the fixed meaning of the status, and the farmer payload carries `fakta`, the fixed reason for the request: in the comparison the model explained BIRU as shade read as forest and wrote that the rule took effect in 2020.
+- The number check (`app/ai/numbers.py`) refuses any number written as words ("dua ribu dua puluh", "setengah"), because the model used words to slip a year past a digits-only check. It parses Indonesian and plain notation and accepts the text only when every number equals an allowed value after rounding to the shown precision: check values, shares, thresholds, and the years 2020 to 2025. A farmer message may contain years only.
 - On a missing key or model, an exception, a timeout, an empty or over-long text, or a failed number check, the API returns the template and `is_fallback = true`. Only AI texts are stored in `ai_texts`; the template is computed again on each call.
 - The review workspace streams the summary in its own Suspense boundary and links each measured number to the check values. The farmer's Pesan screen and the WhatsApp text use the plain message.
-- `uv run python -m scripts.warm_ai` caches summaries for the core demo plots, so the recorded demo never waits on the model.
+- `uv run python -m scripts.warm_ai` caches summaries for the core demo plots, trying up to three times each, so the recorded demo never waits on the model.
+- Model choice, 2026-12-02: `scripts.compare_models` ran the real summary and farmer message for the three core plots twice per model, with the 8 s timeout and the number check. In the committed run, `gemini-3.5-flash-lite` used 12 of 12 AI texts (p50 0.95 s, max 1.21 s); `gemini-3.1-flash-lite` 8 of 12 (4 timeouts); `gemini-2.5-flash-lite` was not available; `gemini-3.8-flash` failed every call (server errors, timeouts, rate limits). The texts were also read by hand, which found the three problems fixed above.
 
 ### 7.1 Legal Basis (RAG, A-02)
 
