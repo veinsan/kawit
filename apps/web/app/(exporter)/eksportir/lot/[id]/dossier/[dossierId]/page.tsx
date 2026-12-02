@@ -6,6 +6,7 @@ import { StatusBadge } from "@/components/status-badge";
 import { createClient } from "@/lib/supabase/server";
 import { DECISION_LABEL } from "@/lib/evidence";
 import { formatDate, formatHa, formatKg } from "@/lib/format";
+import { REASON_TEXT } from "@/lib/reasons";
 import { dossier } from "../../../dossier";
 import { PrintButton } from "./print-button";
 
@@ -175,6 +176,28 @@ async function Dossier({ params }: { params: Promise<{ id: string; dossierId: st
             ))}
           </ul>
         </section>
+
+        {s.legal_basis && s.legal_basis.length > 0 && (
+          <section className="flex flex-col gap-xs">
+            <h2 className="text-h2">Dasar aturan</h2>
+            <p className="text-muted">
+              Disusun AI hanya dari teks resmi; setiap kutipan dicek persis ada di sumbernya dan disetujui tim sebelum dipakai.
+            </p>
+            {s.legal_basis.map((group) => (
+              <div key={group.reason_code} className="flex break-inside-avoid flex-col gap-xs">
+                <h3 className="font-semibold">{REASON_TEXT[group.reason_code] ?? group.reason_code}</h3>
+                <ul className="list-disc pl-lg">
+                  {group.claims.map((claim) => (
+                    <li key={`${claim.locator}-${claim.text}`}>
+                      {claim.text} <span className="italic">“{claim.quote}”</span> ({claim.source_title}
+                      {claim.locator !== claim.source_title && `, ${claim.locator}`})
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </section>
+        )}
 
         <footer className="border-t border-border pt-sm text-muted">
           Kawit menyiapkan bukti. Keputusan kepatuhan EUDR ada di operator UE. Dossier {d.id}.

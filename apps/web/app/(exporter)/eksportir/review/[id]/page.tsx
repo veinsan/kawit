@@ -15,6 +15,7 @@ import { reviewDetail } from "../data";
 import { CompareMaps } from "./compare-maps";
 import { AiSummary } from "./ai-summary";
 import { DecisionForm } from "./decision-form";
+import { LegalBasis } from "./legal-basis";
 import { RequestForm } from "./request-form";
 
 function dateTime(iso: string): string {
@@ -71,6 +72,17 @@ async function Workspace({ params }: { params: Promise<{ id: string }> }) {
               </h2>
               <Suspense fallback={<p className="text-small text-muted">Menyusun ringkasan...</p>}>
                 <AiSummary checkId={latest.id} />
+              </Suspense>
+            </section>
+          )}
+
+          {latest && (
+            <section className={card} aria-labelledby="dasar-aturan">
+              <h2 id="dasar-aturan" className="text-h2">
+                Dasar aturan
+              </h2>
+              <Suspense fallback={<p className="text-small text-muted">Memuat dasar aturan...</p>}>
+                <LegalBasis reasonCodes={latest.reasonCodes} />
               </Suspense>
             </section>
           )}

@@ -101,6 +101,11 @@ def create_dossier(lot_uuid: UUID, user_id: str = Depends(per_minute(10))) -> Do
             }
 
         meta = conn.execute("select value from ref_meta where key = 'sources'").fetchone()
+        # Approved legal-basis texts for the reasons behind these plots' statuses (A-02); drafts never ship.
+        reason_codes = distinct([code for c in checks.values() for code in c["reason_codes"]])
+        legal_basis = conn.execute(
+            "select reason_code, claims from legal_basis where approved_at is not null and reason_code = any(%s) "
+            "order by reason_code", (reason_codes,)).fetchall()
         dossier_id = str(uuid4())
         generated_at = datetime.now(UTC)
         plots = _plots(items, plot_ids, checks, reviews)
@@ -127,6 +132,7 @@ def create_dossier(lot_uuid: UUID, user_id: str = Depends(per_minute(10))) -> Do
             "data_versions": distinct([c["data_version"] for c in checks.values()]),
             "sources": meta["value"] if meta else {},
             "limits": DATA_LIMITS,
+            "legal_basis": [{"reason_code": r["reason_code"], "claims": r["claims"]} for r in legal_basis],
             "geojson": {"path": path, "features": len(geojson["features"])},
         }
 

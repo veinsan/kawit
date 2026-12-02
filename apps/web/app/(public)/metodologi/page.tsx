@@ -5,6 +5,7 @@ import { Logo } from "@/components/logo";
 import { StatusBadge, type PlotStatus } from "@/components/status-badge";
 import { formatHa } from "@/lib/format";
 import { pageMetadata } from "@/lib/site";
+import { AiEvaluation, type AiEvaluationData } from "./ai-evaluation";
 
 export const metadata: Metadata = pageMetadata(
   "Metodologi · Kawit",
@@ -34,6 +35,7 @@ type Methodology = {
       note: string;
     };
   } | null;
+  ai_evaluation: AiEvaluationData | null;
 };
 
 const pct = (share: string | number) => `${(Number(share) * 100).toLocaleString("id-ID", { maximumFractionDigits: 2 })}%`;
@@ -149,6 +151,15 @@ async function Content() {
           ))}
         </ul>
       </section>
+
+      {m.ai_evaluation && (
+        <section className={card} aria-labelledby="evaluasi-ai">
+          <h2 id="evaluasi-ai" className="text-h2">
+            Evaluasi AI
+          </h2>
+          <AiEvaluation data={m.ai_evaluation} />
+        </section>
+      )}
 
       <section className={card} aria-labelledby="sumber">
         <h2 id="sumber" className="text-h2">

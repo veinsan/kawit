@@ -30,6 +30,8 @@ export type DossierSnapshot = {
   data_versions: unknown[];
   sources: Record<string, { name: string; license: string; attribution: string }>;
   limits: string[];
+  // Dossiers made before the legal-basis RAG (A-02) have no such field.
+  legal_basis?: { reason_code: string; claims: { text: string; quote: string; locator: string; source_title: string; page_url: string }[] }[];
   geojson: { path: string; features: number };
 };
 

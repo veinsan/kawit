@@ -2,6 +2,7 @@
 (docs/PRD.md section 2 and US-17)."""
 
 import json
+import os
 from pathlib import Path
 from typing import Any
 
@@ -15,8 +16,10 @@ from app.engine.cases import ENGINE_CASES
 
 router = APIRouter()
 
-# Written by benchmark/measure.py; copied into the API image next to app/.
-RESULTS = Path(__file__).resolve().parents[2] / "benchmark" / "results.json"
+# Written by benchmark/measure.py, scripts.compare_models, scripts.eval_rag, and scripts.build_legal_basis;
+# copied into the API image next to app/.
+BENCHMARK = Path(__file__).resolve().parents[2] / "benchmark"
+RESULTS = BENCHMARK / "results.json"
 
 
 class EngineCheck(BaseModel):
@@ -34,6 +37,28 @@ class Methodology(BaseModel):
     status_counts: dict[str, int]
     limits: list[str]
     benchmark: dict[str, Any] | None
+    ai_evaluation: dict[str, Any] | None
+
+
+def ai_evaluation() -> dict[str, Any] | None:
+    """The Gemini model comparison and the RAG evaluation, without per-query rows or sample texts."""
+    out: dict[str, Any] = {}
+    models = BENCHMARK / "ai_models.json"
+    if models.exists():
+        data = json.loads(models.read_text(encoding="utf-8"))
+        keep = ("model", "calls", "ai_used", "p50_s", "max_s", "fallbacks")
+        out["models"] = {"generated_at": data["generated_at"], "chosen": os.environ.get("GEMINI_MODEL") or None,
+                         "results": [{k: r[k] for k in keep} for r in data["results"]]}
+    rag = BENCHMARK / "rag_results.json"
+    if rag.exists():
+        data = json.loads(rag.read_text(encoding="utf-8"))
+        if "retrieval" in data:
+            r = data["retrieval"]
+            out["retrieval"] = {**{k: v for k, v in r.items() if k != "variants"},
+                                "variants": {name: {k: v for k, v in m.items() if k != "queries"} for name, m in r["variants"].items()}}
+        if "generation" in data:
+            out["generation"] = {k: v for k, v in data["generation"].items() if k != "per_reason"}
+    return out or None
 
 
 def engine_check() -> EngineCheck:
@@ -63,4 +88,5 @@ def methodology() -> Methodology:
         status_counts={r["status"]: r["n"] for r in counts},
         limits=DATA_LIMITS,
         benchmark=json.loads(RESULTS.read_text(encoding="utf-8")) if RESULTS.exists() else None,
+        ai_evaluation=ai_evaluation(),
     )
