@@ -1,0 +1,15 @@
+{
+  "seed": 2026,
+  "per_stratum_target": 90,
+  "min_spacing_m": 640,
+  "fdp_threshold": 0.33,
+  "fdp_collection": "projects/forestdatapartnership/assets/coffee/model_2026a",
+  "year": 2020,
+  "counts": {
+    "coffee/forest": 90,
+    "coffee/nonforest": 90,
+    "other/forest": 90,
+    "other/nonforest": 90
+  },
+  "points": 360
+}
