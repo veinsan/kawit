@@ -1,0 +1,21 @@
+name: Keep hosted demo awake
+
+# Supabase pauses a free project after a week without user database queries, and judging can
+# fall any day from 18 December 2026 to early January 2027. /public/methodology reads ref_meta
+# and plot_checks, so each run is a real query through the API.
+on:
+  schedule:
+    - cron: "17 */6 * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Query the hosted database through the API
+        run: >-
+          curl --fail --silent --show-error --retry 3 --retry-delay 20 --max-time 30 -o /dev/null
+          https://kawit-api.salmonforest-b6e8807c.malaysiawest.azurecontainerapps.io/public/methodology

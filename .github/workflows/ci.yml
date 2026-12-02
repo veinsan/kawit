@@ -38,6 +38,7 @@ jobs:
     permissions:
       contents: read
       packages: write
+      id-token: write
     defaults:
       run:
         working-directory: apps/api
@@ -62,3 +63,24 @@ jobs:
             docker tag kawit-api "ghcr.io/veinsan/kawit-api:$tag"
             docker push "ghcr.io/veinsan/kawit-api:$tag"
           done
+      # OIDC: Azure trusts only this repository's main branch (app kawit-github-deploy, Contributor on
+      # kawit-rg), so no Azure secret is stored in GitHub. The IDs are repository variables.
+      - name: Sign in to Azure
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: azure/login@v2
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+      - name: Deploy the image to Azure Container Apps
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: |
+          az containerapp update -n kawit-api -g kawit-rg --image "ghcr.io/veinsan/kawit-api:${{ github.sha }}" -o none
+          # Single revision mode keeps the old revision serving until the new one is ready.
+          for i in $(seq 1 30); do
+            ready=$(az containerapp show -n kawit-api -g kawit-rg --query "properties.latestReadyRevisionName == properties.latestRevisionName" -o tsv)
+            [ "$ready" = "true" ] && exit 0
+            sleep 10
+          done
+          az containerapp revision list -n kawit-api -g kawit-rg -o table
+          exit 1
