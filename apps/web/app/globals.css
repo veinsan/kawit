@@ -46,6 +46,9 @@
   --text-hero: clamp(2.75rem, 1.6rem + 4.4vw, 5rem);
   --text-hero--line-height: 1.02;
   --text-hero--letter-spacing: -0.035em;
+  --text-title: clamp(2.25rem, 1.4rem + 2.8vw, 3.75rem);
+  --text-title--line-height: 1.05;
+  --text-title--letter-spacing: -0.03em;
   --text-display: 2.25rem;
   --text-display--line-height: 1.1;
   --text-display--letter-spacing: -0.025em;
@@ -94,10 +97,14 @@
     0 1px 3px rgb(14 31 24 / 0.05);
 
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  /* Damped spring (zeta 0.72): keeps the speed of a flick and settles with a small overshoot. */
+  --ease-spring: linear(0, 0.058, 0.193, 0.358, 0.523, 0.67, 0.791, 0.884, 0.951, 0.995, 1.021, 1.034, 1.038, 1.037, 1.032, 1.025, 1.019, 1.013, 1.008, 1.005, 1.002, 1, 0.999, 1);
 }
 
 @layer base {
   html {
+    /* Lets <details> and other height:auto changes animate. */
+    interpolate-size: allow-keywords;
     color-scheme: light;
     accent-color: var(--color-primary);
     caret-color: var(--color-primary);
@@ -231,7 +238,7 @@
   transition: background-color 160ms var(--ease-out-expo), box-shadow 160ms var(--ease-out-expo),
     transform 120ms var(--ease-out-expo), color 160ms;
   &:active:not(:disabled) {
-    transform: scale(0.98);
+    transform: scale(0.97);
   }
   &:disabled,
   &[aria-disabled="true"] {
@@ -311,7 +318,7 @@
 @keyframes rise {
   from {
     opacity: 0;
-    transform: translateY(10px);
+    transform: translateY(8px) scale(0.97);
     filter: blur(6px);
   }
 }
@@ -319,7 +326,7 @@
 @keyframes condense {
   from {
     opacity: 0;
-    transform: translateY(18px) scale(0.94);
+    transform: translateY(14px) scale(0.97);
     -webkit-backdrop-filter: blur(0) saturate(1);
     backdrop-filter: blur(0) saturate(1);
   }
@@ -331,6 +338,33 @@
     transform: scale(1.06);
     filter: blur(14px) saturate(0.8);
   }
+}
+
+/* A wrong input shakes once, so the error is impossible to miss. */
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-6px); }
+  40% { transform: translateX(5px); }
+  60% { transform: translateX(-3px); }
+  80% { transform: translateX(2px); }
+}
+
+/* Landing tour: clouds part on load, the map zooms back out from the plot it left. */
+/* Clouds rest hidden; only the animation shows them, so a page without animation is never covered. */
+@keyframes part-left {
+  from { transform: none; opacity: 1; }
+}
+@keyframes part-right {
+  from { transform: none; opacity: 1; }
+}
+@keyframes map-return {
+  from { opacity: 0; transform: scale(1.12); filter: blur(6px); }
+}
+
+/* The map drifts a little with the pointer; transform only, so it never repaints. */
+.parallax {
+  transform: translate3d(calc(var(--px, 0) * -16px), calc(var(--py, 0) * -10px), 0);
+  transition: transform 700ms var(--ease-out-expo);
 }
 
 @keyframes pulse-ring {
@@ -369,6 +403,20 @@
   & > :nth-child(n + 5) { animation-delay: 160ms; }
 }
 
+[role="alert"] {
+  animation: shake 380ms var(--ease-out-expo);
+}
+
+/* Accordions open to their real height instead of snapping. */
+details::details-content {
+  block-size: 0;
+  overflow-y: clip;
+  transition: block-size 320ms var(--ease-out-expo), content-visibility 320ms allow-discrete;
+}
+details[open]::details-content {
+  block-size: auto;
+}
+
 /* Scroll reveal where supported; content stays visible everywhere else. */
 @supports (animation-timeline: view()) {
   .reveal {
@@ -395,8 +443,14 @@
   @keyframes unveil {
     from { opacity: 0; }
   }
+  @keyframes shake {
+    from { opacity: 0.4; }
+  }
   .reveal {
     animation: none;
+  }
+  .parallax {
+    transform: none;
   }
 }
 
