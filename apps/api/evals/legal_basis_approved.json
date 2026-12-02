@@ -1,0 +1,157 @@
+[
+  {
+    "reason_code": "clear",
+    "claims": [
+      {
+        "text": "Kopi yang diekspor wajib diproduksi sesuai dengan ketentuan perundang-undangan negara produksi.",
+        "quote": "they have been produced in accordance with the relevant legislation of the country of production",
+        "locator": "Article 3",
+        "chunk_id": "eudr-009",
+        "language": "english",
+        "page_url": "https://eur-lex.europa.eu/eli/reg/2023/1115/2026-09-18",
+        "source_id": "eudr",
+        "source_title": "Regulation (EU) 2023/1115 on deforestation-free products, consolidated text of 18 September 2026"
+      },
+      {
+        "text": "Kopi yang diekspor wajib dicakup oleh pernyataan uji tuntas.",
+        "quote": "they are covered by a due diligence statement or a simplified declaration",
+        "locator": "Article 3",
+        "chunk_id": "eudr-009",
+        "language": "english",
+        "page_url": "https://eur-lex.europa.eu/eli/reg/2023/1115/2026-09-18",
+        "source_id": "eudr",
+        "source_title": "Regulation (EU) 2023/1115 on deforestation-free products, consolidated text of 18 September 2026"
+      },
+      {
+        "text": "Operator wajib mengumpulkan informasi geolokasi dari semua bidang tanah tempat komoditas diproduksi.",
+        "quote": "the geolocation of all plots of land where the relevant commodities that the relevant product contains, or has been made using, were produced",
+        "locator": "Article 9(1)",
+        "chunk_id": "eudr-018",
+        "language": "english",
+        "page_url": "https://eur-lex.europa.eu/eli/reg/2023/1115/2026-09-18",
+        "source_id": "eudr",
+        "source_title": "Regulation (EU) 2023/1115 on deforestation-free products, consolidated text of 18 September 2026"
+      }
+    ],
+    "dropped_claims": 0,
+    "model": "gemini-3.5-flash-lite",
+    "prompt_version": "legal-basis-2",
+    "retrieval": "hybrid_rerank",
+    "corpus_sha256": "e6e49938e76a2e2b5e065252f08304860ab67ea9e405e1efc317041113b70df9",
+    "created_at": "2026-12-02 14:48:44.737771+00:00",
+    "approved_by": "veinsan",
+    "approved_at": "2026-12-02 15:49:36.189148+00:00"
+  },
+  {
+    "reason_code": "forest_2020_present",
+    "claims": [
+      {
+        "text": "Sistem agroforestri di mana tanaman dibudidayakan di bawah penutupan pohon termasuk dalam penggunaan pertanian dan dikecualikan dari definisi hutan.",
+        "quote": "agroforestry systems where crops are grown under tree cover; it includes all plantations of relevant commodities other than wood; agricultural plantations are excluded from the definition of ‘forest’",
+        "locator": "Article 2(1)-(9)",
+        "chunk_id": "eudr-003",
+        "language": "english",
+        "page_url": "https://eur-lex.europa.eu/eli/reg/2023/1115/2026-09-18",
+        "source_id": "eudr",
+        "source_title": "Regulation (EU) 2023/1115 on deforestation-free products, consolidated text of 18 September 2026"
+      },
+      {
+        "text": "Pengamatan bumi berbasis satelit mendeteksi karakteristik biofisiologis seperti penutupan pohon, tetapi penetapan status hutan sebagai bentuk penggunaan lahan memerlukan informasi kontekstual tambahan karena tidak semua pohon merupakan hutan.",
+        "quote": "Earth observation systems enable global mapping of tree cover presence, reflecting the biophysical characteristics of the land surface. However, ”forest”, as a land use designation, requires contextual information that goes beyond the simple application of biophysical thresholds",
+        "locator": "Earth System Science Data 18, 1331 (2026): the JRC Global Forest Cover 2020 map",
+        "chunk_id": "essd-gfc2020-005",
+        "language": "english",
+        "page_url": "https://essd.copernicus.org/articles/18/1331/2026/",
+        "source_id": "essd-gfc2020",
+        "source_title": "Earth System Science Data 18, 1331 (2026): the JRC Global Forest Cover 2020 map"
+      }
+    ],
+    "dropped_claims": 1,
+    "model": "gemini-3.5-flash-lite",
+    "prompt_version": "legal-basis-2",
+    "retrieval": "hybrid_rerank",
+    "corpus_sha256": "e6e49938e76a2e2b5e065252f08304860ab67ea9e405e1efc317041113b70df9",
+    "created_at": "2026-12-02 14:48:44.737771+00:00",
+    "approved_by": "veinsan",
+    "approved_at": "2026-12-02 15:49:36.189148+00:00"
+  },
+  {
+    "reason_code": "in_forest_estate",
+    "claims": [
+      {
+        "text": "Pengelolaan Perhutanan Sosial adalah kegiatan pemanfaatan hutan melalui persetujuan pada kawasan Hutan Lindung, Hutan Produksi, atau Hutan Konservasi.",
+        "quote": "Pengelolaan Perhutanan Sosial adalah kegiatan pemanfaatan hutan yang dilakukan oleh kelompok Perhutanan Sosial melalui Persetujuan Pengelolaan HD, HKm, HTR, kemitraan kehutanan, dan Hutan Adat pada kawasan Hutan Lindung, kawasan Hutan Produksi atau kawasan Hutan Konservasi",
+        "locator": "Pasal 1(10)",
+        "chunk_id": "permenlhk-9-2021-003",
+        "language": "indonesian",
+        "page_url": "https://peraturan.bpk.go.id/Details/235324/permen-lhk-no-9-tahun-2021",
+        "source_id": "permenlhk-9-2021",
+        "source_title": "Peraturan Menteri LHK Nomor 9 Tahun 2021 tentang Pengelolaan Perhutanan Sosial"
+      },
+      {
+        "text": "Akses legal Pengelolaan Perhutanan Sosial diberikan oleh Menteri dalam bentuk persetujuan atau penetapan.",
+        "quote": "Akses legal Pengelolaan Perhutanan Sosial diberikan oleh Menteri dalam bentuk persetujuan atau penetapan.",
+        "locator": "Pasal 6(1)",
+        "chunk_id": "permenlhk-9-2021-010",
+        "language": "indonesian",
+        "page_url": "https://peraturan.bpk.go.id/Details/235324/permen-lhk-no-9-tahun-2021",
+        "source_id": "permenlhk-9-2021",
+        "source_title": "Peraturan Menteri LHK Nomor 9 Tahun 2021 tentang Pengelolaan Perhutanan Sosial"
+      }
+    ],
+    "dropped_claims": 1,
+    "model": "gemini-3.5-flash-lite",
+    "prompt_version": "legal-basis-2",
+    "retrieval": "hybrid_rerank",
+    "corpus_sha256": "e6e49938e76a2e2b5e065252f08304860ab67ea9e405e1efc317041113b70df9",
+    "created_at": "2026-12-02 14:48:44.737771+00:00",
+    "approved_by": "veinsan",
+    "approved_at": "2026-12-02 15:49:36.189148+00:00"
+  },
+  {
+    "reason_code": "loss_above_threshold",
+    "claims": [
+      {
+        "text": "Komoditas relevan dilarang diekspor atau dimasukkan ke pasar Uni Eropa kecuali jika produk tersebut bebas deforestasi.",
+        "quote": "Relevant commodities and relevant products shall not be placed or made available on the market or exported, unless all the following conditions are fulfilled: (a) they are deforestation-free;",
+        "locator": "Article 3",
+        "chunk_id": "eudr-009",
+        "language": "english",
+        "page_url": "https://eur-lex.europa.eu/eli/reg/2023/1115/2026-09-18",
+        "source_id": "eudr",
+        "source_title": "Regulation (EU) 2023/1115 on deforestation-free products, consolidated text of 18 September 2026"
+      }
+    ],
+    "dropped_claims": 2,
+    "model": "gemini-3.5-flash-lite",
+    "prompt_version": "legal-basis-2",
+    "retrieval": "hybrid_rerank",
+    "corpus_sha256": "e6e49938e76a2e2b5e065252f08304860ab67ea9e405e1efc317041113b70df9",
+    "created_at": "2026-12-02 14:48:44.737771+00:00",
+    "approved_by": "veinsan",
+    "approved_at": "2026-12-02 15:49:36.189148+00:00"
+  },
+  {
+    "reason_code": "loss_below_threshold",
+    "claims": [
+      {
+        "text": "Konversi hutan ke penggunaan pertanian setelah 31 Desember 2020 membuat komoditas yang dihasilkan di atas lahan tersebut menjadi tidak patuh aturan.",
+        "quote": "if the deforestation occurred after 31 December 2020",
+        "locator": "2. Clarification of conversion of forest to land the purpose of which is not agricultural use",
+        "chunk_id": "guidance-070",
+        "language": "english",
+        "page_url": "https://eur-lex.europa.eu/eli/C/2026/3896/oj",
+        "source_id": "guidance",
+        "source_title": "Commission Notice C/2026/3896: Guidance Document for Regulation (EU) 2023/1115"
+      }
+    ],
+    "dropped_claims": 1,
+    "model": "gemini-3.5-flash-lite",
+    "prompt_version": "legal-basis-2",
+    "retrieval": "hybrid_rerank",
+    "corpus_sha256": "e6e49938e76a2e2b5e065252f08304860ab67ea9e405e1efc317041113b70df9",
+    "created_at": "2026-12-02 14:48:44.737771+00:00",
+    "approved_by": "veinsan",
+    "approved_at": "2026-12-02 15:49:36.189148+00:00"
+  }
+]

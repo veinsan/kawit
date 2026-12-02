@@ -51,8 +51,8 @@ Proposed dates, awaiting the team's confirmation.
 
 | ID | Task | Status | Next step or verification |
 | --- | --- | --- | --- |
-| K-01 | Register in wave II before 17 December 2026 (Rp85.000) | Pending | The team names three members and a team name. |
-| K-02 | Registration PDF `WebApplication-NamaTim.pdf`: student cards, active student letters, twibbon and follow screenshots | Pending | Each member uploads the twibbon and follows @techcomfest. |
+| K-01 | Register in wave II before 17 December 2026 (Rp85.000) | Done | Done 2026-12-02, reported by the user: registered in wave II. |
+| K-02 | Registration PDF `WebApplication-NamaTim.pdf`: student cards, active student letters, twibbon and follow screenshots | Done | Done 2026-12-02, reported by the user: registration PDF submitted. |
 | K-03 | Confirm the meaning and register of "Kawit" | Pending | Ask a Sundanese speaker or lecturer. Backup names: Galeuh, Patali, Purwa, Tilas. |
 | K-04 | Ask the organizer whether shadcn/ui counts as a template | Pending | Contact the Web App liaison listed in the rulebook. |
 | K-05 | Verify open facts: 2026 EUDR country review, TRACES GeoJSON fields, JRC and forestry layer licenses, imagery license, legality documents for Perhutani land | In progress | Record each answer in `docs/BUSINESS.md` or `docs/ARCHITECTURE.md`. Done 2026-12-01: JRC, Hansen, geoBoundaries licences; TRACES GeoJSON fields (`docs/ARCHITECTURE.md` section 6.1). Open: country review, forestry layer, EOX imagery (non-commercial), Perhutani legality documents. |
