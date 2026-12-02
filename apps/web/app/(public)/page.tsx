@@ -2,12 +2,12 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Logo } from "@/components/logo";
 import { StatusBadge, type PlotStatus } from "@/components/status-badge";
+import { pageMetadata } from "@/lib/site";
 
-export const metadata: Metadata = {
-  title: "Kawit · Bukti kebun bebas deforestasi untuk lot kopi Eropa",
-  description:
-    "Kawit membantu eksportir kopi kecil membuktikan setiap kebun di balik lot Eropa bebas deforestasi, termasuk kopi naungan di lahan Perhutani.",
-};
+export const metadata: Metadata = pageMetadata(
+  "Kawit · Bukti kebun bebas deforestasi untuk lot kopi Eropa",
+  "Kawit membantu eksportir kopi kecil membuktikan setiap kebun di balik lot Eropa bebas deforestasi, termasuk kopi naungan di lahan Perhutani.",
+);
 
 // Every figure carries its source ID from docs/BUSINESS.md; the links are in the footer.
 const FACTS = [
@@ -117,7 +117,7 @@ export default function Home() {
             </h2>
             <dl className="grid gap-md sm:grid-cols-2 lg:grid-cols-4">
               {FACTS.map((f) => (
-                <div key={f.value} className="flex flex-col gap-xs border-l-2 border-primary pl-md">
+                <div key={f.value} className="flex flex-col gap-xs border-t border-border pt-sm">
                   <dt className="text-metric tabular-nums text-primary">{f.value}</dt>
                   <dd className="text-small">
                     {f.text}{" "}
@@ -140,12 +140,10 @@ export default function Home() {
           <h2 id="cara-kerja-title" className="text-h1">
             Cara kerja
           </h2>
-          <ol className="grid gap-md sm:grid-cols-2 lg:grid-cols-4">
+          <ol className="grid gap-lg sm:grid-cols-2 lg:grid-cols-4">
             {STEPS.map((step, i) => (
-              <li key={step.title} className="flex flex-col gap-sm rounded-lg border border-border bg-surface p-md">
-                <span className="flex size-[32px] items-center justify-center rounded-full bg-primary font-bold text-on-primary tabular-nums">
-                  {i + 1}
-                </span>
+              <li key={step.title} className="flex flex-col gap-xs border-t border-border pt-sm">
+                <span className="text-small font-semibold text-primary tabular-nums">Langkah {i + 1}</span>
                 <h3 className="text-h2">{step.title}</h3>
                 <p className="text-small text-muted">{step.text}</p>
               </li>
@@ -165,17 +163,14 @@ export default function Home() {
                 kopi agroforestri yang sah tetap bisa masuk lot Eropa.
               </p>
             </div>
-            <ul className="flex flex-col gap-sm">
+            <ul className="flex list-disc flex-col gap-sm pl-lg marker:text-status-biru">
               {[
                 "Perjanjian kerja sama LMDH atau izin perhutanan sosial",
                 "Foto sistem agroforestri dari kebun, lengkap dengan lokasi GPS",
                 "Pernyataan tidak ada tegakan yang dibuka setelah 2020",
                 "Keputusan reviewer tercatat di log audit dan ikut masuk dossier",
               ].map((item) => (
-                <li key={item} className="flex items-start gap-sm rounded-md bg-surface p-sm">
-                  <span aria-hidden="true" className="mt-[6px] size-2 shrink-0 rounded-full bg-status-biru" />
-                  {item}
-                </li>
+                <li key={item}>{item}</li>
               ))}
             </ul>
           </div>
@@ -203,7 +198,7 @@ export default function Home() {
         <section className="border-t border-border bg-primary text-on-primary">
           <div className="mx-auto flex w-full max-w-[1120px] flex-col items-start gap-md px-md py-xl sm:flex-row sm:items-center sm:justify-between">
             <p className="text-h1">Coba alur lengkapnya dalam tiga menit.</p>
-            <Link href="/masuk" className="inline-flex min-h-[48px] items-center rounded-md bg-surface px-lg font-semibold text-primary">
+            <Link href="/masuk" className="inline-flex min-h-[48px] items-center rounded-md bg-surface px-lg font-semibold text-primary hover:bg-primary-soft">
               Masuk ke demo
             </Link>
           </div>
