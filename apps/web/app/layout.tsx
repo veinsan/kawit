@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
 import { Noto_Sans_Sundanese } from "next/font/google";
+import { ScrollExperience } from "@/components/scroll-experience";
 import { pageMetadata, SITE_URL } from "@/lib/site";
 import "./globals.css";
 
@@ -23,7 +24,10 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="id" className={`${allo.variable} ${sundanese.variable} h-full antialiased`}>
-      <body className="flex min-h-full flex-col">{children}</body>
+      <body className="flex min-h-full flex-col">
+        {children}
+        <ScrollExperience />
+      </body>
     </html>
   );
 }

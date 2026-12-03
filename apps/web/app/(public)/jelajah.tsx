@@ -11,6 +11,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { BatikCornerRibbons, HeroCrest, MegaMendungWaves } from "@/components/hero-cultural-layers";
 import { ArrowLeftIcon, ArrowRightIcon, CheckIcon } from "@/components/icons";
 import { STATUS_STYLES, StatusBadge, StatusIcon, type PlotStatus } from "@/components/status-badge";
 import { rubberBand, swipeTarget } from "@/lib/carousel";
@@ -35,7 +36,7 @@ const STOPS: Stop[] = [
     name: "Kebun Cibeureum",
     area: "Kertasari",
     status: "HIJAU",
-    image: "/assets/diorama-hijau.webp",
+    image: "/assets/diorama-hijau-cutout.png",
     alt: "Diorama kebun kopi terbuka dengan pondok petani",
     x: "35%",
     y: "60%",
@@ -47,7 +48,7 @@ const STOPS: Stop[] = [
     name: "Kebun Pasir Jambu",
     area: "Ibun",
     status: "KUNING",
-    image: "/assets/diorama-kuning.webp",
+    image: "/assets/diorama-kuning-cutout.png",
     alt: "Diorama kebun kopi di bawah tajuk pohon naungan yang rapat",
     x: "26%",
     y: "41%",
@@ -59,7 +60,7 @@ const STOPS: Stop[] = [
     name: "Kebun Leuweung Malabar",
     area: "Pangalengan",
     status: "BIRU",
-    image: "/assets/diorama-biru.webp",
+    image: "/assets/diorama-biru-cutout.png",
     alt: "Diorama kopi agroforestri di dalam kawasan hutan dengan patok batas",
     x: "42%",
     y: "24%",
@@ -71,7 +72,7 @@ const STOPS: Stop[] = [
     name: "Kebun Cikembang",
     area: "Kertasari",
     status: "MERAH",
-    image: "/assets/diorama-merah.webp",
+    image: "/assets/diorama-merah-cutout.png",
     alt: "Diorama lahan dengan separuh hutan dan separuh bekas tebangan",
     x: "73%",
     y: "70%",
@@ -83,7 +84,7 @@ const STOPS: Stop[] = [
     name: "Lot EU-2026-01",
     area: "Gudang eksportir",
     status: null,
-    image: "/assets/diorama-lot.webp",
+    image: "/assets/diorama-lot-cutout.png",
     alt: "Diorama gudang eksportir dengan tumpukan karung kopi dan kontainer",
     x: "44%",
     y: "73%",
@@ -96,13 +97,64 @@ const STOPS: Stop[] = [
 const LAST = STOPS.length - 1;
 const PLOTS = STOPS.slice(0, LAST);
 const DIVE_MS = 340;
-// Feathers the generated images into the section's mint ground.
-const FEATHER = "[mask-image:radial-gradient(ellipse_at_center,black_60%,transparent_77%)]";
 
-function Pin({ stop, i, seen, onOpen, pinRef }: {
+const ROUTE_COLOR: Record<PlotStatus, string> = {
+  HIJAU: "var(--color-status-hijau)",
+  KUNING: "var(--color-status-kuning)",
+  BIRU: "var(--color-status-biru)",
+  MERAH: "var(--color-status-merah)",
+};
+
+/** Curved cartographic traceability routes connecting each coffee plot to the EU exporter warehouse. */
+function TraceabilityRoutes({ activePin }: { activePin: number | null }) {
+  const lot = STOPS[LAST];
+  const lx = Number.parseFloat(lot.x) * 1.6;
+  const ly = Number.parseFloat(lot.y) * 0.9;
+
+  return (
+    <svg
+      viewBox="0 0 160 90"
+      preserveAspectRatio="xMidYMid meet"
+      aria-hidden="true"
+      className="pointer-events-none absolute inset-0 size-full overflow-visible"
+    >
+      {PLOTS.map((plot, i) => {
+        const px = Number.parseFloat(plot.x) * 1.6;
+        const py = Number.parseFloat(plot.y) * 0.9;
+        const mx = (px + lx) / 2 + (py < ly ? -6 : 6);
+        const my = (py + ly) / 2 - 8;
+        const d = `M ${px} ${py} Q ${mx} ${my} ${lx} ${ly}`;
+        const isMerah = plot.status === "MERAH";
+        const highlighted = activePin === i || (activePin === LAST && !isMerah);
+        const color = plot.status ? ROUTE_COLOR[plot.status] : "var(--color-accent-700)";
+
+        return (
+          <path
+            key={plot.name}
+            d={d}
+            fill="none"
+            stroke={highlighted ? color : "var(--color-accent-700)"}
+            strokeWidth={highlighted ? 2.2 : 1.1}
+            strokeDasharray={isMerah ? "3 4" : "5 4"}
+            strokeLinecap="round"
+            vectorEffect="non-scaling-stroke"
+            className={`transition-opacity duration-300 ${
+              highlighted ? "hero-route-active opacity-90" : activePin !== null ? "opacity-10" : "opacity-22"
+            }`}
+          />
+        );
+      })}
+    </svg>
+  );
+}
+
+function Pin({ stop, i, seen, active, dimmed, onHover, onOpen, pinRef }: {
   stop: Stop;
   i: number;
   seen: boolean;
+  active: boolean;
+  dimmed: boolean;
+  onHover: (hovered: boolean) => void;
   onOpen: () => void;
   pinRef: (el: HTMLButtonElement | null) => void;
 }) {
@@ -112,22 +164,57 @@ function Pin({ stop, i, seen, onOpen, pinRef }: {
       ref={pinRef}
       type="button"
       onClick={onOpen}
+      onMouseEnter={() => onHover(true)}
+      onMouseLeave={() => onHover(false)}
+      onFocus={() => onHover(true)}
+      onBlur={() => onHover(false)}
       aria-label={stop.status ? `Lihat ${stop.name}, status ${stop.status}` : `Lihat ${stop.name}`}
-      className="animate-condense group absolute flex -translate-x-[18px] -translate-y-1/2 items-center gap-1"
+      className={`animate-condense hero-pin-depth group absolute flex items-center gap-2.5 ${
+        active ? "z-20 opacity-100" : dimmed ? "z-10 opacity-65" : "z-10 opacity-100"
+      }`}
       style={{ left: stop.x, top: stop.y, "--i": i } as CSSProperties}
     >
+      <span className="relative flex size-9 items-center justify-center">
+        {active && (
+          <>
+            <span
+              aria-hidden="true"
+              className={`pointer-events-none absolute -inset-1.5 rounded-full border opacity-65 ${style ? `${style.soft} ${style.border}` : "border-accent-700 bg-accent-50"}`}
+            />
+            <span
+              aria-hidden="true"
+              className={`pointer-events-none absolute inset-0 rounded-full border-2 ${style ? style.border : "border-accent-700"} [animation:pulse-ring_1.4s_var(--ease-out-expo)_infinite]`}
+            />
+          </>
+        )}
+        <span
+          className={`liquid glass relative flex size-9 items-center justify-center rounded-full transition-transform duration-200 group-hover:scale-105 group-active:scale-95 ${
+            style ? style.text : "text-accent-700"
+          }`}
+        >
+          {stop.status ? <StatusIcon status={stop.status} size={18} /> : <span className="size-2.5 rotate-45 rounded-[2px] bg-current" />}
+        </span>
+      </span>
       <span
-        className={`liquid glass flex size-9 items-center justify-center rounded-full transition-transform duration-200 group-hover:scale-110 group-active:brightness-95 ${
-          style ? style.text : "text-accent-700"
+        className={`relative z-10 hidden flex-col items-start rounded-xl border bg-background-primary-default/95 px-3 py-1.5 text-left whitespace-nowrap shadow-[0_8px_20px_-8px_rgba(14,31,24,0.28)] transition-[transform,border-color,box-shadow] duration-250 ease-[var(--ease-out-expo)] md:flex ${
+          active
+            ? "translate-x-1 -translate-y-0.5 border-accent-gold/65 shadow-[0_14px_28px_-10px_rgba(14,31,24,0.34)]"
+            : "border-accent-700/15"
         }`}
       >
-        {stop.status ? <StatusIcon status={stop.status} size={18} /> : <span className="size-2.5 rounded-full bg-current" />}
-      </span>
-      <span className="liquid glass-strong hidden items-center gap-1 rounded-full px-2 py-[3px] text-body-2-semibold whitespace-nowrap text-text-primary transition-transform duration-200 group-hover:translate-x-0.5 md:flex">
-        {stop.name}
-        {seen && (
-          <span className="text-accent-700" aria-hidden="true">
-            <CheckIcon size={14} />
+        <span className="flex items-center gap-1.5 text-body-2-semibold text-text-primary">
+          {stop.name}
+          {seen && (
+            <span className="text-accent-700" aria-hidden="true">
+              <CheckIcon size={14} />
+            </span>
+          )}
+        </span>
+        {active && (
+          <span className="text-caption-1-semibold text-text-secondary">
+            {stop.area}
+            {stop.status ? ` · ${stop.status}` : ""}
+            {stop.outcome ? ` · ${stop.outcome}` : ""}
           </span>
         )}
       </span>
@@ -140,20 +227,20 @@ function LotCard({ seen, onOpen }: { seen: number[]; onOpen: () => void }) {
     <button
       type="button"
       onClick={onOpen}
-      className="liquid glass-strong flex items-center gap-2 rounded-3xl p-2 pr-4 text-left transition-transform duration-200 hover:-translate-y-0.5 active:brightness-95"
+      className="flex items-center gap-3 rounded-3xl border border-accent-gold/45 bg-accent-900/88 p-2.5 pr-5 text-left text-text-white shadow-[0_18px_38px_-14px_rgba(4,20,15,0.55),inset_0_1px_0_rgba(255,255,255,0.14)] backdrop-blur-md transition-[transform,background-color,border-color] duration-250 ease-[var(--ease-out-expo)] hover:-translate-y-0.5 hover:border-accent-gold/80 hover:bg-accent-800/95 active:scale-[0.99]"
     >
       <Image src="/assets/step-dossier.webp" alt="" width={48} height={48} className="size-12" />
-      <span className="flex flex-col gap-[6px]">
-        <span className="text-body-2-semibold text-text-primary">Lot EU-2026-01</span>
-        <span className="text-body-2-regular text-text-secondary">
+      <span className="flex flex-col gap-1">
+        <span className="text-body-2-semibold text-text-white">Lot EU-2026-01</span>
+        <span className="text-body-2-regular text-text-white/80">
           {seen.length} dari {PLOTS.length} kebun diperiksa
         </span>
-        <span className="flex gap-[3px]" aria-hidden="true">
+        <span className="flex gap-1" aria-hidden="true">
           {PLOTS.map((p, i) => (
             <span
               key={p.name}
               className={`h-1.5 w-6 rounded-full transition-colors duration-300 ${
-                seen.includes(i) && p.status ? `${STATUS_STYLES[p.status].text} bg-current` : "bg-border"
+                seen.includes(i) && p.status ? `${STATUS_STYLES[p.status].text} bg-current` : "bg-white/25"
               }`}
             />
           ))}
@@ -170,63 +257,77 @@ function Slide({ stop, i, current }: { stop: Stop; i: number; current: boolean }
       aria-roledescription="slide"
       aria-label={`${i + 1} dari ${STOPS.length}`}
       inert={!current}
-      className="grid h-full w-full shrink-0 items-center gap-6 px-4 pt-[136px] pb-[132px] lg:grid-cols-[1.2fr_1fr] lg:gap-10 lg:px-18"
+      className="h-full w-full shrink-0 px-2 pt-[104px] pb-[92px] sm:px-4 lg:pt-[120px] lg:pb-[112px]"
     >
-      <div className="relative mx-auto w-full max-w-[760px]">
-        <Image src={stop.image} alt={stop.alt} width={1200} height={800} loading="eager" draggable={false} className={`h-auto w-full select-none ${FEATHER}`} />
-        {stop.status === "KUNING" && (
-          <figure className="absolute top-[6%] right-[8%] flex flex-col items-center">
-            <div className="liquid glass rounded-full p-[6px]">
-              <div className="relative size-[96px] overflow-hidden rounded-full sm:size-[120px]">
-                <Image src="/assets/lens-satellite.webp" alt="Citra satelit ilustrasi: tajuk pohon naungan menutupi kopi sehingga terbaca hutan" fill sizes="120px" className="scale-110 object-cover" />
+      <div className="mx-auto grid h-full w-full max-w-[1120px] items-start gap-6 lg:grid-cols-[1.2fr_1fr] lg:items-center lg:gap-10">
+        <div className="slide-parallax-visual relative mx-auto w-full max-w-[760px]">
+          <div className="slide-diorama-3d relative w-full">
+            <Image
+              src={stop.image}
+              alt={stop.alt}
+              width={1200}
+              height={800}
+              loading="eager"
+              unoptimized
+              draggable={false}
+              className="h-auto w-full select-none drop-shadow-[0_32px_48px_rgba(4,20,15,0.58)]"
+            />
+            {stop.status === "KUNING" && (
+              <figure className="slide-lens-3d absolute top-[6%] right-[8%] flex flex-col items-center">
+                <div className="liquid glass rounded-full p-1.5">
+                  <div className="relative size-[96px] overflow-hidden rounded-full sm:size-[120px]">
+                    <Image src="/assets/lens-satellite.webp" alt="Citra satelit ilustrasi: tajuk pohon naungan menutupi kopi sehingga terbaca hutan" fill sizes="120px" className="scale-110 object-cover" />
+                  </div>
+                </div>
+                <figcaption className="glass-strong -mt-2 rounded-full px-3 py-1 text-body-2-semibold text-text-primary">
+                  Satelit: hutan? <span className="font-normal text-text-secondary">· Ilustrasi</span>
+                </figcaption>
+              </figure>
+            )}
+          </div>
+        </div>
+        <div className="flex flex-col gap-4 text-text-white">
+          <div className="slide-parallax-head flex flex-col gap-4">
+            <h2 className="text-display-4-semibold uppercase text-text-white">{stop.name}</h2>
+            <p className="-mt-2 text-text-white/70">{stop.area} · Data contoh</p>
+            {stop.status && (
+              <div>
+                <StatusBadge status={stop.status} />
+              </div>
+            )}
+          </div>
+          <dl className="flex flex-col gap-3">
+            <div className="slide-parallax-card-1 flex flex-col gap-1 rounded-2xl border border-white/14 bg-white/[0.08] px-4 py-3 backdrop-blur-md transition-colors duration-200 hover:border-accent-gold/50 hover:bg-white/[0.12]">
+              <dt className="text-body-2-semibold text-accent-200">{stop.status ? "Yang dibaca satelit" : "Aturan lot"}</dt>
+              <dd className="text-text-white/92">{stop.seen}</dd>
+            </div>
+            <div className="slide-parallax-card-2 flex flex-col gap-1 rounded-2xl border border-white/14 bg-white/[0.08] px-4 py-3 backdrop-blur-md transition-colors duration-200 hover:border-accent-gold/50 hover:bg-white/[0.12]">
+              <dt className="text-body-2-semibold text-accent-200">Yang dilakukan Kawit</dt>
+              <dd className="text-text-white/92">{stop.action}</dd>
+            </div>
+          </dl>
+          {!stop.status && (
+            <div className="slide-parallax-card-2 flex flex-col gap-4">
+              <ul className="flex flex-col gap-2">
+                {PLOTS.map((p) => (
+                  <li key={p.name} className="grid grid-cols-[88px_1fr_auto] items-center gap-2 text-body-2-regular">
+                    <span className="justify-self-start">{p.status && <StatusBadge status={p.status} />}</span>
+                    <span className="font-medium text-text-white">{p.name}</span>
+                    <span className="text-right text-text-white/70">{p.outcome}</span>
+                  </li>
+                ))}
+              </ul>
+              <div className="flex flex-wrap gap-2">
+                <a href="#demo" className={buttonClass("primary", "medium", "gap-2 px-4")}>
+                  Coba sebagai eksportir <ArrowRightIcon size={18} />
+                </a>
+                <Link href="/l/contoh" className={buttonClass("secondary", "medium", "px-4")}>
+                  Lihat halaman pembeli
+                </Link>
               </div>
             </div>
-            <figcaption className="glass-strong -mt-2 rounded-full px-2 py-[2px] text-body-2-semibold text-text-primary">
-              Satelit: hutan? <span className="font-normal text-text-secondary">· Ilustrasi</span>
-            </figcaption>
-          </figure>
-        )}
-      </div>
-      <div className="flex flex-col gap-4">
-        <h2 className="text-display-4-semibold uppercase">{stop.name}</h2>
-        <p className="-mt-2 text-text-secondary">{stop.area} · Data contoh</p>
-        {stop.status && (
-          <div>
-            <StatusBadge status={stop.status} />
-          </div>
-        )}
-        <dl className="flex flex-col gap-2">
-          <div className="glass rounded-xl p-2">
-            <dt className="text-body-2-semibold text-text-secondary">{stop.status ? "Yang dibaca satelit" : "Aturan lot"}</dt>
-            <dd>{stop.seen}</dd>
-          </div>
-          <div className="glass rounded-xl p-2">
-            <dt className="text-body-2-semibold text-text-secondary">Yang dilakukan Kawit</dt>
-            <dd>{stop.action}</dd>
-          </div>
-        </dl>
-        {!stop.status && (
-          <>
-            <ul className="flex flex-col gap-1">
-              {PLOTS.map((p) => (
-                <li key={p.name} className="flex items-center justify-between gap-2 text-body-2-regular">
-                  <span className="flex items-center gap-2">
-                    {p.status && <StatusBadge status={p.status} />} {p.name}
-                  </span>
-                  <span className="text-text-secondary">{p.outcome}</span>
-                </li>
-              ))}
-            </ul>
-            <div className="flex flex-wrap gap-2">
-              <a href="#demo" className={buttonClass("primary")}>
-                Coba sebagai eksportir <ArrowRightIcon size={18} />
-              </a>
-              <Link href="/l/contoh" className={buttonClass("secondary")}>
-                Lihat halaman pembeli
-              </Link>
-            </div>
-          </>
-        )}
+          )}
+        </div>
       </div>
     </div>
   );
@@ -239,12 +340,15 @@ export function Jelajah() {
   const [seen, setSeen] = useState<number[]>([]);
   const [diving, setDiving] = useState<number | null>(null);
   const [returned, setReturned] = useState(false);
+  const [activePin, setActivePin] = useState<number | null>(null);
   const [drag, setDrag] = useState(0);
   const [dragging, setDragging] = useState(false);
   const pins = useRef<(HTMLButtonElement | null)[]>([]);
   const carousel = useRef<HTMLDivElement>(null);
+  const heroRef = useRef<HTMLElement>(null);
   const parallax = useRef<HTMLDivElement>(null);
   const pointer = useRef({ id: -1, x: 0, prevX: 0, prevT: 0, velocity: 0, moved: false });
+  const gimbal = useRef({ tx: 0, ty: 0, cx: 0, cy: 0, raf: 0 });
 
   function go(i: number) {
     const next = Math.max(0, Math.min(LAST, i));
@@ -330,54 +434,98 @@ export function Jelajah() {
     }
   }
 
-  function onMapPointerMove(e: PointerEvent<HTMLDivElement>) {
+  // Smooth inertial 3D gimbal loop: interpolates pointer target into --px/--py at 60fps.
+  useEffect(() => {
+    const g = gimbal.current;
+    return () => {
+      if (g.raf) window.cancelAnimationFrame(g.raf);
+    };
+  }, []);
+
+  function kickGimbal() {
+    const g = gimbal.current;
+    if (g.raf) return;
+    const step = () => {
+      g.cx += (g.tx - g.cx) * 0.09;
+      g.cy += (g.ty - g.cy) * 0.09;
+
+      const sx = g.cx.toFixed(4);
+      const sy = g.cy.toFixed(4);
+      heroRef.current?.style.setProperty("--px", sx);
+      heroRef.current?.style.setProperty("--py", sy);
+      parallax.current?.style.setProperty("--px", sx);
+      parallax.current?.style.setProperty("--py", sy);
+      parallax.current?.style.setProperty("--mx", `${((g.cx + 0.5) * 100).toFixed(1)}%`);
+      parallax.current?.style.setProperty("--my", `${((g.cy + 0.5) * 100).toFixed(1)}%`);
+
+      if (Math.abs(g.tx - g.cx) > 0.0008 || Math.abs(g.ty - g.cy) > 0.0008) {
+        g.raf = window.requestAnimationFrame(step);
+      } else {
+        g.cx = g.tx;
+        g.cy = g.ty;
+        g.raf = 0;
+      }
+    };
+    g.raf = window.requestAnimationFrame(step);
+  }
+
+  function onHeroPointerMove(e: PointerEvent<HTMLElement>) {
     const box = e.currentTarget.getBoundingClientRect();
-    parallax.current?.style.setProperty("--px", String((e.clientX - box.left) / box.width - 0.5));
-    parallax.current?.style.setProperty("--py", String((e.clientY - box.top) / box.height - 0.5));
+    gimbal.current.tx = (e.clientX - box.left) / box.width - 0.5;
+    gimbal.current.ty = (e.clientY - box.top) / box.height - 0.5;
+    kickGimbal();
+  }
+
+  function onHeroPointerLeave() {
+    gimbal.current.tx = 0;
+    gimbal.current.ty = 0;
+    kickGimbal();
+    setActivePin(null);
   }
 
   const focus = STOPS[diving ?? index];
 
   return (
     <section
+      ref={heroRef}
       aria-labelledby="hero-title"
       onKeyDown={onKeyDown}
-      className="relative isolate flex min-h-[640px] flex-col lg:min-h-[760px] overflow-hidden bg-[linear-gradient(180deg,var(--color-mist)_0%,#DCF0E8_55%,var(--color-background)_100%)] lg:h-[min(100svh,980px)]"
+      onPointerMove={onHeroPointerMove}
+      onPointerLeave={onHeroPointerLeave}
+      className="relative isolate flex min-h-[700px] flex-col overflow-hidden bg-[linear-gradient(180deg,var(--color-accent-950)_0%,var(--color-accent-900)_44%,var(--color-accent-800)_68%,rgb(11_45_35_/_0.72)_78%,rgb(15_59_46_/_0.36)_87%,rgb(15_59_46_/_0.1)_94%,transparent_100%)] lg:h-[min(100dvh,980px)] lg:min-h-[760px]"
     >
+      {/* Layer 0: Deep Priangan topographic contours, emerald/gold glow & aksara watermark. */}
+      <MegaMendungWaves />
+
+      {/* Layer 5: Foreground sweeping Batik Kawung corner ribbons, coffee leaves & compass. */}
+      {!open && <BatikCornerRibbons />}
+
       {/* Clouds part once on load. */}
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-20 overflow-hidden">
-        <span className="absolute top-[10%] -left-[15%] h-[90%] w-[75%] -translate-x-[75%] rounded-full bg-background-primary-default/90 opacity-0 blur-3xl [animation:part-left_1700ms_var(--ease-out-expo)_200ms_both]" />
-        <span className="absolute top-[5%] -right-[15%] h-[95%] w-[75%] translate-x-[75%] rounded-full bg-background-primary-default/90 opacity-0 blur-3xl [animation:part-right_1700ms_var(--ease-out-expo)_200ms_both]" />
+        <span className="absolute top-[10%] -left-[15%] h-[90%] w-[75%] -translate-x-[75%] rounded-full bg-accent-950/80 opacity-0 blur-3xl [animation:part-left_1700ms_var(--ease-out-expo)_200ms_both]" />
+        <span className="absolute top-[5%] -right-[15%] h-[95%] w-[75%] translate-x-[75%] rounded-full bg-accent-950/80 opacity-0 blur-3xl [animation:part-right_1700ms_var(--ease-out-expo)_200ms_both]" />
       </div>
 
       {!open && (
-        <div className="relative flex flex-1 flex-col items-center px-4 pt-[116px] sm:pt-[128px]">
-          {/* Parallax: the copy lifts away faster than the map, which trails behind it. */}
-          <div className="parallax-hero flex flex-col items-center [--depth:-70px]">
-          <h1 id="hero-title" className="animate-rise text-center text-display-4-semibold text-text-primary md:text-display-2-semibold">
-            Setiap biji punya asal-usulnya.
-          </h1>
-          <p className="animate-rise mt-2 max-w-[60ch] text-center text-headline-regular text-text-primary/80 [--i:1]">
-            Kawit membantu eksportir kopi kecil di Kabupaten Bandung membuktikan setiap kebun di balik lot Eropa bebas deforestasi.
-            Pilih kebun di peta untuk melihat caranya.
-          </p>
-          <div className="animate-rise mt-4 flex flex-wrap justify-center gap-2 [--i:2]">
-            <Link href="/masuk" className={buttonClass("primary", "medium", "h-12 px-6")}>
-              Masuk <ArrowRightIcon size={18} />
-            </Link>
-            <button type="button" onClick={() => openStop(0)} className={buttonClass("secondary", "medium", "h-12 px-6")}>
-              Mulai jelajah
-            </button>
-          </div>
+        <div className="relative flex flex-1 flex-col items-center px-4 pt-[86px] sm:pt-[94px]">
+          {/* Layer 2: Kawung crest, headline & concise lead rising upward on scroll. */}
+          <div className="hero-layer-copy relative z-10 flex flex-col items-center">
+            <HeroCrest />
+            <h1 id="hero-title" className="animate-rise text-center text-balance text-display-4-semibold text-text-white md:text-display-2-semibold">
+              Setiap biji punya asal-usulnya.
+            </h1>
+            <p className="animate-rise mt-1.5 max-w-[54ch] text-center text-balance text-headline-regular text-text-white/75 [--i:1]">
+              Pilih kebun di dataran tinggi Kabupaten Bandung untuk melihat bagaimana Kawit membuktikan lot kopi Eropa bebas deforestasi.
+            </p>
           </div>
 
-          <div className="parallax-hero flex w-full justify-center [--depth:110px]">
+          {/* Layer 3 & 4: Illustrated 3D highland map + floating pins. */}
+          <div className="hero-layer-stage flex w-full flex-1 items-center justify-center">
           <div
-            onPointerMove={onMapPointerMove}
-            className="relative mt-2 aspect-[16/9] w-[min(140%,1120px,calc((100svh_-_390px)*1.7778))] min-w-[480px] max-sm:mt-4"
+            className="relative aspect-[16/9] w-[min(126%,1220px,calc((100dvh_-_210px)*1.7778))] min-w-[380px] sm:min-w-[580px]"
             style={
               diving !== null
-                ? { transformOrigin: `${focus.x} ${focus.y}`, transform: "scale(1.7)", opacity: 0, filter: "blur(6px)", transition: `transform ${DIVE_MS}ms ease-in, opacity ${DIVE_MS}ms ease-in, filter ${DIVE_MS}ms ease-in` }
+                ? { transformOrigin: `${focus.x} ${focus.y}`, transform: "scale(1.7)", opacity: 0, filter: "blur(6px)", transition: `transform ${DIVE_MS}ms var(--ease-out-expo), opacity ${DIVE_MS}ms var(--ease-out-expo), filter ${DIVE_MS}ms var(--ease-out-expo)` }
                 : returned
                   ? { transformOrigin: `${focus.x} ${focus.y}`, animation: "map-return 520ms var(--ease-out-expo) both" }
                   : undefined
@@ -385,20 +533,32 @@ export function Jelajah() {
           >
             <div ref={parallax} className="parallax absolute inset-0">
               <Image
-                src="/assets/jelajah-map.webp"
-                alt="Peta ilustrasi dataran tinggi Kabupaten Bandung: gunung, kebun kopi bernaungan, danau, dan desa"
+                src="/assets/jelajah-map-cutout.png"
+                alt="Peta ilustrasi 3D dataran tinggi Kabupaten Bandung: gunung, kebun kopi bernaungan, danau, dan desa"
                 fill
                 priority
+                unoptimized
                 draggable={false}
-                sizes="(min-width: 1120px) 1120px, 100vw"
-                className={`animate-unveil object-contain select-none ${FEATHER}`}
+                className="animate-unveil object-contain select-none drop-shadow-[0_34px_52px_rgba(4,20,15,0.62)]"
               />
+              {/* Subtle pointer-following highland daylight sheen */}
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 opacity-45 [mask-image:radial-gradient(ellipse_at_center,black_48%,transparent_72%)]"
+                style={{
+                  background: "radial-gradient(380px circle at var(--mx, 50%) var(--my, 45%), rgb(255 255 255 / 0.22), transparent 70%)",
+                }}
+              />
+              <TraceabilityRoutes activePin={activePin} />
               {STOPS.map((stop, i) => (
                 <Pin
                   key={stop.name}
                   stop={stop}
                   i={i}
                   seen={seen.includes(i)}
+                  active={activePin === i}
+                  dimmed={activePin !== null && activePin !== i}
+                  onHover={(hovered) => setActivePin(hovered ? i : (cur) => (cur === i ? null : cur))}
                   onOpen={() => openStop(i)}
                   pinRef={(el) => {
                     pins.current[i] = el;
@@ -408,7 +568,11 @@ export function Jelajah() {
             </div>
           </div>
           </div>
-          <p className="mt-1 text-center text-body-2-regular text-text-secondary">Ilustrasi · Data contoh · Ketuk pin untuk melihat kebun</p>
+          <p className="relative z-10 pb-3 text-center text-body-2-regular text-accent-900/75 lg:pb-6">
+            {activePin !== null
+              ? `${STOPS[activePin].name} · ${STOPS[activePin].area} · Ketuk untuk membuka`
+              : "Arahkan kursor untuk parallax · Ketuk pin untuk menjelajah · Data contoh"}
+          </p>
         </div>
       )}
 
@@ -438,33 +602,39 @@ export function Jelajah() {
             ))}
           </div>
 
-          <button type="button" onClick={backToMap} className={buttonClass("secondary", "medium", "absolute top-[92px] left-4 z-10 sm:top-[104px]")}>
-            <ArrowLeftIcon size={18} /> Peta kebun
-          </button>
-
-          <div className="liquid glass-strong absolute bottom-6 left-1/2 z-10 flex -translate-x-1/2 items-center gap-1 rounded-full p-1">
-            <button type="button" onClick={() => go(index - 1)} disabled={index === 0} aria-label="Sebelumnya" className={buttonClass("ghost", "medium", "h-11 w-11 px-0")}>
-              <ArrowLeftIcon size={18} />
-            </button>
-            {STOPS.map((stop, i) => (
-              <button
-                key={stop.name}
-                type="button"
-                onClick={() => go(i)}
-                aria-label={stop.name}
-                aria-current={i === index ? "step" : undefined}
-                className="flex size-6 items-center justify-center"
-              >
-                <span
-                  className={`block h-2 rounded-full transition-[width,background-color] duration-300 ${
-                    i === index ? "w-5 bg-accent-700" : "w-2 bg-ink/25"
-                  }`}
-                />
+          <div className="pointer-events-none absolute inset-x-0 top-[92px] z-10 px-2 sm:top-[104px] sm:px-4">
+            <div className="mx-auto w-full max-w-[1120px]">
+              <button type="button" onClick={backToMap} className={buttonClass("secondary", "medium", "hero-wing-left pointer-events-auto gap-2 rounded-full px-4")}>
+                <ArrowLeftIcon size={18} /> Peta kebun
               </button>
-            ))}
-            <button type="button" onClick={() => go(index + 1)} disabled={index === LAST} aria-label="Berikutnya" className={buttonClass("ghost", "medium", "h-11 w-11 px-0")}>
-              <ArrowRightIcon size={18} />
-            </button>
+            </div>
+          </div>
+
+          <div className="pointer-events-none absolute inset-x-0 bottom-[30px] z-10 flex justify-center">
+            <div className="slide-parallax-controls pointer-events-auto flex items-center gap-1 rounded-full border border-accent-gold/45 bg-accent-900/88 p-1 shadow-[0_18px_38px_-14px_rgba(4,20,15,0.55)] backdrop-blur-md">
+              <button type="button" onClick={() => go(index - 1)} disabled={index === 0} aria-label="Sebelumnya" className={buttonClass("ghost", "medium", "h-11 w-11 rounded-full border-white/15 bg-white/10 px-0 text-text-white hover:border-accent-gold/65 hover:bg-white/20 disabled:opacity-35")}>
+                <ArrowLeftIcon size={18} />
+              </button>
+              {STOPS.map((stop, i) => (
+                <button
+                  key={stop.name}
+                  type="button"
+                  onClick={() => go(i)}
+                  aria-label={stop.name}
+                  aria-current={i === index ? "step" : undefined}
+                  className="flex size-6 items-center justify-center"
+                >
+                  <span
+                    className={`block h-2 rounded-full transition-[width,background-color] duration-300 ${
+                      i === index ? "w-5 bg-accent-gold" : "w-2 bg-white/35"
+                    }`}
+                  />
+                </button>
+              ))}
+              <button type="button" onClick={() => go(index + 1)} disabled={index === LAST} aria-label="Berikutnya" className={buttonClass("ghost", "medium", "h-11 w-11 rounded-full border-white/15 bg-white/10 px-0 text-text-white hover:border-accent-gold/65 hover:bg-white/20 disabled:opacity-35")}>
+                <ArrowRightIcon size={18} />
+              </button>
+            </div>
           </div>
           <p className="sr-only" aria-live="polite">
             {`${index + 1} dari ${STOPS.length}: ${STOPS[index].name}`}
@@ -472,8 +642,22 @@ export function Jelajah() {
         </div>
       )}
 
-      <div className="z-10 flex justify-center px-4 pb-6 lg:absolute lg:bottom-6 lg:left-4 lg:p-0">
-        <LotCard seen={seen} onOpen={() => openStop(LAST)} />
+      <div className="z-20 flex flex-wrap items-center justify-center gap-3 px-4 pb-6 lg:pointer-events-none lg:absolute lg:inset-x-0 lg:bottom-6 lg:block lg:px-4 lg:pb-0">
+        <div className="flex flex-wrap items-center justify-center gap-3 lg:mx-auto lg:w-full lg:max-w-[1120px] lg:justify-between">
+          <div className="hero-wing-left lg:pointer-events-auto">
+            <LotCard seen={seen} onOpen={() => openStop(LAST)} />
+          </div>
+          {!open && (
+            <div className="hero-wing-right flex items-center gap-2 lg:pointer-events-auto">
+              <button type="button" onClick={() => openStop(0)} className={buttonClass("secondary", "medium", "h-11 rounded-full px-5 shadow-md")}>
+                Mulai jelajah
+              </button>
+              <Link href="/masuk" className={buttonClass("primary", "medium", "h-11 gap-2 rounded-full px-5 shadow-md")}>
+                Masuk <ArrowRightIcon size={18} />
+              </Link>
+            </div>
+          )}
+        </div>
       </div>
     </section>
   );

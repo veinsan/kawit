@@ -6,7 +6,7 @@ type ButtonSize = keyof typeof buttonStyles.size;
 
 /** BoardUI's button classes for elements that cannot be a <Button>: Next links, file labels. */
 export function buttonClass(variant: ButtonVariant = "primary", size: ButtonSize = "medium", extra?: string): string {
-  return cx(buttonStyles.base, buttonStyles.size[size], buttonStyles.variant[variant], extra);
+  return cx(buttonStyles.base, buttonStyles.size[size], "gap-1.5 px-3", buttonStyles.variant[variant], extra);
 }
 
 /** BoardUI's input shell (components/base/input) for native controls in server-action forms,

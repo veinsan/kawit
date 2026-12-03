@@ -1,14 +1,17 @@
 import Link from "next/link";
 import { Suspense } from "react";
+import { ArrowRightIcon, MapIcon, PlusIcon } from "@/components/icons";
+import { KawungDivider } from "@/components/kawung-ornament";
 import { StatusBadge, type PlotStatus } from "@/components/status-badge";
 import { formatKg } from "@/lib/format";
 import { referenceUrls } from "@/lib/reference";
+import { buttonClass } from "@/lib/ui";
 import { blockedLots, exporterProfile, farmersWithoutConsent, kpis } from "./data";
 import { MiniMap } from "./mini-map";
 import { plotFeatures } from "./peta/data";
 import { reviewQueue } from "./review/data";
 
-const card = "flex flex-col gap-2 card p-4";
+const card = "flex flex-col gap-3 card p-5";
 const STATUSES: PlotStatus[] = ["HIJAU", "KUNING", "MERAH", "BIRU"];
 
 function percent(part: number, whole: number): string {
@@ -18,13 +21,46 @@ function percent(part: number, whole: number): string {
 async function Header() {
   const exporter = await exporterProfile();
   return (
-    <div className="flex flex-col gap-1">
-      <h1 className="text-title-1-semibold">Dasbor</h1>
-      <p className="text-text-secondary">
-        {exporter?.name}
-        {exporter?.isDemo && <span className="ml-2 rounded-full bg-accent-50 px-2 text-body-2-semibold text-accent-700">Data contoh</span>}
-      </p>
-    </div>
+    <header className="relative isolate flex flex-wrap items-center justify-between gap-4 overflow-hidden rounded-3xl border border-accent-gold/30 bg-gradient-to-r from-accent-900 via-accent-800 to-accent-700 px-6 py-5 text-text-white shadow-[0_20px_50px_-24px_rgba(4,20,15,0.5)]">
+      {/* Subtle topographic contours & aksara watermark matching landing page */}
+      <svg
+        aria-hidden="true"
+        viewBox="0 0 960 180"
+        fill="none"
+        preserveAspectRatio="xMidYMid slice"
+        className="pointer-events-none absolute inset-0 -z-10 size-full opacity-35"
+      >
+        <path d="M-20 140C180 85 380 120 600 75C760 42 870 60 980 20" stroke="#8FB5A0" strokeWidth="1" opacity="0.4" />
+        <path d="M-20 170C200 120 400 150 620 105C780 72 890 90 980 55" stroke="#B8892B" strokeWidth="1" opacity="0.32" />
+      </svg>
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute right-6 -bottom-4 -z-10 hidden font-[family-name:var(--font-aksara)] text-[96px] leading-none text-accent-gold/[0.08] select-none sm:block"
+      >
+        ᮊᮝᮤᮒ᮪
+      </span>
+
+      <div className="flex flex-col gap-1">
+        <div className="flex flex-wrap items-center gap-2.5">
+          <h1 className="text-title-1-semibold text-text-white">Dasbor</h1>
+          {exporter?.isDemo && (
+            <span className="rounded-full border border-accent-gold/45 bg-white/10 px-2.5 py-0.5 text-caption-1-semibold text-accent-200 backdrop-blur-xs">
+              Data contoh
+            </span>
+          )}
+        </div>
+        <p className="text-body-regular text-text-white/75">{exporter?.name}</p>
+      </div>
+
+      <div className="flex flex-wrap items-center gap-2">
+        <Link href="/eksportir/peta" className={buttonClass("secondary", "medium", "rounded-full px-4")}>
+          <MapIcon size={16} /> Peta Risiko
+        </Link>
+        <Link href="/eksportir/kebun/baru" className={buttonClass("primary", "medium", "rounded-full px-4")}>
+          <PlusIcon size={16} /> Tambah Kebun
+        </Link>
+      </div>
+    </header>
   );
 }
 
@@ -40,9 +76,9 @@ async function KpiCards() {
   return (
     <dl className="grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-5">
       {cards.map((c) => (
-        <div key={c.label} className={card}>
+        <div key={c.label} className="card kawung-pattern flex flex-col gap-1.5 p-5">
           <dt className="text-body-2-regular text-text-secondary">{c.label}</dt>
-          <dd className="text-title-1-semibold tabular-nums">{c.value}</dd>
+          <dd className="text-title-1-semibold tabular-nums text-accent-700">{c.value}</dd>
           <dd className="text-body-2-regular text-text-secondary">{c.note}</dd>
         </div>
       ))}
@@ -57,11 +93,13 @@ async function Overview() {
     <section className={card}>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="text-title-3-semibold">Peta kebun</h2>
-        <Link href="/eksportir/peta" className="text-body-2-semibold text-accent-700 underline">
-          Buka peta risiko
+        <Link href="/eksportir/peta" className="inline-flex items-center gap-1 text-body-2-semibold text-accent-700 underline">
+          Buka peta risiko <ArrowRightIcon size={15} />
         </Link>
       </div>
-      <MiniMap references={references} points={plots.points} />
+      <div className="overflow-hidden rounded-2xl border border-separator-border">
+        <MiniMap references={references} points={plots.points} />
+      </div>
       <ul className="flex flex-wrap gap-2">
         {counts.map(([status, n]) => (
           <li key={status} className="flex items-center gap-1 text-body-2-regular">
@@ -86,7 +124,7 @@ async function TaskQueue() {
       ) : (
         <ul className="flex flex-col divide-y divide-separator-border text-body-2-regular">
           {open.map((q) => (
-            <li key={q.id} className="flex items-center justify-between gap-2 py-1">
+            <li key={q.id} className="-mx-2 flex items-center justify-between gap-2 rounded-xl px-2 py-2 transition-colors duration-150 hover:bg-accent-50/55">
               <Link href={`/eksportir/review/${q.id}`} className="font-semibold text-accent-700 underline">
                 {q.label}
               </Link>
@@ -164,6 +202,7 @@ export default function DasborPage() {
           </Suspense>
         </div>
       </div>
+      <KawungDivider className="pt-2" />
       <p className="text-body-2-regular text-text-secondary">Kawit menyiapkan bukti. Keputusan kepatuhan EUDR ada di operator UE.</p>
     </section>
   );

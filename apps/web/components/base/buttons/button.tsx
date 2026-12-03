@@ -116,9 +116,13 @@ const styles = sortCx({
 
   variant: {
     primary: [
-      "bg-button-primary text-text-white shadow-xs",
-      "disabled:text-button-primary-disabled-foreground disabled:shadow-none",
-      "aria-disabled:text-button-primary-disabled-foreground aria-disabled:shadow-none",
+      "bg-gradient-to-b from-accent-700 to-accent-800 text-text-white",
+      "border border-accent-gold/40 shadow-[0_10px_24px_-12px_rgba(4,20,15,0.55),inset_0_1px_0_rgba(255,255,255,0.16)]",
+      "transition-[transform,border-color,box-shadow,background-color] duration-200 ease-[var(--ease-out-expo)]",
+      "hover:-translate-y-0.5 hover:from-accent-600 hover:to-accent-700 hover:border-accent-gold/75 hover:shadow-[0_14px_28px_-12px_rgba(4,20,15,0.6),0_0_0_1px_rgba(184,137,43,0.22)]",
+      "active:translate-y-0 active:from-accent-800 active:to-accent-900",
+      "disabled:border-transparent disabled:bg-none disabled:bg-button-primary disabled:text-button-primary-disabled-foreground disabled:shadow-none disabled:hover:translate-y-0",
+      "aria-disabled:border-transparent aria-disabled:bg-none aria-disabled:bg-button-primary aria-disabled:text-button-primary-disabled-foreground aria-disabled:shadow-none aria-disabled:hover:translate-y-0",
     ].join(" "),
     danger: [
       "bg-button-danger text-text-white shadow-xs",
@@ -126,18 +130,20 @@ const styles = sortCx({
       "aria-disabled:text-foreground-disabled-danger aria-disabled:shadow-none",
     ].join(" "),
     secondary: [
-      "bg-background-primary-default text-text-primary",
-      "border border-border-button-default shadow-xs",
-      "hover:bg-background-primary-hover  hover:border-border-button-hover",
-      "active:bg-background-primary-active active:border-border-button-active",
-      "disabled:bg-background-primary-disabled disabled:border-border-button-default disabled:text-text-tertiary disabled:shadow-none",
-      "aria-disabled:bg-background-primary-disabled aria-disabled:border-border-button-default aria-disabled:text-text-tertiary aria-disabled:shadow-none",
+      "bg-background-primary-default/95 text-text-primary backdrop-blur-md",
+      "border border-accent-700/15 shadow-[0_8px_20px_-10px_rgba(14,31,24,0.22),inset_0_1px_0_rgba(255,255,255,0.9)]",
+      "transition-[transform,border-color,box-shadow,background-color] duration-200 ease-[var(--ease-out-expo)]",
+      "hover:-translate-y-0.5 hover:bg-background-primary-default hover:border-accent-gold/65 hover:shadow-[0_14px_28px_-12px_rgba(14,31,24,0.28)]",
+      "active:translate-y-0 active:bg-background-primary-active active:border-accent-gold/80",
+      "disabled:bg-background-primary-disabled disabled:border-border-button-default disabled:text-text-tertiary disabled:shadow-none disabled:hover:translate-y-0",
+      "aria-disabled:bg-background-primary-disabled aria-disabled:border-border-button-default aria-disabled:text-text-tertiary aria-disabled:shadow-none aria-disabled:hover:translate-y-0",
     ].join(" "),
     ghost: [
-      "bg-button-ghost-background text-button-ghost-foreground",
-      "hover:bg-button-ghost-hover active:bg-button-ghost-active",
-      "disabled:bg-button-ghost-disabled disabled:text-button-ghost-disabled-foreground disabled:shadow-none",
-      "aria-disabled:bg-button-ghost-disabled aria-disabled:text-button-ghost-disabled-foreground aria-disabled:shadow-none",
+      "bg-accent-100/80 text-accent-700 border border-accent-700/10",
+      "transition-[transform,border-color,background-color] duration-200 ease-[var(--ease-out-expo)]",
+      "hover:bg-accent-100 hover:border-accent-gold/55 active:bg-accent-200",
+      "disabled:border-transparent disabled:bg-button-ghost-disabled disabled:text-button-ghost-disabled-foreground disabled:shadow-none",
+      "aria-disabled:border-transparent aria-disabled:bg-button-ghost-disabled aria-disabled:text-button-ghost-disabled-foreground aria-disabled:shadow-none",
     ].join(" "),
   },
 });

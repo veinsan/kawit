@@ -11,7 +11,7 @@ import { buttonClass } from "@/lib/ui";
 async function PlainMessage({ requestId }: { requestId: string }) {
   const plain = await aiText(`/ai/farmer-message/${requestId}`);
   if (!plain) return null;
-  return <p className="rounded-3xl bg-background-secondary-default p-2">{plain.text}</p>;
+  return <p className="rounded-2xl border border-accent-700/10 bg-accent-50/70 p-4">{plain.text}</p>;
 }
 
 async function Requests() {
@@ -51,7 +51,16 @@ async function Requests() {
 export default function PesanPage() {
   return (
     <section className="flex flex-col gap-6">
-      <h1 className="text-title-1-bold">Pesan</h1>
+      <header className="relative isolate flex flex-col gap-1 overflow-hidden rounded-3xl border border-accent-gold/30 bg-gradient-to-br from-accent-900 via-accent-800 to-accent-700 p-6 text-text-white shadow-[0_20px_50px_-24px_rgba(4,20,15,0.5)]">
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute right-4 -bottom-4 -z-10 font-[family-name:var(--font-aksara)] text-[80px] leading-none text-accent-gold/[0.09] select-none"
+        >
+          ᮊᮝᮤᮒ᮪
+        </span>
+        <h1 className="text-title-1-bold text-text-white">Pesan</h1>
+        <p className="text-text-white/80">Permintaan bukti dan kabar terbaru dari eksportir.</p>
+      </header>
       {/* RLS limits Realtime to this farmer's own requests. */}
       <LiveRefresh channel="farmer-requests" sources={[{ table: "evidence_requests" }]} notice="Ada pesan baru dari eksportir." />
       <Suspense fallback={<p className="text-text-secondary">Memuat pesan...</p>}>

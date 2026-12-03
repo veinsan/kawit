@@ -37,6 +37,7 @@ const twMerge = extendTailwindMerge({
   extend: {
     classGroups: {
       "font-size": [{ text: TEXT_STYLE_SUFFIXES }],
+      rounded: [{ rounded: ["2lg"] }],
     },
   },
 });

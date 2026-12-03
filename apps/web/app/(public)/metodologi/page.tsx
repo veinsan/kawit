@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
+import { KawungDivider } from "@/components/kawung-ornament";
 import { Logo } from "@/components/logo";
 import { StatusBadge, type PlotStatus } from "@/components/status-badge";
 import { formatHa } from "@/lib/format";
@@ -40,7 +41,7 @@ type Methodology = {
 };
 
 const pct = (share: string | number) => `${(Number(share) * 100).toLocaleString("id-ID", { maximumFractionDigits: 2 })}%`;
-const card = "flex flex-col gap-2 card p-4";
+const card = "flex flex-col gap-3 card p-6";
 const STATUSES: PlotStatus[] = ["HIJAU", "KUNING", "MERAH", "BIRU"];
 
 async function Content() {
@@ -53,7 +54,7 @@ async function Content() {
 
   return (
     <>
-      <section className={card} aria-labelledby="aturan">
+      <section data-parallax="12" className={card} aria-labelledby="aturan">
         <h2 id="aturan" className="text-title-3-semibold">
           Cara status dihitung
         </h2>
@@ -85,7 +86,7 @@ async function Content() {
         </p>
       </section>
 
-      <section className={card} aria-labelledby="evaluasi">
+      <section data-parallax="16" className={card} aria-labelledby="evaluasi">
         <h2 id="evaluasi" className="text-title-3-semibold">
           Angka evaluasi
         </h2>
@@ -154,7 +155,7 @@ async function Content() {
       </section>
 
       {m.ai_evaluation && (
-        <section className={card} aria-labelledby="evaluasi-ai">
+        <section data-parallax="18" className={card} aria-labelledby="evaluasi-ai">
           <h2 id="evaluasi-ai" className="text-title-3-semibold">
             Evaluasi AI
           </h2>
@@ -162,7 +163,7 @@ async function Content() {
         </section>
       )}
 
-      <section className={card} aria-labelledby="sumber">
+      <section data-parallax="14" className={card} aria-labelledby="sumber">
         <h2 id="sumber" className="text-title-3-semibold">
           Sumber data
         </h2>
@@ -182,7 +183,7 @@ async function Content() {
         </p>
       </section>
 
-      <section className={card} aria-labelledby="batasan">
+      <section data-parallax="16" className={card} aria-labelledby="batasan">
         <h2 id="batasan" className="text-title-3-semibold">
           Batasan data
         </h2>
@@ -199,16 +200,16 @@ async function Content() {
 export default function MetodologiPage() {
   return (
     <div className="mx-auto flex w-full max-w-[880px] flex-col gap-6 px-4 py-6">
-      <header className="liquid glass sticky top-2 z-30 flex items-center justify-between gap-4 rounded-full py-1 pr-1 pl-4">
+      <header className="liquid glass kawung-nav sticky top-2 z-30 flex items-center justify-between gap-4 rounded-full py-1 pr-1 pl-4">
         <Link href="/" aria-label="Beranda Kawit">
           <Logo />
         </Link>
-        <Link href="/masuk" className={buttonClass("primary")}>
+        <Link href="/masuk" className={buttonClass("primary", "medium", "rounded-full px-4")}>
           Masuk
         </Link>
       </header>
       <main className="flex flex-col gap-6">
-        <div className="flex flex-col gap-1">
+        <div data-parallax="-12" className="flex flex-col gap-1">
           <h1 className="text-display-4-semibold">Metodologi</h1>
           <p className="text-text-secondary">
             Cara Kawit menghitung status kebun, data yang dipakai, apa yang tidak bisa dibuktikan data itu, dan angka evaluasinya.
@@ -217,6 +218,7 @@ export default function MetodologiPage() {
         <Suspense fallback={<p className="text-text-secondary">Memuat metodologi...</p>}>
           <Content />
         </Suspense>
+        <KawungDivider className="pt-2" />
       </main>
     </div>
   );

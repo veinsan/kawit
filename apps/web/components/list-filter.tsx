@@ -60,7 +60,7 @@ export function ListFilter({
           Cari
         </label>
         <input id="list-q" name="q" type="search" defaultValue={query.q} placeholder={placeholder} className={cx(fieldClass, "w-[240px]")} />
-        <button className={buttonClass("secondary", "medium", "h-10")}>Cari</button>
+        <button className={buttonClass("secondary", "medium")}>Cari</button>
       </form>
     </div>
   );
