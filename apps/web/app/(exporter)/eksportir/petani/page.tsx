@@ -62,7 +62,8 @@ async function Directory() {
             )}
           </div>
           {group.farmers.length > 0 && (
-            <table className="bui-table bui-table-sm">
+            <div className="w-full overflow-x-auto [-webkit-overflow-scrolling:touch]">
+              <table className="bui-table bui-table-sm min-w-[560px]">
               <thead className="text-body-2-regular text-text-secondary">
                 <tr>
                   <th className="py-1 font-medium">Petani</th>
@@ -135,6 +136,7 @@ async function Directory() {
                 })}
               </tbody>
             </table>
+            </div>
           )}
         </section>
       ))}

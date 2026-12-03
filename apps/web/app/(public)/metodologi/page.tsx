@@ -41,7 +41,7 @@ type Methodology = {
 };
 
 const pct = (share: string | number) => `${(Number(share) * 100).toLocaleString("id-ID", { maximumFractionDigits: 2 })}%`;
-const card = "flex flex-col gap-3 card p-6";
+const card = "flex flex-col gap-3 card p-4 sm:p-6";
 const STATUSES: PlotStatus[] = ["HIJAU", "KUNING", "MERAH", "BIRU"];
 
 async function Content() {
@@ -120,7 +120,8 @@ async function Content() {
         {b && (
           <>
             <h3 className="font-semibold">Kehilangan tutupan pohon per tahun di area demo</h3>
-            <table className="bui-table bui-table-sm max-w-[420px]  tabular-nums">
+            <div className="w-full overflow-x-auto [-webkit-overflow-scrolling:touch]">
+              <table className="bui-table bui-table-sm max-w-[420px] tabular-nums">
               <tbody>
                 {Object.entries(b.desk.loss_ha_by_year).map(([year, ha]) => (
                   <tr key={year}>
@@ -138,6 +139,7 @@ async function Content() {
                 </tr>
               </tbody>
             </table>
+            </div>
             <p className="text-body-2-regular text-text-secondary">
               Kawasan hutan contoh seluas {formatHa(b.desk.sample_forest_estate_ha)}; {pct(b.desk.sample_forest_estate_share_marked_forest)} di
               antaranya ditandai hutan oleh GFC2020. Angka kawasan hutan memakai poligon contoh (Data contoh), bukan peta resmi.
@@ -200,15 +202,15 @@ async function Content() {
 export default function MetodologiPage() {
   return (
     <div className="mx-auto flex w-full max-w-[880px] flex-col gap-6 px-4 py-6">
-      <header className="liquid glass kawung-nav sticky top-2 z-30 flex items-center justify-between gap-4 rounded-full py-1 pr-1 pl-4">
+      <header className="kawung-nav sticky top-3 z-30 flex items-center justify-between gap-4 rounded-full border border-accent-gold/40 bg-accent-950/90 py-1.5 pr-1.5 pl-5 text-text-white backdrop-blur-xl">
         <Link href="/" aria-label="Beranda Kawit">
-          <Logo />
+          <Logo tone="dark" />
         </Link>
-        <Link href="/masuk" className={buttonClass("primary", "medium", "rounded-full px-4")}>
+        <Link href="/masuk" className={buttonClass("secondary", "medium", "rounded-full px-5 font-semibold text-accent-900")}>
           Masuk
         </Link>
       </header>
-      <main className="flex flex-col gap-6">
+      <main id="konten-utama" className="flex flex-col gap-6">
         <div data-parallax="-12" className="flex flex-col gap-1">
           <h1 className="text-display-4-semibold">Metodologi</h1>
           <p className="text-text-secondary">

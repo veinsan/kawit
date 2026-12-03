@@ -16,16 +16,16 @@ export default function FarmerLayout({ children }: LayoutProps<"/">) {
   return (
     <div className="mx-auto flex min-h-screen w-full max-w-[480px] flex-col">
       <header className="sticky top-0 z-30 px-4 pt-3">
-        <div className="liquid glass kawung-nav flex items-center justify-between gap-2 rounded-full py-1.5 pr-1.5 pl-4">
-          <Logo />
+        <div className="kawung-nav flex items-center justify-between gap-2 rounded-full border border-accent-gold/40 bg-accent-950/90 py-1.5 pr-1.5 pl-4 text-text-white backdrop-blur-xl">
+          <Logo tone="dark" />
           <form action={signOut}>
-            <button className={buttonClass("secondary", "small", "rounded-full px-3.5")}>
+            <button className={buttonClass("secondary", "small", "rounded-full px-3.5 text-accent-900")}>
               <LogoutIcon size={16} /> Keluar
             </button>
           </form>
         </div>
       </header>
-      <main className="settle flex flex-1 flex-col gap-6 p-4 pb-[120px] text-title-3-regular">{children}</main>
+      <main id="konten-utama" className="settle flex flex-1 flex-col gap-6 p-4 pb-[120px] text-title-3-regular">{children}</main>
       <Nav
         items={NAV}
         label="Navigasi petani"

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { buttonClass } from "@/lib/ui";
 
@@ -52,9 +52,16 @@ export function FieldUpdate({ farmerId, plotId, requestId }: { farmerId: string;
 
   function pickPhoto(file: File | undefined) {
     if (!file) return;
+    if (preview) URL.revokeObjectURL(preview);
     setPhoto(file);
     setPreview(URL.createObjectURL(file));
   }
+
+  useEffect(() => {
+    return () => {
+      if (preview) URL.revokeObjectURL(preview);
+    };
+  }, [preview]);
 
   async function send() {
     setState("sending");
@@ -119,7 +126,7 @@ export function FieldUpdate({ farmerId, plotId, requestId }: { farmerId: string;
         </p>
       )}
 
-      <label className={button("secondary", "cursor-pointer")}>
+      <label className={button("secondary", "cursor-pointer focus-within:ring-2 focus-within:ring-accent-gold focus-within:ring-offset-2")}>
         {photo ? "Ganti foto" : "2. Ambil foto kebun"}
         <input
           type="file"
@@ -139,10 +146,16 @@ export function FieldUpdate({ farmerId, plotId, requestId }: { farmerId: string;
         type="button"
         onClick={send}
         disabled={state === "sending" || (!photo && !position)}
+        aria-describedby={!photo && !position ? "kirim-hint" : undefined}
         className={button("primary")}
       >
         {state === "sending" ? "Mengirim..." : "3. Kirim bukti"}
       </button>
+      {!photo && !position && (
+        <p id="kirim-hint" className="text-body-2-regular text-text-secondary">
+          Ambil lokasi atau foto kebun terlebih dahulu untuk mengaktifkan tombol kirim.
+        </p>
+      )}
       {error && (
         <p role="alert" className="font-semibold text-status-merah">
           {error}

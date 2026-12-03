@@ -170,12 +170,12 @@ async function Origin({ params }: { params: Promise<{ slug: string }> }) {
 
 export default function OriginPage({ params }: PageProps<"/l/[slug]">) {
   return (
-    <main className="mx-auto flex w-full max-w-[480px] flex-col gap-5 p-4 pb-10">
-      <div className="liquid glass kawung-nav sticky top-3 z-30 flex items-center justify-between gap-2 rounded-full py-1.5 pr-1.5 pl-4">
+    <main id="konten-utama" className="mx-auto flex w-full max-w-[480px] flex-col gap-5 p-4 pb-10">
+      <div className="kawung-nav sticky top-3 z-30 flex items-center justify-between gap-2 rounded-full border border-accent-gold/40 bg-accent-950/90 py-1.5 pr-1.5 pl-4 text-text-white backdrop-blur-xl">
         <Link href="/" aria-label="Beranda Kawit">
-          <Logo />
+          <Logo tone="dark" />
         </Link>
-        <Link href="/" className={buttonClass("secondary", "small", "rounded-full px-3.5")}>
+        <Link href="/" className={buttonClass("secondary", "small", "rounded-full px-3.5 text-accent-900")}>
           <ArrowLeftIcon size={16} /> Beranda
         </Link>
       </div>

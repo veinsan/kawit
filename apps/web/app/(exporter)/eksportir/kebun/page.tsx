@@ -32,7 +32,8 @@ async function PlotTable({ searchParams }: { searchParams: Promise<Record<string
       {plots.length === 0 ? (
         <EmptyState>Tidak ada kebun yang cocok dengan saringan ini.</EmptyState>
       ) : (
-    <table className="bui-table bui-table-sm">
+        <div className="w-full overflow-x-auto [-webkit-overflow-scrolling:touch]">
+          <table className="bui-table bui-table-sm min-w-[540px]">
       <thead className="text-body-2-regular text-text-secondary">
         <tr>
           <th className="py-1 font-medium">Kebun</th>
@@ -63,6 +64,7 @@ async function PlotTable({ searchParams }: { searchParams: Promise<Record<string
         })}
       </tbody>
     </table>
+        </div>
       )}
     </>
   );
@@ -71,7 +73,7 @@ async function PlotTable({ searchParams }: { searchParams: Promise<Record<string
 export default function KebunPage({ searchParams }: PageProps<"/eksportir/kebun">) {
   return (
     <section className="flex flex-col gap-6">
-      <div className="flex items-start justify-between gap-4">
+      <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="flex flex-col gap-1">
           <h1 className="text-title-1-semibold">Kebun</h1>
           <p className="text-text-secondary">Status berasal dari cek terakhir tiap kebun terhadap data hutan.</p>

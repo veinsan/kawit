@@ -112,7 +112,7 @@ export function PrianganClouds() {
  * Left wing parts left & fades on scroll; right wing parts right & fades on scroll; fixed on hover. */
 export function BatikCornerRibbons() {
   return (
-    <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-10 overflow-hidden">
+    <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-10 overflow-hidden [mask-image:linear-gradient(180deg,black_0%,black_84%,transparent_100%)]">
       {/* Bottom-left coffee leaves & sweeping Batik Kawung ribbon */}
       <svg
         viewBox="0 0 420 220"

@@ -16,7 +16,8 @@ async function Lots() {
     <>
       <section className={`${card} flex flex-col gap-2`}>
         <h2 className="text-title-3-semibold">Lot musim ini</h2>
-        <table className="bui-table bui-table-sm">
+        <div className="w-full overflow-x-auto [-webkit-overflow-scrolling:touch]">
+          <table className="bui-table bui-table-sm min-w-[460px]">
           <thead className="text-body-2-regular text-text-secondary">
             <tr>
               <th className="py-1 font-medium">Kode</th>
@@ -42,6 +43,7 @@ async function Lots() {
             ))}
           </tbody>
         </table>
+        </div>
         <p className="text-body-2-regular text-text-secondary">
           {unassigned.length} setoran belum masuk lot ({formatKg(unassigned.reduce((s, d) => s + d.grams, 0))}),{" "}
           {unassignedReady.length} di antaranya dari kebun terverifikasi.

@@ -17,7 +17,7 @@ const NAV: NavItem[] = [
 ];
 
 const railRowClass = cx(
-  "inline-flex items-center gap-2.5 rounded-xl border border-transparent px-3 py-2 text-body-medium text-text-white/75 outline-none",
+  "inline-flex min-h-11 items-center gap-2.5 rounded-xl border border-transparent px-3 py-2 text-body-medium text-text-white/75 outline-none",
   "transition-[background-color,color,border-color] duration-150 hover:bg-white/10 hover:text-text-white",
   "active:bg-white/15 focus-visible:ring-2 focus-visible:ring-accent-gold",
 );
@@ -102,7 +102,7 @@ export default function ExporterLayout({ children }: LayoutProps<"/">) {
           <p className="px-1 text-body-2-regular text-text-white/55">Kawit menyiapkan bukti. Keputusan kepatuhan EUDR ada di operator UE.</p>
         </div>
       </aside>
-      <main className="settle min-w-0 flex-1 p-4 lg:py-6 lg:pr-6 lg:pl-2 print:p-0">{children}</main>
+      <main id="konten-utama" className="settle min-w-0 flex-1 p-4 lg:py-6 lg:pr-6 lg:pl-2 print:p-0">{children}</main>
     </div>
   );
 }

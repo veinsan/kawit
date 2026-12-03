@@ -169,7 +169,7 @@ function Pin({ stop, i, seen, active, dimmed, onHover, onOpen, pinRef }: {
       onFocus={() => onHover(true)}
       onBlur={() => onHover(false)}
       aria-label={stop.status ? `Lihat ${stop.name}, status ${stop.status}` : `Lihat ${stop.name}`}
-      className={`animate-condense hero-pin-depth group absolute flex items-center gap-2.5 ${
+      className={`animate-condense hero-pin-depth group absolute flex min-h-11 min-w-11 items-center gap-2.5 rounded-full outline-none focus-visible:ring-2 focus-visible:ring-accent-gold focus-visible:ring-offset-2 focus-visible:ring-offset-accent-950 ${
         active ? "z-20 opacity-100" : dimmed ? "z-10 opacity-65" : "z-10 opacity-100"
       }`}
       style={{ left: stop.x, top: stop.y, "--i": i } as CSSProperties}
@@ -227,11 +227,16 @@ function LotCard({ seen, onOpen }: { seen: number[]; onOpen: () => void }) {
     <button
       type="button"
       onClick={onOpen}
-      className="flex items-center gap-3 rounded-3xl border border-accent-gold/45 bg-accent-900/88 p-2.5 pr-5 text-left text-text-white shadow-[0_18px_38px_-14px_rgba(4,20,15,0.55),inset_0_1px_0_rgba(255,255,255,0.14)] backdrop-blur-md transition-[transform,background-color,border-color] duration-250 ease-[var(--ease-out-expo)] hover:-translate-y-0.5 hover:border-accent-gold/80 hover:bg-accent-800/95 active:scale-[0.99]"
+      className="group flex min-h-11 items-center gap-3 rounded-3xl border border-accent-gold/45 bg-accent-900/88 p-2.5 pr-4 text-left text-text-white shadow-[0_18px_38px_-14px_rgba(4,20,15,0.55),inset_0_1px_0_rgba(255,255,255,0.14)] backdrop-blur-md outline-none transition-[transform,background-color,border-color] duration-250 ease-[var(--ease-out-expo)] hover:-translate-y-0.5 hover:border-accent-gold/80 hover:bg-accent-800/95 focus-visible:ring-2 focus-visible:ring-accent-gold focus-visible:ring-offset-2 focus-visible:ring-offset-accent-950 active:scale-[0.99]"
     >
       <Image src="/assets/step-dossier.webp" alt="" width={48} height={48} className="size-12" />
       <span className="flex flex-col gap-1">
-        <span className="text-body-2-semibold text-text-white">Lot EU-2026-01</span>
+        <span className="flex items-center gap-1.5 text-body-2-semibold text-text-white">
+          <span>Lot EU-2026-01</span>
+          <span aria-hidden="true" className="text-accent-gold transition-transform duration-200 group-hover:translate-x-0.5">
+            <ArrowRightIcon size={14} />
+          </span>
+        </span>
         <span className="text-body-2-regular text-text-white/80">
           {seen.length} dari {PLOTS.length} kebun diperiksa
         </span>
@@ -257,10 +262,10 @@ function Slide({ stop, i, current }: { stop: Stop; i: number; current: boolean }
       aria-roledescription="slide"
       aria-label={`${i + 1} dari ${STOPS.length}`}
       inert={!current}
-      className="h-full w-full shrink-0 px-2 pt-[104px] pb-[92px] sm:px-4 lg:pt-[120px] lg:pb-[112px]"
+      className="h-full w-full shrink-0 overflow-y-auto px-4 pt-[128px] pb-[108px] sm:px-6 lg:overflow-visible lg:pt-[120px] lg:pb-[112px]"
     >
-      <div className="mx-auto grid h-full w-full max-w-[1120px] items-start gap-6 lg:grid-cols-[1.2fr_1fr] lg:items-center lg:gap-10">
-        <div className="slide-parallax-visual relative mx-auto w-full max-w-[760px]">
+      <div className="mx-auto grid w-full max-w-[1120px] items-start gap-5 lg:h-full lg:grid-cols-[1.2fr_1fr] lg:items-center lg:gap-10">
+        <div className="slide-parallax-visual relative mx-auto w-full max-w-[340px] sm:max-w-[520px] lg:max-w-[760px]">
           <div className="slide-diorama-3d relative w-full">
             <Image
               src={stop.image}
@@ -310,10 +315,10 @@ function Slide({ stop, i, current }: { stop: Stop; i: number; current: boolean }
             <div className="slide-parallax-card-2 flex flex-col gap-4">
               <ul className="flex flex-col gap-2">
                 {PLOTS.map((p) => (
-                  <li key={p.name} className="grid grid-cols-[88px_1fr_auto] items-center gap-2 text-body-2-regular">
+                  <li key={p.name} className="grid grid-cols-[auto_1fr] items-center gap-x-2.5 gap-y-0.5 text-body-2-regular sm:grid-cols-[88px_1fr_auto]">
                     <span className="justify-self-start">{p.status && <StatusBadge status={p.status} />}</span>
                     <span className="font-medium text-text-white">{p.name}</span>
-                    <span className="text-right text-text-white/70">{p.outcome}</span>
+                    <span className="col-span-2 pl-1 text-caption-1-regular text-text-white/70 sm:col-span-1 sm:pl-0 sm:text-right sm:text-body-2-regular">{p.outcome}</span>
                   </li>
                 ))}
               </ul>
@@ -357,6 +362,7 @@ export function Jelajah() {
   }
 
   function openStop(i: number) {
+    window.dispatchEvent(new CustomEvent("kawit:chime", { detail: { index: i + 2 } }));
     if (open) return go(i);
     setDiving(i);
     window.setTimeout(() => {
@@ -492,7 +498,7 @@ export function Jelajah() {
       onKeyDown={onKeyDown}
       onPointerMove={onHeroPointerMove}
       onPointerLeave={onHeroPointerLeave}
-      className="relative isolate flex min-h-[700px] flex-col overflow-hidden bg-[linear-gradient(180deg,var(--color-accent-950)_0%,var(--color-accent-900)_44%,var(--color-accent-800)_68%,rgb(11_45_35_/_0.72)_78%,rgb(15_59_46_/_0.36)_87%,rgb(15_59_46_/_0.1)_94%,transparent_100%)] lg:h-[min(100dvh,980px)] lg:min-h-[760px]"
+      className="relative isolate flex min-h-[700px] flex-col overflow-hidden bg-[linear-gradient(180deg,#04140F_0%,#071E17_28%,#0B2B21_46%,rgb(11_43_33_/_0.8)_58%,rgb(15_59_46_/_0.5)_69%,rgb(15_59_46_/_0.22)_79%,rgb(15_59_46_/_0.06)_87%,transparent_94%)] lg:h-[min(100dvh,980px)] lg:min-h-[760px]"
     >
       {/* Layer 0: Deep Priangan topographic contours, emerald/gold glow & aksara watermark. */}
       <MegaMendungWaves />
@@ -507,7 +513,7 @@ export function Jelajah() {
       </div>
 
       {!open && (
-        <div className="relative flex flex-1 flex-col items-center px-4 pt-[86px] sm:pt-[94px]">
+        <div className="relative flex flex-1 flex-col items-center px-4 pt-[86px] sm:pt-[94px] [mask-image:linear-gradient(180deg,black_0%,black_88%,transparent_100%)]">
           {/* Layer 2: Kawung crest, headline & concise lead rising upward on scroll. */}
           <div className="hero-layer-copy relative z-10 flex flex-col items-center">
             <HeroCrest />
@@ -522,7 +528,7 @@ export function Jelajah() {
           {/* Layer 3 & 4: Illustrated 3D highland map + floating pins. */}
           <div className="hero-layer-stage flex w-full flex-1 items-center justify-center">
           <div
-            className="relative aspect-[16/9] w-[min(126%,1220px,calc((100dvh_-_210px)*1.7778))] min-w-[380px] sm:min-w-[580px]"
+            className="relative aspect-[16/9] w-full max-w-[1220px] sm:w-[min(126%,1220px,calc((100dvh_-_210px)*1.7778))] sm:min-w-[580px]"
             style={
               diving !== null
                 ? { transformOrigin: `${focus.x} ${focus.y}`, transform: "scale(1.7)", opacity: 0, filter: "blur(6px)", transition: `transform ${DIVE_MS}ms var(--ease-out-expo), opacity ${DIVE_MS}ms var(--ease-out-expo), filter ${DIVE_MS}ms var(--ease-out-expo)` }
@@ -568,11 +574,36 @@ export function Jelajah() {
             </div>
           </div>
           </div>
-          <p className="relative z-10 pb-3 text-center text-body-2-regular text-accent-900/75 lg:pb-6">
+          <p className="relative z-10 pb-2 text-center text-body-2-regular text-accent-900/75 lg:pb-6">
             {activePin !== null
-              ? `${STOPS[activePin].name} · ${STOPS[activePin].area} · Ketuk untuk membuka`
-              : "Arahkan kursor untuk parallax · Ketuk pin untuk menjelajah · Data contoh"}
+              ? `${STOPS[activePin].name} · ${STOPS[activePin].area} · Ketuk untuk melihat detail`
+              : "Ketuk pin kebun di peta untuk melihat hasil cek satelit · Data contoh"}
           </p>
+          {/* Mobile quick-pick strip so phone users can read & tap every stop without guessing pin icons */}
+          <div className="relative z-10 flex w-full max-w-[540px] gap-1.5 overflow-x-auto pb-3 md:hidden" aria-label="Pilih lokasi kebun">
+            {STOPS.map((stop, i) => {
+              const style = stop.status ? STATUS_STYLES[stop.status] : null;
+              const visited = seen.includes(i);
+              return (
+                <button
+                  key={stop.name}
+                  type="button"
+                  onClick={() => openStop(i)}
+                  className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full border border-accent-700/20 bg-background-primary-default/95 px-3.5 text-body-2-semibold text-text-primary shadow-xs outline-none transition-colors hover:border-accent-gold/60 focus-visible:ring-2 focus-visible:ring-accent-gold"
+                >
+                  <span className={style ? style.text : "text-accent-700"} aria-hidden="true">
+                    {stop.status ? <StatusIcon status={stop.status} size={15} /> : <span className="inline-block size-2 rotate-45 rounded-[1px] bg-current" />}
+                  </span>
+                  <span>{stop.name}</span>
+                  {visited && (
+                    <span className="text-accent-700" aria-hidden="true">
+                      <CheckIcon size={13} />
+                    </span>
+                  )}
+                </button>
+              );
+            })}
+          </div>
         </div>
       )}
 
@@ -602,15 +633,15 @@ export function Jelajah() {
             ))}
           </div>
 
-          <div className="pointer-events-none absolute inset-x-0 top-[92px] z-10 px-2 sm:top-[104px] sm:px-4">
+          <div className="pointer-events-none absolute inset-x-0 top-[76px] z-10 px-4 sm:top-[104px] sm:px-6">
             <div className="mx-auto w-full max-w-[1120px]">
-              <button type="button" onClick={backToMap} className={buttonClass("secondary", "medium", "hero-wing-left pointer-events-auto gap-2 rounded-full px-4")}>
+              <button type="button" onClick={backToMap} title="Kembali ke peta (Esc)" className={buttonClass("secondary", "medium", "hero-wing-left pointer-events-auto gap-2 rounded-full px-4")}>
                 <ArrowLeftIcon size={18} /> Peta kebun
               </button>
             </div>
           </div>
 
-          <div className="pointer-events-none absolute inset-x-0 bottom-[30px] z-10 flex justify-center">
+          <div className="pointer-events-none absolute inset-x-0 bottom-5 z-10 flex justify-center sm:bottom-[30px]">
             <div className="slide-parallax-controls pointer-events-auto flex items-center gap-1 rounded-full border border-accent-gold/45 bg-accent-900/88 p-1 shadow-[0_18px_38px_-14px_rgba(4,20,15,0.55)] backdrop-blur-md">
               <button type="button" onClick={() => go(index - 1)} disabled={index === 0} aria-label="Sebelumnya" className={buttonClass("ghost", "medium", "h-11 w-11 rounded-full border-white/15 bg-white/10 px-0 text-text-white hover:border-accent-gold/65 hover:bg-white/20 disabled:opacity-35")}>
                 <ArrowLeftIcon size={18} />
@@ -620,9 +651,9 @@ export function Jelajah() {
                   key={stop.name}
                   type="button"
                   onClick={() => go(i)}
-                  aria-label={stop.name}
+                  aria-label={`${i + 1} dari ${STOPS.length}: ${stop.name}`}
                   aria-current={i === index ? "step" : undefined}
-                  className="flex size-6 items-center justify-center"
+                  className="flex h-11 min-w-7 items-center justify-center rounded-full outline-none focus-visible:ring-2 focus-visible:ring-accent-gold"
                 >
                   <span
                     className={`block h-2 rounded-full transition-[width,background-color] duration-300 ${
@@ -631,6 +662,9 @@ export function Jelajah() {
                   />
                 </button>
               ))}
+              <span className="px-1.5 text-caption-1-semibold tabular-nums text-text-white/75" aria-hidden="true">
+                {index + 1}/{STOPS.length}
+              </span>
               <button type="button" onClick={() => go(index + 1)} disabled={index === LAST} aria-label="Berikutnya" className={buttonClass("ghost", "medium", "h-11 w-11 rounded-full border-white/15 bg-white/10 px-0 text-text-white hover:border-accent-gold/65 hover:bg-white/20 disabled:opacity-35")}>
                 <ArrowRightIcon size={18} />
               </button>
@@ -642,7 +676,11 @@ export function Jelajah() {
         </div>
       )}
 
-      <div className="z-20 flex flex-wrap items-center justify-center gap-3 px-4 pb-6 lg:pointer-events-none lg:absolute lg:inset-x-0 lg:bottom-6 lg:block lg:px-4 lg:pb-0">
+      <div
+        className={`z-20 flex-wrap items-center justify-center gap-3 px-4 pb-6 lg:pointer-events-none lg:absolute lg:inset-x-0 lg:bottom-6 lg:block lg:px-4 lg:pb-0 ${
+          open ? "hidden lg:block" : "flex"
+        }`}
+      >
         <div className="flex flex-wrap items-center justify-center gap-3 lg:mx-auto lg:w-full lg:max-w-[1120px] lg:justify-between">
           <div className="hero-wing-left lg:pointer-events-auto">
             <LotCard seen={seen} onOpen={() => openStop(LAST)} />

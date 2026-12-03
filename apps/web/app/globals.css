@@ -83,6 +83,8 @@
   html {
     /* Lets <details> and other height:auto changes animate. */
     interpolate-size: allow-keywords;
+    scroll-padding-top: 96px;
+    scroll-behavior: smooth;
     accent-color: var(--color-accent-600);
     caret-color: var(--color-accent-600);
     background-color: var(--color-background);
@@ -223,18 +225,25 @@
   background-size: 36px 36px;
 }
 
-/* Scrolled header separation: crisp surface and delicate Kawung-gold rim once scrolled. */
+/* Deep Priangan Evergreen floating pill navbar with Kawung Gold rim. */
 .kawung-nav {
+  background-color: rgb(4 20 15 / 0.78);
+  -webkit-backdrop-filter: blur(22px) saturate(1.6);
+  backdrop-filter: blur(22px) saturate(1.6);
+  border: 1px solid rgb(184 137 43 / 0.38);
+  color: var(--color-text-white);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.14),
+    0 18px 40px -16px rgb(4 20 15 / 0.6);
   transition: background-color 240ms var(--ease-out-expo), border-color 240ms var(--ease-out-expo), box-shadow 240ms var(--ease-out-expo);
 }
 html[data-scrolled="true"] .kawung-nav {
-  background-color: var(--color-glass-strong);
-  border-color: rgb(184 137 43 / 0.28);
+  background-color: rgb(4 20 15 / 0.92);
+  border-color: rgb(184 137 43 / 0.58);
   box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.95),
-    inset 0 -1px 0 rgb(184 137 43 / 0.16),
-    0 20px 44px -18px rgb(14 31 24 / 0.3),
-    0 2px 8px -2px rgb(14 31 24 / 0.08);
+    inset 0 1px 0 rgb(255 255 255 / 0.18),
+    inset 0 -1px 0 rgb(184 137 43 / 0.2),
+    0 22px 46px -16px rgb(4 20 15 / 0.72);
 }
 
 /* MapLibre's credit control, drawn as a BoardUI pill instead of the browser-default white bar. */
@@ -444,6 +453,49 @@ html[data-scrolled="true"] .kawung-nav {
   animation: route-flow 1.4s linear infinite;
 }
 
+/* Centered Kawit logo splash screen animations. */
+@keyframes splash-pop {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.92);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes splash-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes splash-bar-fill {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+.splash-logo-pop {
+  animation: splash-pop 520ms var(--ease-out-expo) both;
+}
+
+.splash-ring {
+  animation: splash-pop 640ms var(--ease-out-expo) both;
+}
+
+.splash-ring-slow {
+  animation: splash-spin 16s linear infinite;
+}
+
+.splash-bar {
+  animation: splash-bar-fill 980ms var(--ease-out-expo) both;
+}
+
 /* The 3D highland diorama responds to inertial pointer gimbal with real perspective tilt and depth shift. */
 .parallax {
   transform: perspective(1100px)
@@ -539,6 +591,9 @@ details[open]::details-content {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
   *,
   *::before,
   *::after {
@@ -581,7 +636,8 @@ details[open]::details-content {
     opacity: 1;
     filter: none;
   }
-  .hero-route-active {
+  .hero-route-active,
+  .splash-ring-slow {
     animation: none;
   }
   body::before {

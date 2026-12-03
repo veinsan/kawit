@@ -11,7 +11,8 @@ import { reviewQueue, type QueueItem } from "./data";
 function QueueTable({ items, empty }: { items: QueueItem[]; empty: string }) {
   if (items.length === 0) return <EmptyState>{empty}</EmptyState>;
   return (
-    <table className="bui-table bui-table-sm">
+    <div className="w-full overflow-x-auto [-webkit-overflow-scrolling:touch]">
+      <table className="bui-table bui-table-sm min-w-[600px]">
       <thead className="text-body-2-regular text-text-secondary">
         <tr>
           <th className="py-1 font-medium">Kebun</th>
@@ -41,6 +42,7 @@ function QueueTable({ items, empty }: { items: QueueItem[]; empty: string }) {
         ))}
       </tbody>
     </table>
+    </div>
   );
 }
 

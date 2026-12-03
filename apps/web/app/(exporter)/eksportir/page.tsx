@@ -21,7 +21,7 @@ function percent(part: number, whole: number): string {
 async function Header() {
   const exporter = await exporterProfile();
   return (
-    <header className="relative isolate flex flex-wrap items-center justify-between gap-4 overflow-hidden rounded-3xl border border-accent-gold/30 bg-gradient-to-r from-accent-900 via-accent-800 to-accent-700 px-6 py-5 text-text-white shadow-[0_20px_50px_-24px_rgba(4,20,15,0.5)]">
+    <header className="relative isolate flex flex-wrap items-center justify-between gap-4 overflow-hidden rounded-3xl border border-accent-gold/30 bg-gradient-to-r from-accent-900 via-accent-800 to-accent-700 px-4 py-4 text-text-white shadow-[0_20px_50px_-24px_rgba(4,20,15,0.5)] sm:px-6 sm:py-5">
       {/* Subtle topographic contours & aksara watermark matching landing page */}
       <svg
         aria-hidden="true"
@@ -67,19 +67,32 @@ async function Header() {
 async function KpiCards() {
   const k = await kpis();
   const cards = [
-    { label: "Kebun terpetakan", value: k.plots.toLocaleString("id-ID"), note: `${k.farmers_consented.toLocaleString("id-ID")} petani berizin` },
-    { label: "Petani terpetakan", value: percent(k.farmers_mapped, k.farmers_consented), note: `${k.farmers_mapped.toLocaleString("id-ID")} punya kebun di peta` },
-    { label: "Kebun terverifikasi", value: percent(k.plots_verified, k.plots), note: `${k.plots_verified.toLocaleString("id-ID")} boleh masuk lot Eropa` },
-    { label: "Kg siap Eropa", value: formatKg(k.verified_eu_g), note: "Di lot Eropa yang semua setorannya lolos" },
-    { label: "Lot Eropa siap", value: k.lots_ready.toLocaleString("id-ID"), note: k.lots_blocked ? `${k.lots_blocked} lot tertahan` : "Tidak ada lot tertahan" },
+    { href: "/eksportir/kebun", label: "Kebun terpetakan", value: k.plots.toLocaleString("id-ID"), note: `${k.farmers_consented.toLocaleString("id-ID")} petani berizin` },
+    { href: "/eksportir/petani", label: "Petani terpetakan", value: percent(k.farmers_mapped, k.farmers_consented), note: `${k.farmers_mapped.toLocaleString("id-ID")} punya kebun di peta` },
+    { href: "/eksportir/kebun?status=HIJAU", label: "Kebun terverifikasi", value: percent(k.plots_verified, k.plots), note: `${k.plots_verified.toLocaleString("id-ID")} boleh masuk lot Eropa` },
+    { href: "/eksportir/lot", label: "Kg siap Eropa", value: formatKg(k.verified_eu_g), note: "Di lot Eropa yang semua setorannya lolos" },
+    { href: "/eksportir/lot", label: "Lot Eropa siap", value: k.lots_ready.toLocaleString("id-ID"), note: k.lots_blocked ? `${k.lots_blocked} lot tertahan` : "Tidak ada lot tertahan" },
   ];
   return (
-    <dl className="grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-5">
+    <dl className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 xl:grid-cols-5">
       {cards.map((c) => (
-        <div key={c.label} className="card kawung-pattern flex flex-col gap-1.5 p-5">
-          <dt className="text-body-2-regular text-text-secondary">{c.label}</dt>
-          <dd className="text-title-1-semibold tabular-nums text-accent-700">{c.value}</dd>
-          <dd className="text-body-2-regular text-text-secondary">{c.note}</dd>
+        <div key={c.label} className="contents">
+          <Link
+            href={c.href}
+            className="card kawung-pattern group flex flex-col gap-1.5 p-4 outline-none transition-transform duration-200 hover:-translate-y-0.5 focus-visible:ring-2 focus-visible:ring-accent-gold sm:p-5"
+          >
+            <dt className="flex items-center justify-between gap-2 text-body-2-regular text-text-secondary">
+              <span>{c.label}</span>
+              <span
+                aria-hidden="true"
+                className="shrink-0 opacity-0 transition-[opacity,transform] duration-150 group-hover:translate-x-0.5 group-hover:opacity-100 group-focus-visible:opacity-100"
+              >
+                <ArrowRightIcon size={14} />
+              </span>
+            </dt>
+            <dd className="text-title-1-semibold tabular-nums text-accent-700">{c.value}</dd>
+            <dd className="text-body-2-regular text-text-secondary">{c.note}</dd>
+          </Link>
         </div>
       ))}
     </dl>
@@ -102,8 +115,13 @@ async function Overview() {
       </div>
       <ul className="flex flex-wrap gap-2">
         {counts.map(([status, n]) => (
-          <li key={status} className="flex items-center gap-1 text-body-2-regular">
-            <StatusBadge status={status} /> <span className="tabular-nums">{n.toLocaleString("id-ID")}</span>
+          <li key={status}>
+            <Link
+              href={`/eksportir/kebun?status=${status}`}
+              className="inline-flex min-h-9 items-center gap-1.5 rounded-full px-1.5 py-0.5 text-body-2-regular outline-none transition-colors hover:bg-neutral-100 focus-visible:ring-2 focus-visible:ring-accent-gold"
+            >
+              <StatusBadge status={status} /> <span className="tabular-nums">{n.toLocaleString("id-ID")}</span>
+            </Link>
           </li>
         ))}
       </ul>

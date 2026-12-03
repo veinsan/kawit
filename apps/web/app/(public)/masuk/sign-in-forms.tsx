@@ -2,23 +2,23 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import { ArrowRightIcon } from "@/components/icons";
 import { signInDemo } from "./actions";
 
 const ROLES = [
-  { role: "exporter", label: "Eksportir", note: "Peta risiko, review, lot, dossier", image: "/assets/role-exporter.webp" },
-  { role: "farmer", label: "Petani", note: "Status kebun, setoran, izin data", image: "/assets/role-farmer.webp" },
+  { role: "exporter", label: "Eksportir", note: "Kelola peta risiko, review bukti, susun lot & dossier", image: "/assets/role-exporter.webp" },
+  { role: "farmer", label: "Petani", note: "Cek status kebun, kirim foto GPS, atur izin data", image: "/assets/role-farmer.webp" },
 ] as const;
 
-const BUYER = { label: "Pembeli", note: "Halaman asal kopi dari QR karung", image: "/assets/role-buyer.webp" };
+const BUYER = { label: "Pembeli", note: "Lihat asal-usul kopi dari QR karung tanpa masuk", image: "/assets/role-buyer.webp" };
 
 const LIST_LIGHT =
-  "group liquid glass flex w-full items-center gap-3 rounded-2xl p-2.5 pr-4 text-left transition-[transform,background-color,border-color] duration-200 ease-[var(--ease-out-expo)] hover:-translate-y-0.5 hover:border-accent-gold/40 hover:bg-background-primary-default/85 active:brightness-95 disabled:opacity-60 sm:gap-4 sm:p-3 sm:pr-5";
+  "group liquid glass flex w-full items-center gap-3 rounded-2xl p-2.5 pr-4 text-left outline-none transition-[transform,background-color,border-color] duration-200 ease-[var(--ease-out-expo)] hover:-translate-y-0.5 hover:border-accent-gold/40 hover:bg-background-primary-default/85 focus-visible:ring-2 focus-visible:ring-accent-gold focus-visible:ring-offset-2 active:brightness-95 disabled:opacity-60 sm:gap-4 sm:p-3 sm:pr-5";
 const LIST_DARK =
-  "group relative flex w-full items-center gap-3 overflow-hidden rounded-2xl border border-white/14 bg-white/[0.07] p-3 pr-4 text-left backdrop-blur-md transition-[transform,background-color,border-color,box-shadow] duration-250 ease-[var(--ease-out-expo)] hover:-translate-y-1 hover:border-accent-gold/65 hover:bg-white/[0.13] hover:shadow-[0_18px_36px_-18px_rgba(4,20,15,0.65)] active:scale-[0.99] disabled:opacity-60 sm:gap-4 sm:p-3.5 sm:pr-5";
+  "group relative flex w-full items-center gap-3 overflow-hidden rounded-2xl border border-white/14 bg-white/[0.07] p-3 pr-4 text-left backdrop-blur-md outline-none transition-[transform,background-color,border-color,box-shadow] duration-250 ease-[var(--ease-out-expo)] hover:-translate-y-1 hover:border-accent-gold/65 hover:bg-white/[0.13] hover:shadow-[0_18px_36px_-18px_rgba(4,20,15,0.65)] focus-visible:ring-2 focus-visible:ring-accent-gold focus-visible:ring-offset-2 focus-visible:ring-offset-accent-950 active:scale-[0.99] disabled:opacity-60 sm:gap-4 sm:p-3.5 sm:pr-5";
 const CARD =
-  "group relative flex min-h-[208px] w-full flex-col items-start justify-between gap-4 overflow-hidden rounded-3xl border border-accent-700/14 bg-background-primary-default p-5 text-left shadow-[0_10px_28px_-16px_rgba(14,31,24,0.22)] transition-[transform,background-color,border-color,box-shadow] duration-250 ease-[var(--ease-out-expo)] hover:-translate-y-1 hover:border-accent-gold/70 hover:shadow-[0_20px_40px_-18px_rgba(4,20,15,0.32)] active:scale-[0.99] disabled:opacity-60";
+  "group relative flex min-h-[136px] w-full flex-col items-start justify-between gap-4 overflow-hidden rounded-3xl border border-accent-700/14 bg-background-primary-default p-4 text-left shadow-[0_10px_28px_-16px_rgba(14,31,24,0.22)] outline-none transition-[transform,background-color,border-color,box-shadow] duration-250 ease-[var(--ease-out-expo)] hover:-translate-y-1 hover:border-accent-gold/70 hover:shadow-[0_20px_40px_-18px_rgba(4,20,15,0.32)] focus-visible:ring-2 focus-visible:ring-accent-gold focus-visible:ring-offset-2 active:scale-[0.99] disabled:opacity-60 sm:min-h-[208px] sm:p-5";
 
 function Body({
   label,
@@ -83,23 +83,41 @@ function Body({
 // The buyer has no account: the QR code opens a public page.
 export function DemoButtons({ layout = "list", tone = "light" }: { layout?: "list" | "grid"; tone?: "light" | "dark" }) {
   const [state, action, pending] = useActionState(signInDemo, null);
+  const [activeRole, setActiveRole] = useState<string | null>(null);
   const grid = layout === "grid";
   const dark = tone === "dark" && !grid;
   const tile = grid ? CARD : dark ? LIST_DARK : LIST_LIGHT;
   return (
-    <form action={action} className="flex flex-col gap-3">
+    <form action={action} aria-busy={pending} className="flex flex-col gap-3">
       <div className={grid ? "grid gap-3 sm:grid-cols-3" : "flex flex-col gap-3"}>
-        {ROLES.map((r) => (
-          <button key={r.role} name="role" value={r.role} disabled={pending} className={tile}>
-            <Body label={r.label} note={r.note} image={r.image} verb="Masuk sebagai" grid={grid} dark={dark} />
-          </button>
-        ))}
+        {ROLES.map((r) => {
+          const loading = pending && activeRole === r.role;
+          return (
+            <button
+              key={r.role}
+              name="role"
+              value={r.role}
+              disabled={pending}
+              onClick={() => setActiveRole(r.role)}
+              className={tile}
+            >
+              <Body
+                label={loading ? `Memuat ${r.label}...` : r.label}
+                note={loading ? "Menyiapkan akun demo..." : r.note}
+                image={r.image}
+                verb="Masuk sebagai"
+                grid={grid}
+                dark={dark}
+              />
+            </button>
+          );
+        })}
         <Link href="/l/contoh" className={tile}>
           <Body label={BUYER.label} note={BUYER.note} image={BUYER.image} verb="Lihat sebagai" grid={grid} dark={dark} />
         </Link>
       </div>
       {pending && (
-        <p role="status" className={`text-body-2-regular ${dark ? "text-text-white/80" : "text-text-secondary"}`}>
+        <p role="status" aria-live="polite" className={`text-body-2-regular ${dark ? "text-text-white/80" : "text-text-secondary"}`}>
           Menyiapkan akun demo...
         </p>
       )}

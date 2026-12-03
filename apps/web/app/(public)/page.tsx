@@ -7,8 +7,7 @@ import { StatusIcon } from "@/components/status-badge";
 import { pageMetadata } from "@/lib/site";
 import { Jelajah } from "./jelajah";
 import { DemoButtons } from "./masuk/sign-in-forms";
-import { buttonClass, navRowClass } from "@/lib/ui";
-import { cx } from "@/utils/cx";
+import { buttonClass } from "@/lib/ui";
 
 export const metadata: Metadata = pageMetadata(
   "Kawit · Bukti kebun bebas deforestasi untuk lot kopi Eropa",
@@ -47,34 +46,76 @@ const SOURCES: Record<string, { label: string; href: string }> = {
 export default function Home() {
   return (
     <div className="flex flex-1 flex-col">
-      <header className="fixed inset-x-0 top-0 z-40 px-2 pt-2 sm:px-4 sm:pt-4">
-        <nav aria-label="Navigasi utama" className="liquid glass kawung-nav mx-auto flex w-full max-w-[1120px] items-center justify-between gap-4 rounded-full py-1 pr-1 pl-4">
+      <header className="fixed inset-x-0 top-0 z-40 px-3 pt-2.5 sm:px-4 sm:pt-4">
+        <nav
+          aria-label="Navigasi utama"
+          className="kawung-nav mx-auto flex w-full max-w-[1120px] items-center justify-between gap-2 rounded-full border border-accent-gold/40 bg-accent-950/90 py-1.5 pr-1.5 pl-4 text-text-white backdrop-blur-xl sm:gap-4 sm:pl-5"
+        >
           <Link href="/" aria-label="Kawit, beranda">
-            <Logo />
+            <Logo tone="dark" />
           </Link>
           <div className="flex items-center gap-1">
-            <KawungMark size={14} className="mr-1 hidden opacity-65 md:inline-block" />
-            <a href="#cara-kerja" className={cx(navRowClass, "hidden rounded-full md:inline-flex")}>
+            <KawungMark size={14} className="mr-1 hidden opacity-75 md:inline-block" />
+            <a
+              href="#cara-kerja"
+              className="hidden rounded-full px-3.5 py-2 text-body-medium text-text-white/80 outline-none transition-[background-color,color] duration-150 hover:bg-white/12 hover:text-text-white focus-visible:ring-2 focus-visible:ring-accent-gold md:inline-flex"
+            >
               Cara kerja
             </a>
-            <a href="#biru" className={cx(navRowClass, "hidden rounded-full md:inline-flex")}>
+            <a
+              href="#biru"
+              className="hidden rounded-full px-3.5 py-2 text-body-medium text-text-white/80 outline-none transition-[background-color,color] duration-150 hover:bg-white/12 hover:text-text-white focus-visible:ring-2 focus-visible:ring-accent-gold md:inline-flex"
+            >
               Jalur BIRU
             </a>
-            <Link href="/metodologi" className={cx(navRowClass, "hidden rounded-full sm:inline-flex")}>
+            <Link
+              href="/metodologi"
+              className="hidden rounded-full px-3.5 py-2 text-body-medium text-text-white/80 outline-none transition-[background-color,color] duration-150 hover:bg-white/12 hover:text-text-white focus-visible:ring-2 focus-visible:ring-accent-gold sm:inline-flex"
+            >
               Metodologi
             </Link>
-            <Link href="/masuk" className={buttonClass("primary", "medium", "rounded-full px-4")}>
+            <Link href="/masuk" className={buttonClass("secondary", "medium", "rounded-full px-5 font-semibold text-accent-900")}>
               Masuk
             </Link>
+            <details className="relative md:hidden">
+              <summary
+                aria-label="Buka menu navigasi"
+                className="flex h-10 w-10 cursor-pointer list-none items-center justify-center rounded-full border border-white/15 bg-white/10 text-text-white outline-none transition-colors duration-150 hover:bg-white/20 focus-visible:ring-2 focus-visible:ring-accent-gold [&::-webkit-details-marker]:hidden"
+              >
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+                  <path d="M4 7h16M4 12h16M4 17h16" />
+                </svg>
+              </summary>
+              <div className="absolute right-0 mt-2.5 flex w-52 flex-col gap-1 rounded-2xl border border-accent-gold/45 bg-accent-950/95 p-2 text-text-white shadow-[0_20px_48px_-14px_rgba(4,20,15,0.75)] backdrop-blur-xl">
+                <a
+                  href="#cara-kerja"
+                  className="flex min-h-11 items-center rounded-xl px-3.5 text-body-medium text-text-white/90 transition-colors hover:bg-white/12 hover:text-text-white"
+                >
+                  Cara kerja
+                </a>
+                <a
+                  href="#biru"
+                  className="flex min-h-11 items-center rounded-xl px-3.5 text-body-medium text-text-white/90 transition-colors hover:bg-white/12 hover:text-text-white"
+                >
+                  Jalur BIRU
+                </a>
+                <Link
+                  href="/metodologi"
+                  className="flex min-h-11 items-center rounded-xl px-3.5 text-body-medium text-text-white/90 transition-colors hover:bg-white/12 hover:text-text-white"
+                >
+                  Metodologi
+                </Link>
+              </div>
+            </details>
           </div>
         </nav>
       </header>
 
-      <main className="flex flex-col">
+      <main id="konten-utama" className="flex flex-col">
         <Jelajah />
 
-        <section aria-labelledby="mengapa" className="relative px-2 sm:px-4">
-          <div className="mx-auto grid w-full max-w-[1120px] gap-10 py-18 lg:grid-cols-[2fr_3fr] lg:items-start">
+        <section aria-labelledby="mengapa" className="relative px-4 sm:px-6">
+          <div className="mx-auto grid w-full max-w-[1120px] gap-8 py-12 sm:gap-10 sm:py-18 lg:grid-cols-[2fr_3fr] lg:items-start">
             <div data-parallax="-16" className="reveal flex flex-col gap-4">
               <h2 id="mengapa" className="text-display-4-semibold">
                 Peta hutan global tidak bisa membedakan kopi naungan dari hutan.
@@ -103,18 +144,18 @@ export default function Home() {
           </div>
         </section>
 
-        <section id="cara-kerja" aria-labelledby="cara-kerja-title" className="scroll-mt-24 px-2 sm:px-4">
-          <div className="mx-auto flex w-full max-w-[1120px] flex-col gap-10 pb-18">
+        <section id="cara-kerja" aria-labelledby="cara-kerja-title" className="scroll-mt-24 px-4 sm:px-6">
+          <div className="mx-auto flex w-full max-w-[1120px] flex-col gap-8 pb-12 sm:gap-10 sm:pb-18">
             <h2 id="cara-kerja-title" data-parallax="-14" className="reveal max-w-[22ch] text-display-4-semibold">
               Dari titik kebun sampai dossier lot, dalam satu alur.
             </h2>
-            <ol className="relative grid gap-10 sm:grid-cols-2 lg:grid-cols-4 lg:gap-6">
+            <ol className="relative grid gap-8 sm:grid-cols-2 sm:gap-10 lg:grid-cols-4 lg:gap-6">
               {/* The track joining the steps on wide screens. */}
               <span aria-hidden="true" className="absolute top-[88px] right-[12%] left-[12%] hidden h-px bg-gradient-to-r from-transparent via-accent-gold/55 to-transparent lg:block" />
               {STEPS.map((step, i) => (
                 <li key={step.title} data-parallax={String(10 + i * 7)} className="group reveal relative flex flex-col gap-2.5">
-                  <div className="liquid glass relative flex size-[176px] items-center justify-center rounded-full border border-border transition-[transform,border-color,box-shadow] duration-300 ease-[var(--ease-out-expo)] group-hover:-translate-y-1.5 group-hover:border-accent-gold/55 group-hover:shadow-[0_18px_36px_-18px_rgba(15,59,46,0.28)]">
-                    <Image src={step.image} alt="" width={150} height={150} className="size-[150px] rounded-full transition-transform duration-300 ease-[var(--ease-out-expo)] group-hover:scale-[1.04]" />
+                  <div className="liquid glass relative flex size-[144px] items-center justify-center rounded-full border border-border transition-[transform,border-color,box-shadow] duration-300 ease-[var(--ease-out-expo)] group-hover:-translate-y-1.5 group-hover:border-accent-gold/55 group-hover:shadow-[0_18px_36px_-18px_rgba(15,59,46,0.28)] sm:size-[176px]">
+                    <Image src={step.image} alt="" width={150} height={150} className="size-[122px] rounded-full transition-transform duration-300 ease-[var(--ease-out-expo)] group-hover:scale-[1.04] sm:size-[150px]" />
                     <span aria-hidden="true" className="absolute top-2 right-2 flex size-8 items-center justify-center rounded-full border border-accent-gold/55 bg-accent-700 text-body-2-semibold text-text-white tabular-nums shadow-xs">
                       {i + 1}
                     </span>
@@ -127,8 +168,8 @@ export default function Home() {
           </div>
         </section>
 
-        <section id="biru" aria-labelledby="biru-title" className="scroll-mt-24 px-2 sm:px-4">
-          <div className="relative isolate mx-auto grid w-full max-w-[1120px] gap-10 overflow-hidden rounded-3xl border border-accent-gold/30 bg-gradient-to-br from-[#0A2540] via-[#123A63] to-[#1A4E82] p-7 text-text-white shadow-[0_28px_70px_-28px_rgba(10,37,64,0.55)] sm:p-12 lg:grid-cols-[0.88fr_1.12fr] lg:items-center lg:gap-12">
+        <section id="biru" aria-labelledby="biru-title" className="scroll-mt-24 px-4 sm:px-6">
+          <div className="relative isolate mx-auto grid w-full max-w-[1120px] gap-8 overflow-hidden rounded-3xl border border-accent-gold/30 bg-gradient-to-br from-[#0A2540] via-[#123A63] to-[#1A4E82] p-5 text-text-white shadow-[0_28px_70px_-28px_rgba(10,37,64,0.55)] sm:gap-10 sm:p-10 lg:grid-cols-[0.88fr_1.12fr] lg:items-center lg:gap-12 lg:p-12">
             {/* Crisp vector topographic contours & warm Kawung-gold wash matching #demo */}
             <svg
               aria-hidden="true"
@@ -165,7 +206,7 @@ export default function Home() {
               ᮘᮤᮛᮥ
             </span>
 
-            <div data-parallax="26" className="relative mx-auto aspect-square w-full max-w-[380px]">
+            <div data-parallax="26" className="relative mx-auto aspect-square w-full max-w-[240px] sm:max-w-[340px] lg:max-w-[380px]">
               <div aria-hidden="true" className="absolute inset-[10%] rounded-full bg-white/18 blur-3xl" />
               <Image src="/assets/biru.webp" alt="" width={480} height={480} className="relative size-full drop-shadow-[0_24px_38px_rgba(4,16,32,0.45)]" />
             </div>
@@ -204,7 +245,7 @@ export default function Home() {
           </div>
         </section>
 
-        <section aria-label="Untuk petani dan eksportir" className="px-2 py-18 sm:px-4">
+        <section aria-label="Untuk petani dan eksportir" className="px-4 py-12 sm:px-6 sm:py-18">
           <div className="card kawung-pattern reveal mx-auto grid w-full max-w-[1120px] overflow-hidden md:grid-cols-2">
             {[
               {
@@ -237,8 +278,8 @@ export default function Home() {
           </div>
         </section>
 
-        <section id="demo" aria-labelledby="demo-title" className="scroll-mt-24 px-2 pb-18 sm:px-4">
-          <div className="relative isolate mx-auto grid w-full max-w-[1120px] gap-10 overflow-hidden rounded-3xl border border-accent-gold/30 bg-gradient-to-br from-accent-900 via-accent-800 to-accent-700 p-7 text-text-white shadow-[0_28px_70px_-28px_rgba(4,20,15,0.55)] sm:p-12 lg:grid-cols-[1.05fr_0.95fr] lg:items-center lg:gap-12">
+        <section id="demo" aria-labelledby="demo-title" className="scroll-mt-24 px-4 pb-12 sm:px-6 sm:pb-18">
+          <div className="relative isolate mx-auto grid w-full max-w-[1120px] gap-8 overflow-hidden rounded-3xl border border-accent-gold/30 bg-gradient-to-br from-accent-900 via-accent-800 to-accent-700 p-5 text-text-white shadow-[0_28px_70px_-28px_rgba(4,20,15,0.55)] sm:gap-10 sm:p-10 lg:grid-cols-[1.05fr_0.95fr] lg:items-center lg:gap-12 lg:p-12">
             {/* Crisp vector highland topographic contours & warm sunlight wash (razor-sharp at any DPI) */}
             <svg
               aria-hidden="true"
@@ -307,7 +348,7 @@ export default function Home() {
         </section>
       </main>
 
-      <footer className="px-2 pb-12 sm:px-4">
+      <footer className="px-4 pb-10 sm:px-6 sm:pb-12">
         <div className="mx-auto flex w-full max-w-[1120px] flex-col gap-5 text-body-2-regular text-text-secondary">
           <KawungDivider />
           <div className="flex flex-wrap items-center justify-between gap-4 pt-1">

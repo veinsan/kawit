@@ -15,7 +15,7 @@ export const metadata: Metadata = pageMetadata(
 
 export default function MasukPage() {
   return (
-    <main className="grid min-h-screen flex-1 lg:grid-cols-[1.08fr_0.92fr]">
+    <main id="konten-utama" className="grid min-h-screen flex-1 lg:grid-cols-[1.08fr_0.92fr]">
       <section className="relative isolate hidden min-h-screen flex-col justify-between overflow-hidden bg-gradient-to-br from-accent-950 via-accent-900 to-accent-800 px-10 py-8 text-text-white lg:flex">
         {/* Crisp vector highland topographic contours & warm emerald/gold glow */}
         <svg
