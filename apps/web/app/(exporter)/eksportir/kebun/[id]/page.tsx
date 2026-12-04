@@ -19,7 +19,7 @@ async function EditPlot({ params }: { params: Promise<{ id: string }> }) {
       <div className="flex flex-col gap-1">
         <h1 className="text-title-1-semibold">{plot.label}</h1>
         <p className="flex items-center gap-2 text-text-secondary">
-          {plot.farmers?.name} · status saat ini {status ? <StatusBadge status={status} /> : "belum dicek"}
+          {plot.farmers?.name}, status saat ini {status ? <StatusBadge status={status} /> : "belum dicek"}
         </p>
         <p className="text-body-2-regular text-text-secondary">Mengubah bentuk membuat cek baru. Keputusan review atas bentuk lama tidak berlaku lagi.</p>
       </div>

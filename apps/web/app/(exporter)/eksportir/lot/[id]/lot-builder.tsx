@@ -94,7 +94,7 @@ export function LotBuilder({
         <div className="flex items-baseline justify-between gap-4">
           <h2 className="text-title-3-semibold">Isi lot</h2>
           <span className="text-body-2-regular text-text-secondary tabular-nums">
-            {inLot.length} setoran · {formatKg(grams)}
+            {inLot.length} setoran, {formatKg(grams)}
           </span>
         </div>
         {inLot.length === 0 ? (
@@ -187,7 +187,7 @@ export function LotBuilder({
                     </span>
                     <span className="flex flex-wrap items-center justify-between gap-x-2 text-body-2-regular text-text-secondary">
                       <span>
-                        {r.plot ?? "Tanpa kebun"} · {formatDate(r.deliveredOn)} · {formatRupiah(r.pricePerKg)}/kg
+                        {r.plot ?? "Tanpa kebun"}, {formatDate(r.deliveredOn)}, {formatRupiah(r.pricePerKg)}/kg
                       </span>
                       <Eligibility row={r} />
                     </span>

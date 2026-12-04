@@ -49,7 +49,7 @@ async function Directory() {
             <div>
               <h2 className="text-title-3-semibold">{group.name}</h2>
               <p className="text-body-2-regular text-text-secondary">
-                {group.village}, {group.kecamatan} · {group.farmers.length} petani
+                {group.village}, {group.kecamatan}, {group.farmers.length} petani
               </p>
             </div>
             {group.farmers.length === 0 && (

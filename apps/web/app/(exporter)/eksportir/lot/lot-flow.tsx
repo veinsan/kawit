@@ -34,7 +34,7 @@ export function LotFlow({ nodes, links }: { nodes: FlowNode[]; links: FlowLink[]
           // A surface-colored halo keeps the label readable where it crosses a flow.
           style={{ fill: "var(--color-ink)", stroke: "var(--color-surface)", strokeWidth: 4, paintOrder: "stroke" }}
         >
-          {node.name} · {kg(node.kg)}
+          {node.name} ({kg(node.kg)})
         </text>
       </g>
     );

@@ -11,7 +11,7 @@ async function Deliveries() {
       <header className="flex flex-col gap-1 pt-2">
         <h1 className="text-display-4-semibold">Setoran</h1>
         <p className="text-text-white/80 tabular-nums">
-          {rows.length} setoran · total <span className="font-semibold text-text-white">{formatRupiah(total)}</span>
+          {rows.length} setoran, total <span className="font-semibold text-text-white">{formatRupiah(total)}</span>
         </p>
       </header>
       <ul className="flex flex-col gap-4">
@@ -22,7 +22,7 @@ async function Deliveries() {
               <span className="font-bold tabular-nums text-accent-700">{formatRupiah(Math.round((d.grams * d.pricePerKg) / 1000))}</span>
             </div>
             <p className="tabular-nums text-text-secondary">
-              {formatKg(d.grams)} × {formatRupiah(d.pricePerKg)}/kg{d.plot && ` · ${d.plot}`}
+              {formatKg(d.grams)} × {formatRupiah(d.pricePerKg)}/kg{d.plot && `, ${d.plot}`}
             </p>
             {d.lot && (
               <p

@@ -36,7 +36,7 @@ async function Header() {
         <h1 className="text-title-1-semibold">Dasbor</h1>
         <p className="text-body-regular text-text-secondary">
           {exporter?.name}
-          {exporter?.isDemo && <span className="text-text-tertiary"> · Data contoh</span>}
+          {exporter?.isDemo && <span className="text-text-tertiary"> (Data contoh)</span>}
         </p>
       </div>
       <div className="flex flex-wrap items-center gap-2">
@@ -201,7 +201,7 @@ async function TaskQueue() {
               <li key={f.id} className="flex flex-col">
                 <span className="text-body-medium">{f.name}</span>
                 <span className="text-body-2-regular text-text-secondary">
-                  {f.revoked ? "Izin dicabut" : "Belum memberi izin"} · {f.group}
+                  {f.revoked ? "Izin dicabut" : "Belum memberi izin"}, {f.group}
                 </span>
               </li>
             ))}

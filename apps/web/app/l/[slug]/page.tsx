@@ -10,7 +10,7 @@ import { pageMetadata } from "@/lib/site";
 import { buttonClass } from "@/lib/ui";
 import { Loading } from "@/components/skeleton";
 
-export const metadata: Metadata = pageMetadata("Asal-usul kopi · Kawit", "Asal kebun dan status verifikasi satu lot kopi.");
+export const metadata: Metadata = pageMetadata("Asal-usul kopi | Kawit", "Asal kebun dan status verifikasi satu lot kopi.");
 
 // Shape of GET /public/lots/{slug}: aggregate fields only, no names or coordinates.
 type PublicLot = {

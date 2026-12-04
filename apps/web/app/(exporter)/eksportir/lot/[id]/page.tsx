@@ -31,7 +31,7 @@ async function Dossiers({ lotId, empty }: { lotId: string; empty: boolean }) {
             <li key={d.id} className="flex flex-wrap items-center gap-4 py-2 text-body-2-regular">
               <span className="font-semibold">{formatDate(d.created_at)}</span>
               <span className="tabular-nums text-text-secondary">
-                {d.snapshot.totals.plots} kebun · {formatKg(d.snapshot.totals.weight_g)}
+                {d.snapshot.totals.plots} kebun, {formatKg(d.snapshot.totals.weight_g)}
               </span>
               <Link href={`/eksportir/lot/${lotId}/dossier/${d.id}`} className="font-semibold text-accent-700 underline">
                 Halaman cetak
@@ -62,10 +62,10 @@ async function Builder({ params }: { params: Promise<{ id: string }> }) {
           Kembali ke daftar lot
         </Link>
         <h1 className="text-title-1-semibold">
-          {lot.code} <span className="text-title-3-semibold text-text-secondary">· {lot.market === "eu" ? "Lot Eropa" : "Lot reguler"}</span>
+          {lot.code} <span className="text-title-3-semibold text-text-secondary">({lot.market === "eu" ? "Lot Eropa" : "Lot reguler"})</span>
         </h1>
         <p className="text-text-secondary">
-          Musim {lot.harvestSeason ?? "–"} · {lot.deliveries} setoran · {formatKg(lot.grams)}.{" "}
+          Musim {lot.harvestSeason ?? "–"}, {lot.deliveries} setoran, {formatKg(lot.grams)}.{" "}
           {lot.market === "eu"
             ? "Database menolak setoran dari kebun yang belum terverifikasi atau petani tanpa izin aktif."
             : "Lot reguler menerima semua setoran."}

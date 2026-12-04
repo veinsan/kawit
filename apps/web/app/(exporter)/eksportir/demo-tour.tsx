@@ -32,7 +32,7 @@ export async function DemoTour() {
       <div className="flex flex-col gap-2">
         <h2 id="tur-demo" className="text-body-2-regular text-text-secondary">
           Tur demo, sekitar 3 menit
-          {current && <span className="tabular-nums"> · langkah {next + 1} dari {steps.length}</span>}
+          {current && <span className="tabular-nums"> (langkah {next + 1} dari {steps.length})</span>}
         </h2>
         {current ? (
           <>

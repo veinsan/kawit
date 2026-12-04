@@ -9,7 +9,7 @@ import { DemoButtons } from "./sign-in-forms";
 import { buttonClass } from "@/lib/ui";
 
 export const metadata: Metadata = pageMetadata(
-  "Masuk · Kawit",
+  "Masuk | Kawit",
   "Coba demo Kawit sebagai eksportir, petani, atau pembeli dengan satu klik. Anda tidak perlu mendaftar atau mengisi kata sandi.",
 );
 

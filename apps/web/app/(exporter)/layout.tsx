@@ -37,7 +37,7 @@ async function Account() {
       </span>
       <span className="flex min-w-0 flex-col leading-tight">
         <span className="truncate text-body-2-semibold text-text-white">{exporter.name}</span>
-        <span className="text-body-2-regular text-text-white/65">{exporter.isDemo ? "Eksportir · Data contoh" : "Eksportir"}</span>
+        <span className="text-body-2-regular text-text-white/65">{exporter.isDemo ? "Eksportir (Data contoh)" : "Eksportir"}</span>
       </span>
     </div>
   );

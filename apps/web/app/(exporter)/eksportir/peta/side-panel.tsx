@@ -66,7 +66,7 @@ export function PlotSidePanel({ plotId, onClose }: { plotId: string; onClose: ()
               {panel.farmer.isDemo && <span className="ml-2 text-body-2-regular text-text-secondary">Data contoh</span>}
             </p>
             <p className="text-body-2-regular text-text-secondary">
-              {panel.farmer.group} · {panel.farmer.village}, {panel.farmer.kecamatan}
+              {panel.farmer.group}, {panel.farmer.village}, {panel.farmer.kecamatan}
             </p>
             <p className="text-body-2-regular">Dokumen lahan: {DOC_LABEL[panel.farmer.docStatus]}</p>
           </section>

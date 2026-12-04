@@ -12,7 +12,7 @@ import { DemoButtons } from "./masuk/sign-in-forms";
 import { buttonClass } from "@/lib/ui";
 
 export const metadata: Metadata = pageMetadata(
-  "Kawit · Bukti kebun bebas deforestasi untuk lot kopi Eropa",
+  "Kawit | Bukti kebun bebas deforestasi untuk lot kopi Eropa",
   "Kawit membantu eksportir kopi kecil membuktikan bahwa setiap kebun di balik lot Eropa bebas deforestasi, termasuk kopi naungan di lahan Perhutani.",
 );
 

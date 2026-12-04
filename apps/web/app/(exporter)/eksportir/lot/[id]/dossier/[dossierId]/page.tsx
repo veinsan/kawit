@@ -57,14 +57,14 @@ async function Dossier({ params }: { params: Promise<{ id: string; dossierId: st
 
         <header className="flex items-start justify-between gap-4 border-b-2 border-accent-600 pb-2">
           <div className="flex flex-col gap-1">
-          <p className="font-semibold text-accent-700">Kawit · Dossier bukti kebun EUDR</p>
+          <p className="font-semibold text-accent-700">Dossier bukti kebun EUDR dari Kawit</p>
           <h1 className="text-title-1-semibold">Lot {s.lot.code}</h1>
           <p>
             {s.exporter.name}
             {s.exporter.is_demo && <span className="ml-2 rounded-full bg-accent-50 px-2 font-semibold text-accent-700">Data contoh</span>}
           </p>
           <p className="text-text-secondary">
-            Lot Eropa · Musim panen {s.lot.harvest_season ?? "–"} · Dibuat {dateTime(s.generated_at)} WIB
+            Lot Eropa, musim panen {s.lot.harvest_season ?? "–"}, dibuat {dateTime(s.generated_at)} WIB
           </p>
           </div>
           {lotRow?.public_slug && <LotQr slug={lotRow.public_slug} size={96} />}
@@ -164,7 +164,7 @@ async function Dossier({ params }: { params: Promise<{ id: string; dossierId: st
           <ul className="flex flex-col gap-1">
             {Object.entries(s.sources).map(([key, src]) => (
               <li key={key}>
-                <span className="font-semibold">{src.name}</span> · {src.license}
+                <span className="font-semibold">{src.name}</span> ({src.license})
                 <span className="block text-text-secondary">{src.attribution}</span>
               </li>
             ))}

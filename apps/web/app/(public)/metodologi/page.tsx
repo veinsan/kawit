@@ -10,7 +10,7 @@ import { buttonClass } from "@/lib/ui";
 import { Loading } from "@/components/skeleton";
 
 export const metadata: Metadata = pageMetadata(
-  "Metodologi · Kawit",
+  "Metodologi | Kawit",
   "Cara Kawit menghitung status kebun, sumber data, batasan, dan angka evaluasi.",
 );
 
@@ -173,7 +173,7 @@ async function Content() {
           {Object.entries(m.sources).map(([key, s]) => (
             <li key={key} className="flex flex-col">
               <span className="font-semibold">
-                {s.name} · {s.license}
+                {s.name} ({s.license})
               </span>
               <span className="text-body-2-regular text-text-secondary">{s.attribution}</span>
             </li>

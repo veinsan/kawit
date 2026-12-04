@@ -87,7 +87,7 @@ async function Workspace({ params }: { params: Promise<{ id: string }> }) {
           <h1 className="text-title-1-semibold">{plot.label}</h1>
           <p className="text-text-secondary">
             {plot.farmer.name}
-            {plot.farmer.isDemo && <span className="ml-2 text-body-2-regular">Data contoh</span>} · {plot.farmer.group},{" "}
+            {plot.farmer.isDemo && <span className="text-body-2-regular"> (Data contoh)</span>}, {plot.farmer.group},{" "}
             {plot.farmer.village}, {plot.farmer.kecamatan}
           </p>
         </div>
@@ -242,7 +242,7 @@ async function Workspace({ params }: { params: Promise<{ id: string }> }) {
                       )}
                       <span className="flex flex-col gap-1">
                         <span className="font-semibold">{e.kind === "photo" ? "Foto kebun" : e.kind === "gps" ? "Lokasi GPS" : "Dokumen"}</span>
-                        <span className="text-text-secondary">{dateTime(e.createdAt)} WIB{e.requestId && " · menjawab permintaan"}</span>
+                        <span className="text-text-secondary">{dateTime(e.createdAt)} WIB{e.requestId && ", menjawab permintaan"}</span>
                         {e.distanceM !== null && (
                           // Over 100 m the photo was probably not taken in this plot; worth a question.
                           <span className={`tabular-nums ${e.distanceM > 100 ? "font-semibold text-status-merah" : ""}`}>

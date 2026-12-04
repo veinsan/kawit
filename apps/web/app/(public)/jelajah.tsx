@@ -214,8 +214,8 @@ function Pin({ stop, i, seen, active, dimmed, onHover, onOpen, pinRef }: {
         {active && (
           <span className="text-caption-1-semibold text-text-secondary">
             {stop.area}
-            {stop.status ? ` · ${stop.status}` : ""}
-            {stop.outcome ? ` · ${stop.outcome}` : ""}
+            {stop.status ? `, ${stop.status}` : ""}
+            {stop.outcome ? `, ${stop.outcome}` : ""}
           </span>
         )}
       </span>
@@ -286,7 +286,7 @@ function Slide({ stop, i, current }: { stop: Stop; i: number; current: boolean }
                   </div>
                 </div>
                 <figcaption className="glass-strong -mt-2 rounded-full px-3 py-1 text-body-2-semibold text-text-primary">
-                  Satelit: hutan? <span className="font-normal text-text-secondary">· Ilustrasi</span>
+                  Satelit: hutan? <span className="font-normal text-text-secondary">(ilustrasi)</span>
                 </figcaption>
               </figure>
             )}
@@ -295,7 +295,7 @@ function Slide({ stop, i, current }: { stop: Stop; i: number; current: boolean }
         <div className="flex flex-col gap-4 text-text-white">
           <div className="slide-parallax-head flex flex-col gap-4">
             <h2 className="text-display-4-semibold uppercase text-text-white">{stop.name}</h2>
-            <p className="-mt-2 text-text-white/70">{stop.area} · Data contoh</p>
+            <p className="-mt-2 text-text-white/70">{stop.area} (Data contoh)</p>
             {stop.status && (
               <div>
                 <StatusBadge status={stop.status} />
@@ -591,8 +591,8 @@ export function Jelajah() {
           </div>
           <p className="relative z-10 pb-2 text-center text-body-2-regular text-accent-900/75 lg:pb-6">
             {activePin !== null
-              ? `${STOPS[activePin].name} · ${STOPS[activePin].area} · Ketuk untuk melihat detail`
-              : "Ketuk salah satu kebun untuk melihat hasil cek satelitnya · Data contoh"}
+              ? `${STOPS[activePin].name}, ${STOPS[activePin].area}. Ketuk untuk melihat detail.`
+              : "Ketuk salah satu kebun untuk melihat hasil cek satelitnya. Semua kebun di sini data contoh."}
           </p>
           {/* Mobile quick-pick strip so phone users can read & tap every stop without guessing pin icons */}
           <div className="relative z-10 flex w-full max-w-[540px] gap-1.5 overflow-x-auto pb-3 md:hidden" aria-label="Pilih lokasi kebun">

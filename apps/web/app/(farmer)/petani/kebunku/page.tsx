@@ -36,7 +36,7 @@ async function Plots() {
                 <h2 className="text-title-1-bold">{plot.label}</h2>
                 <p className={`font-bold ${style?.text ?? "text-text-secondary"}`}>
                   {plot.status ?? "Belum dicek"}
-                  {plot.verified && plot.status !== "HIJAU" && " · Lolos"}
+                  {plot.verified && plot.status !== "HIJAU" && ", sudah lolos"}
                 </p>
               </div>
             </div>
