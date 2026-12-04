@@ -99,7 +99,7 @@ async function Overview() {
   const counts = STATUSES.map((s) => ({ status: s, n: plots.points.features.filter((f) => f.properties.status === s).length }));
   const total = counts.reduce((sum, c) => sum + c.n, 0);
   return (
-    <section aria-labelledby="peta-kebun" className="card flex flex-col overflow-hidden p-0">
+    <section aria-labelledby="peta-kebun" className="card flex flex-1 flex-col overflow-hidden p-0">
       <div className="flex items-center justify-between gap-2 px-5 pt-5 pb-4">
         <h2 id="peta-kebun" className="text-title-3-semibold">
           Peta kebun
@@ -159,7 +159,7 @@ async function TaskQueue() {
   const imagery = references ? { url: references.imagery2024, bounds: references.bounds } : null;
   const open = queue.filter((q) => q.decision === null).slice(0, 5);
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-1 flex-col gap-4 xl:[&>section:last-child]:flex-1">
       <h2 className="sr-only">Antrean tugas</h2>
       <QueueCard id="perlu-review" title="Kebun perlu review" count={k.plots_to_review}>
         {open.length === 0 ? (
@@ -254,12 +254,13 @@ export default function DasborPage() {
         <Figures />
       </Suspense>
       <div className="grid grid-cols-12 gap-6">
-        <div className="col-span-12 xl:col-span-8">
+        {/* Both columns end on one line: the shorter one stretches (the map grows, or the last queue card does). */}
+        <div className="col-span-12 flex flex-col xl:col-span-8">
           <Suspense fallback={<Loading label="Memuat peta..." kind="map" />}>
             <Overview />
           </Suspense>
         </div>
-        <div className="col-span-12 xl:col-span-4">
+        <div className="col-span-12 flex flex-col xl:col-span-4">
           <Suspense fallback={<Loading label="Memuat antrean..." kind="list" />}>
             <TaskQueue />
           </Suspense>

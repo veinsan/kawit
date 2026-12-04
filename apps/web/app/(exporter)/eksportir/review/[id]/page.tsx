@@ -165,7 +165,8 @@ async function Workspace({ params }: { params: Promise<{ id: string }> }) {
           )}
 
           {latest && (
-            <section className={card} aria-labelledby="dasar-aturan">
+            // Last card of each column grows, so both columns end on one line beside each other.
+            <section className={cx(card, "xl:flex-1")} aria-labelledby="dasar-aturan">
               <h3 id="dasar-aturan" className="text-title-3-semibold">
                 Dasar aturan
               </h3>
@@ -257,7 +258,7 @@ async function Workspace({ params }: { params: Promise<{ id: string }> }) {
             </section>
           )}
 
-          <section id="putuskan" className={cx(card, "scroll-mt-6")}>
+          <section id="putuskan" className={cx(card, "scroll-mt-6 xl:flex-1")}>
             {latest && latest.status !== "HIJAU" ? (
               <>
                 <StepHeading n={3} title="Putuskan" />
