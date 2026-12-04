@@ -7,7 +7,10 @@ test.use({ viewport: { width: 360, height: 800 } });
 test("public origin page shows the lot without names, phones, or coordinates", async ({ page }) => {
   await page.goto("/l/contoh");
   await expect(page.getByRole("heading", { name: "Lot EU-2026-01" })).toBeVisible();
-  await expect(page.getByText(/dari \d+ kebun/)).toBeVisible();
+  await expect(page.getByText(/\d+ dari \d+ kebun terverifikasi/)).toBeVisible();
+  // What a buyer asks for: the coffee and who sells it.
+  await expect(page.getByRole("heading", { name: "Profil kopi" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Hubungi penjual" })).toHaveAttribute("href", /^mailto:/);
   await expect(page.getByText("Kecamatan Pangalengan:")).toBeVisible();
 
   // Everything the browser received, including the streamed payload, not only the visible text.
