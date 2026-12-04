@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Suspense } from "react";
 import { signOut } from "@/app/(public)/masuk/actions";
 import { DemoSwitch } from "@/components/demo-switch";
@@ -45,7 +46,9 @@ export default function FarmerLayout({ children }: LayoutProps<"/">) {
     <div className="mx-auto flex min-h-screen w-full max-w-[480px] flex-col">
       <header className="sticky top-0 z-30 px-4 pt-3">
         <div className="flex items-center justify-between gap-2 rounded-full border border-separator-border bg-background-primary-default/90 py-1.5 pr-1.5 pl-4 backdrop-blur-md">
-          <Logo />
+          <Link href="/" aria-label="Kawit, kembali ke beranda" className="rounded-full outline-none focus-visible:ring-2 focus-visible:ring-accent-500">
+            <Logo />
+          </Link>
           <form action={signOut}>
             <button className={buttonClass("secondary", "small", "rounded-full px-3.5")}>
               <LogoutIcon size={16} /> Keluar

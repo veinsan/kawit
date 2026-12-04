@@ -21,6 +21,8 @@ test("demo exporter sees the command center, map, review queue, and lots", async
   await expect(page).toHaveURL(/\/eksportir$/);
   await expect(page.getByText("Kebun terpetakan")).toBeVisible();
   await expect(page.getByText("Antrean tugas")).toBeVisible();
+  // The logo in the rail goes back to the landing page.
+  await expect(page.getByRole("link", { name: "Kawit, kembali ke beranda" })).toHaveAttribute("href", "/");
 
   // The command center also links to the map, so go through the rail.
   const nav = page.getByRole("navigation", { name: "Navigasi eksportir" });

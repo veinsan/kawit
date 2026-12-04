@@ -13,29 +13,29 @@ import { buttonClass } from "@/lib/ui";
 
 export const metadata: Metadata = pageMetadata(
   "Kawit · Bukti kebun bebas deforestasi untuk lot kopi Eropa",
-  "Kawit membantu eksportir kopi kecil membuktikan setiap kebun di balik lot Eropa bebas deforestasi, termasuk kopi naungan di lahan Perhutani.",
+  "Kawit membantu eksportir kopi kecil membuktikan bahwa setiap kebun di balik lot Eropa bebas deforestasi, termasuk kopi naungan di lahan Perhutani.",
 );
 
 // Every figure carries its source ID from docs/BUSINESS.md; the links are in the footer.
 const FACTS = [
-  { value: "30 Des 2026", text: "EUDR berlaku untuk importir besar dan menengah di Uni Eropa.", source: "S1" },
-  { value: "US$747 jt", text: "Nilai ekspor kopi Indonesia ke Uni Eropa pada 2025.", source: "S8" },
-  { value: "23%", text: "Kebun kopi Perhutani di Jawa yang berada di kawasan hutan.", source: "S7" },
-  { value: "18%", text: "Area yang ditandai hutan oleh peta JRC GFC2020 tetapi ternyata bukan hutan. Dokumentasinya mengakui kopi naungan ikut terbaca hutan.", source: "S5" },
+  { value: "30 Des 2026", text: "EUDR mulai berlaku untuk importir besar dan menengah di Uni Eropa.", source: "S1" },
+  { value: "US$747 juta", text: "Nilai ekspor kopi Indonesia ke Uni Eropa sepanjang 2025.", source: "S8" },
+  { value: "23%", text: "Porsi kebun kopi Perhutani di Jawa yang berada di kawasan hutan.", source: "S7" },
+  { value: "18%", text: "Area yang ditandai hutan oleh peta JRC GFC2020, padahal bukan hutan. Dokumentasi peta itu sendiri menyebut kopi naungan ikut terbaca sebagai hutan.", source: "S5" },
 ];
 
 const STEPS = [
-  { title: "Petakan kebun", text: "Impor dari spreadsheet atau gambar di peta. Kebun sampai 4 ha cukup satu titik, kebun yang lebih luas digambar batasnya.", image: "/assets/step-map.webp" },
-  { title: "Cek satelit", text: "Setiap kebun dicocokkan dengan peta hutan 2020, hilangnya tutupan pohon 2021 sampai 2025, dan kawasan hutan negara, dalam kurang dari satu detik.", image: "/assets/step-satellite.webp" },
-  { title: "Review dengan bukti", text: "Kebun yang ditandai diminta bukti ke petani lewat aplikasi dan WhatsApp. Reviewer memutuskan, dan setiap keputusan tercatat.", image: "/assets/step-evidence.webp" },
-  { title: "Lot dan dossier", text: "Lot Eropa menolak setoran dari kebun yang belum lolos. Satu klik menyusun berkas bukti untuk importir, dalam format sistem TRACES milik Uni Eropa.", image: "/assets/step-dossier.webp" },
+  { title: "Petakan kebun", text: "Impor dari spreadsheet yang sudah Anda punya, atau gambar langsung di peta. Kebun sampai 4 ha cukup satu titik; yang lebih luas digambar batasnya.", image: "/assets/step-map.webp" },
+  { title: "Cek satelit", text: "Kebun dicocokkan dengan peta hutan 2020, tutupan pohon yang hilang pada 2021 sampai 2025, dan batas kawasan hutan. Hasilnya keluar kurang dari satu detik setelah disimpan.", image: "/assets/step-satellite.webp" },
+  { title: "Review dengan bukti", text: "Untuk kebun yang ditandai, minta bukti ke petani lewat aplikasi atau WhatsApp. Reviewer yang memutuskan, dan keputusannya masuk audit log.", image: "/assets/step-evidence.webp" },
+  { title: "Lot dan dossier", text: "Lot Eropa otomatis menolak setoran dari kebun yang belum lolos. Dossier untuk importir, termasuk file GeoJSON format TRACES, dibuat sekali klik.", image: "/assets/step-dossier.webp" },
 ];
 
 const BIRU_EVIDENCE = [
   "Perjanjian kerja sama LMDH atau izin perhutanan sosial",
-  "Foto sistem agroforestri dari kebun, lengkap dengan lokasi GPS",
-  "Pernyataan tidak ada tegakan yang dibuka setelah 2020",
-  "Keputusan reviewer tercatat di log audit dan ikut masuk dossier",
+  "Foto sistem agroforestri dari kebun, dengan lokasi GPS",
+  "Pernyataan bahwa tidak ada tegakan yang dibuka setelah 2020",
+  "Keputusan reviewer, yang tercatat di audit log dan ikut masuk dossier",
 ];
 
 const SOURCES: Record<string, { label: string; href: string }> = {
@@ -47,12 +47,12 @@ const SOURCES: Record<string, { label: string; href: string }> = {
 
 // Plain meanings for the words a judge meets on every screen.
 const TERMS: { term: string; text: string; status?: true }[] = [
-  { term: "EUDR", text: "Aturan Uni Eropa tentang produk bebas deforestasi (Regulasi 2023/1115). Kopi hanya boleh dijual di sana kalau kebunnya tidak membuka hutan setelah 31 Desember 2020." },
+  { term: "EUDR", text: "Aturan Uni Eropa tentang produk bebas deforestasi (Regulation (EU) 2023/1115). Kopi hanya boleh dijual di sana kalau kebunnya tidak membuka hutan setelah 31 Desember 2020." },
   { term: "Kopi naungan atau agroforestri", text: "Kopi yang ditanam di bawah pohon pelindung. Dari satelit tampak seperti hutan, padahal Komisi Eropa menganggapnya lahan pertanian." },
   { term: "Kawasan hutan dan LMDH", text: "Lahan hutan negara, di Jawa banyak dikelola Perhutani. Petani boleh berkebun di sana lewat kerja sama Lembaga Masyarakat Desa Hutan (LMDH) atau izin perhutanan sosial." },
-  { term: "Status kebun", text: "Hasil cek satelit, selalu dalam empat warna. Semua status selain HIJAU diperiksa manusia sebelum setorannya boleh masuk lot Eropa.", status: true },
+  { term: "Status kebun", text: "Hasil cek satelit dalam empat warna. Selain HIJAU, setiap status diperiksa reviewer sebelum setorannya boleh masuk lot Eropa.", status: true },
   { term: "Lot", text: "Kumpulan setoran kopi yang dikirim bersama, misalnya satu kontainer. Lot Eropa hanya menerima setoran dari kebun yang sudah lolos." },
-  { term: "Dossier dan TRACES", text: "Dossier adalah berkas bukti satu lot untuk importir. TRACES adalah sistem Komisi Eropa tempat importir melapor; Kawit menyiapkan file kebun dalam formatnya." },
+  { term: "Dossier dan TRACES", text: "Dossier adalah kumpulan bukti untuk satu lot yang diserahkan ke importir. TRACES adalah sistem Komisi Eropa tempat importir melapor, dan Kawit menyiapkan file kebunnya dalam format sistem itu." },
 ];
 
 const STATUS_MEANING: { status: PlotStatus; text: string }[] = [
@@ -67,7 +67,6 @@ export default function Home() {
     <div className="flex flex-1 flex-col">
       {/* Splash and music belong to the landing only, never to the working screens. */}
       <KawitSplash />
-      <PrianganAudio />
       <header className="fixed inset-x-0 top-0 z-40 px-3 pt-2.5 sm:px-4 sm:pt-4">
         <nav
           aria-label="Navigasi utama"
@@ -102,6 +101,7 @@ export default function Home() {
             >
               Metodologi
             </Link>
+            <PrianganAudio />
             <Link href="/masuk" className={buttonClass("secondary", "medium", "rounded-full px-5 font-semibold text-accent-900")}>
               Masuk
             </Link>
@@ -155,9 +155,9 @@ export default function Home() {
                 Peta hutan global tidak bisa membedakan kopi naungan dari hutan.
               </h2>
               <p className="text-text-secondary">
-                Banyak kopi Jawa tumbuh di bawah pohon pelindung, sebagian di lahan hutan negara. Dari satelit, kebun seperti ini tampak seperti
-                hutan, padahal Komisi Eropa menganggap agroforestri sebagai lahan pertanian. Tanpa alur bukti, eksportir kecil tidak bisa memisahkan
-                alarm palsu dari pembukaan hutan sungguhan, dan berisiko mencoret petani yang sah dari lot Eropa.
+                Banyak kopi di Jawa tumbuh di bawah pohon pelindung, sebagian di lahan hutan negara. Dari satelit, kebun seperti ini mirip hutan,
+                padahal Komisi Eropa menggolongkan agroforestri sebagai lahan pertanian. Kalau tidak ada cara mengumpulkan bukti, eksportir kecil
+                sulit membedakan alarm palsu dari pembukaan hutan sungguhan, lalu memilih aman dengan mencoret petani yang sebenarnya sah.
               </p>
             </div>
             <dl data-parallax="18" className="card kawung-pattern reveal grid grid-cols-1 overflow-hidden sm:grid-cols-2">
@@ -182,7 +182,7 @@ export default function Home() {
         <section id="cara-kerja" aria-labelledby="cara-kerja-title" className="scroll-mt-24 px-4 sm:px-6">
           <div className="mx-auto flex w-full max-w-[1120px] flex-col gap-8 pb-12 sm:gap-10 sm:pb-18">
             <h2 id="cara-kerja-title" data-parallax="-14" className="reveal max-w-[22ch] text-display-4-semibold">
-              Dari titik kebun sampai dossier lot, dalam satu alur.
+              Dari titik kebun sampai dossier untuk importir
             </h2>
             <ol className="relative grid gap-8 sm:grid-cols-2 sm:gap-10 lg:grid-cols-4 lg:gap-6">
               {/* The track joining the steps on wide screens. */}
@@ -258,8 +258,8 @@ export default function Home() {
                 untuk kopi di kawasan hutan
               </h2>
               <p className="max-w-[52ch] text-headline-regular text-text-white/78">
-                Kebun di lahan Perhutani tidak otomatis ditolak. Kawit memberinya status BIRU dan meminta bukti yang tepat, supaya kopi
-                agroforestri yang sah tetap bisa masuk lot Eropa.
+                Kebun di lahan Perhutani tidak langsung ditolak. Statusnya BIRU, dan eksportir meminta bukti yang memang berlaku untuk lahan
+                hutan negara. Kalau buktinya lengkap, kopi agroforestri yang sah tetap bisa masuk lot Eropa.
               </p>
               <ul className="flex flex-col gap-2.5">
                 {BIRU_EVIDENCE.map((item) => (
@@ -285,12 +285,12 @@ export default function Home() {
             {[
               {
                 title: "Petani tetap memegang datanya",
-                text: "Tampilan petani selalu gratis: status kebun dalam satu kalimat, kirim foto dari kebun, dan izin data per eksportir yang bisa dicabut kapan saja. Halaman untuk pembeli tidak pernah menampilkan nama petani atau titik kebun.",
+                text: "Tampilan petani gratis dan hanya berisi empat menu: status kebun, setoran, izin data, dan pesan. Izin untuk tiap eksportir bisa dicabut kapan saja, dan halaman pembeli tidak pernah menampilkan nama petani atau titik kebun.",
                 image: "/assets/consent.webp",
               },
               {
                 title: "Eksportir membayar saat dossier dibuat",
-                text: "Pemetaan dan cek kebun gratis. Biaya hanya saat dossier lot Eropa dibuat, dan bisa diteruskan ke pembeli sebagai biaya ketertelusuran. Harga masih hipotesis untuk diuji setelah lomba.",
+                text: "Pemetaan dan cek kebun tidak dipungut biaya. Biaya baru muncul saat dossier lot Eropa dibuat, dan eksportir bisa meneruskannya ke pembeli sebagai biaya ketertelusuran. Angka harganya masih hipotesis yang akan diuji setelah lomba.",
                 image: "/assets/dossier-fee.webp",
               },
             ].map((b, i) => (
@@ -316,7 +316,7 @@ export default function Home() {
         <section id="istilah" aria-labelledby="istilah-title" className="scroll-mt-24 px-4 pb-12 sm:px-6 sm:pb-18">
           <div className="mx-auto flex w-full max-w-[1120px] flex-col gap-6">
             <h2 id="istilah-title" className="reveal text-display-4-semibold">
-              Istilah yang akan kamu temui
+              Istilah yang sering muncul di Kawit
             </h2>
             <dl className="reveal grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
               {TERMS.map((t) => (
@@ -384,23 +384,12 @@ export default function Home() {
                 Coba alur lengkapnya dalam tiga menit.
               </h2>
               <p className="max-w-[46ch] text-headline-regular text-text-white/75">
-                Satu ketukan, tanpa daftar. Masuk sebagai eksportir untuk mereview kebun dan membuat dossier, sebagai petani untuk
-                mengirim bukti, atau buka halaman pembeli dari QR karung.
+                Anda tidak perlu mendaftar. Masuk sebagai eksportir untuk me-review kebun dan membuat dossier, sebagai petani untuk
+                mengirim bukti, atau buka halaman yang dilihat pembeli saat memindai QR di karung.
               </p>
-              <ul className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-white/12 pt-4 text-body-2-regular text-text-white/70">
-                <li className="flex items-center gap-2">
-                  <span aria-hidden="true" className="size-1.5 rotate-45 rounded-[1px] bg-accent-gold" />
-                  Tanpa email &amp; kata sandi
-                </li>
-                <li className="flex items-center gap-2">
-                  <span aria-hidden="true" className="size-1.5 rotate-45 rounded-[1px] bg-accent-gold" />
-                  3 sudut pandang peran
-                </li>
-                <li className="flex items-center gap-2">
-                  <span aria-hidden="true" className="size-1.5 rotate-45 rounded-[1px] bg-accent-gold" />
-                  Data contoh siap pakai
-                </li>
-              </ul>
+              <p className="mt-1 border-t border-white/12 pt-4 text-body-2-regular text-text-white/70">
+                Semua nama dan kebun di demo ini adalah data contoh, dan datanya kembali seperti semula setiap kali demo di-reset.
+              </p>
             </div>
 
             <div data-parallax="14" className="reveal">

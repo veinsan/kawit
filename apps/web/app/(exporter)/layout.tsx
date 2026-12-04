@@ -49,8 +49,8 @@ export default function ExporterLayout({ children }: LayoutProps<"/">) {
       <aside className="sticky top-0 z-30 flex shrink-0 flex-col gap-4 border-b border-white/10 bg-neutral-950 p-3 text-text-white print:hidden lg:top-4 lg:m-4 lg:h-[calc(100vh-32px)] lg:w-rail lg:gap-6 lg:rounded-3xl lg:border lg:p-4">
         <div className="flex items-center justify-between gap-2">
           <Link
-            href="/eksportir"
-            aria-label="Kawit, ke dasbor"
+            href="/"
+            aria-label="Kawit, kembali ke beranda"
             className="w-fit rounded-full bg-background-primary-default px-3.5 py-1 outline-none transition-opacity duration-150 hover:opacity-90 focus-visible:ring-2 focus-visible:ring-accent-300"
           >
             <Logo />

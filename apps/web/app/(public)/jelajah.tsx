@@ -41,8 +41,8 @@ const STOPS: Stop[] = [
     alt: "Diorama kebun kopi terbuka dengan pondok petani",
     x: "35%",
     y: "60%",
-    seen: "Bukan hutan pada 2020, dan tidak ada tutupan pohon yang hilang sesudahnya.",
-    action: "Kawit langsung memberi status HIJAU. Setorannya boleh masuk lot Eropa.",
+    seen: "Pada 2020 lahan ini bukan hutan, dan sejak itu tidak ada tutupan pohon yang hilang.",
+    action: "Statusnya HIJAU tanpa perlu review, jadi setorannya boleh masuk lot Eropa.",
     outcome: "Masuk lot Eropa",
   },
   {
@@ -53,8 +53,8 @@ const STOPS: Stop[] = [
     alt: "Diorama kebun kopi di bawah tajuk pohon naungan yang rapat",
     x: "26%",
     y: "41%",
-    seen: "Tajuk pohon naungan di atas kopi terbaca sebagai hutan 2020.",
-    action: "Kawit tidak langsung menolak. Petani diminta foto kebun dengan GPS, lalu reviewer memutuskan.",
+    seen: "Peta hutan 2020 membaca pohon naungan di atas kopi sebagai hutan.",
+    action: "Belum tentu masalah. Petani diminta mengirim foto kebun dengan GPS, lalu reviewer yang memutuskan.",
     outcome: "Masuk setelah bukti diterima",
   },
   {
@@ -65,8 +65,8 @@ const STOPS: Stop[] = [
     alt: "Diorama kopi agroforestri di dalam kawasan hutan dengan patok batas",
     x: "42%",
     y: "24%",
-    seen: "Kebun berada di kawasan hutan negara milik Perhutani.",
-    action: "Jalur BIRU: bukti kerja sama LMDH atau izin perhutanan sosial, lalu keputusan reviewer tercatat di log audit.",
+    seen: "Kebunnya ada di kawasan hutan negara yang dikelola Perhutani.",
+    action: "Kebun ini masuk jalur BIRU. Eksportir meminta bukti kerja sama LMDH atau izin perhutanan sosial, dan keputusan reviewer tercatat di audit log.",
     outcome: "Masuk setelah bukti LMDH",
   },
   {
@@ -78,7 +78,7 @@ const STOPS: Stop[] = [
     x: "73%",
     y: "70%",
     seen: "Tutupan pohon hilang pada 2022, setelah batas EUDR 31 Desember 2020.",
-    action: "Setorannya ditolak dari lot Eropa dan dialihkan ke lot reguler. Petani tetap bisa menjual.",
+    action: "Setorannya tidak bisa masuk lot Eropa dan dipindah ke lot reguler. Kopinya tetap terjual, hanya tidak ke Eropa.",
     outcome: "Lot reguler",
   },
   {
@@ -89,8 +89,8 @@ const STOPS: Stop[] = [
     alt: "Diorama gudang eksportir dengan tumpukan karung kopi dan kontainer",
     x: "44%",
     y: "73%",
-    seen: "Lot Eropa hanya menerima setoran dari kebun yang lolos.",
-    action: "Satu klik menghasilkan GeoJSON format TRACES dan dossier siap cetak untuk importir.",
+    seen: "Lot Eropa hanya menerima setoran dari kebun yang sudah lolos.",
+    action: "Dossier untuk importir dibuat sekali klik, berisi file GeoJSON format TRACES dan halaman siap cetak.",
     outcome: "",
   },
 ];
@@ -522,14 +522,28 @@ export function Jelajah() {
               Setiap biji punya asal-usulnya.
             </h1>
             <p className="animate-rise mt-1.5 max-w-[64ch] text-center text-balance text-headline-regular text-text-white/75 [--i:1]">
-              Mulai 30 Desember 2026, importir besar dan menengah di Uni Eropa hanya boleh membeli kopi dari kebun yang terbukti tidak membuka hutan setelah 2020. Kawit membantu eksportir kopi kecil di Kabupaten Bandung membuktikannya, kebun demi kebun.
+              Mulai 30 Desember 2026, importir besar dan menengah di Uni Eropa hanya boleh membeli kopi dari kebun yang terbukti tidak membuka hutan setelah 2020. Kawit membantu eksportir kopi kecil di Kabupaten Bandung menyiapkan bukti itu untuk tiap kebun pemasoknya.
             </p>
+            {/* Under the lead, so the actions never sit on top of a pin. */}
+            <div className="animate-rise mt-5 flex flex-wrap items-center justify-center gap-3 [--i:2]">
+              {/* On the dark hero the main action is the light one; the second is an outline. */}
+              <TryExporterButton className={buttonClass("secondary", "medium", "h-11 gap-2 rounded-full px-5 font-semibold text-accent-900 shadow-md")}>
+                Coba sebagai eksportir <ArrowRightIcon size={18} />
+              </TryExporterButton>
+              <button
+                type="button"
+                onClick={() => openStop(0)}
+                className="inline-flex h-11 items-center rounded-full border border-white/30 px-5 text-body-medium text-text-white outline-none transition-colors duration-150 hover:bg-white/10 focus-visible:ring-2 focus-visible:ring-accent-gold"
+              >
+                Lihat kebun contoh
+              </button>
+            </div>
           </div>
 
           {/* Layer 3 & 4: Illustrated 3D highland map + floating pins. */}
           <div className="hero-layer-stage flex w-full flex-1 items-center justify-center">
           <div
-            className="relative aspect-[16/9] w-full max-w-[1220px] sm:w-[min(126%,1220px,calc((100dvh_-_210px)*1.7778))] sm:min-w-[580px]"
+            className="relative aspect-[16/9] w-full max-w-[1220px] sm:w-[min(126%,1220px,calc((100dvh_-_270px)*1.7778))] sm:min-w-[580px]"
             style={
               diving !== null
                 ? { transformOrigin: `${focus.x} ${focus.y}`, transform: "scale(1.7)", opacity: 0, filter: "blur(6px)", transition: `transform ${DIVE_MS}ms var(--ease-out-expo), opacity ${DIVE_MS}ms var(--ease-out-expo), filter ${DIVE_MS}ms var(--ease-out-expo)` }
@@ -578,7 +592,7 @@ export function Jelajah() {
           <p className="relative z-10 pb-2 text-center text-body-2-regular text-accent-900/75 lg:pb-6">
             {activePin !== null
               ? `${STOPS[activePin].name} · ${STOPS[activePin].area} · Ketuk untuk melihat detail`
-              : "Ketuk pin kebun di peta untuk melihat hasil cek satelit · Data contoh"}
+              : "Ketuk salah satu kebun untuk melihat hasil cek satelitnya · Data contoh"}
           </p>
           {/* Mobile quick-pick strip so phone users can read & tap every stop without guessing pin icons */}
           <div className="relative z-10 flex w-full max-w-[540px] gap-1.5 overflow-x-auto pb-3 md:hidden" aria-label="Pilih lokasi kebun">
@@ -686,16 +700,6 @@ export function Jelajah() {
           <div className="hero-wing-left lg:pointer-events-auto">
             <LotCard seen={seen} onOpen={() => openStop(LAST)} />
           </div>
-          {!open && (
-            <div className="hero-wing-right flex items-center gap-2 lg:pointer-events-auto">
-              <button type="button" onClick={() => openStop(0)} className={buttonClass("secondary", "medium", "h-11 rounded-full px-5 shadow-md")}>
-                Mulai jelajah
-              </button>
-              <TryExporterButton className={buttonClass("primary", "medium", "h-11 gap-2 rounded-full px-5 shadow-md")}>
-                Coba sebagai eksportir <ArrowRightIcon size={18} />
-              </TryExporterButton>
-            </div>
-          )}
         </div>
       </div>
     </section>

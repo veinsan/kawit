@@ -459,17 +459,15 @@ export function PrianganAudio() {
       }}
       aria-pressed={enabled}
       aria-label={enabled ? "Matikan musik angklung dan gamelan" : "Nyalakan musik angklung dan gamelan"}
-      className={`fixed right-3 bottom-[92px] z-40 inline-flex h-10 items-center gap-2 rounded-full border px-3 text-body-2-semibold shadow-[0_14px_34px_-12px_rgba(4,20,15,0.65)] backdrop-blur-xl outline-none transition-[transform,background-color,border-color,color] duration-200 ease-[var(--ease-out-expo)] hover:-translate-y-0.5 focus-visible:ring-2 focus-visible:ring-accent-gold focus-visible:ring-offset-2 focus-visible:ring-offset-accent-950 active:scale-[0.98] print:hidden sm:right-6 sm:bottom-[86px] sm:px-3.5 ${
-        enabled
-          ? "border-accent-gold/75 bg-accent-900/95 text-text-white"
-          : "border-accent-gold/35 bg-accent-950/85 text-text-white/75 hover:border-accent-gold/65 hover:text-text-white"
+      title={enabled ? "Matikan musik" : "Nyalakan musik angklung dan gamelan"}
+      // In the landing nav, not floating: a fixed button covered content on phones.
+      className={`inline-flex size-10 shrink-0 items-center justify-center rounded-full border outline-none transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-accent-gold print:hidden ${
+        enabled ? "border-accent-gold/60 bg-white/15 text-accent-gold" : "border-white/15 bg-white/10 text-text-white/80 hover:bg-white/20 hover:text-text-white"
       }`}
     >
       <span
         aria-hidden="true"
-        className={`flex size-5 items-center justify-center rounded-full ${
-          enabled ? "bg-accent-gold/25 text-accent-gold" : "bg-white/10 text-accent-200"
-        }`}
+        className="flex size-5 items-center justify-center"
       >
         {isPlaying ? (
           <span className="flex h-3 items-end gap-[2px]">
@@ -495,8 +493,6 @@ export function PrianganAudio() {
           </svg>
         )}
       </span>
-      <span className="hidden sm:inline">{enabled ? "Angklung · Aktif" : "Audio Mati"}</span>
-      <span className="sm:hidden">{enabled ? "Aktif" : "Mati"}</span>
     </button>
   );
 }
