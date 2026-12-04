@@ -14,7 +14,7 @@ from pydantic import BaseModel
 
 from app.ai.numbers import SPELLED, numbers_in, parse
 
-PROMPT_VERSION = "legal-basis-2"
+PROMPT_VERSION = "legal-basis-3"
 MAX_CLAIMS = 4
 
 # The production query per reason code, in the terms the corpus uses, English and Indonesian.
@@ -74,11 +74,15 @@ Untuk setiap klaim:
 - "chunk_id": id satu potongan dari daftar.
 - "quote": kutipan persis 5 sampai 30 kata dari teks potongan itu, disalin huruf per huruf dalam bahasa aslinya.
 Aturan: angka ditulis dengan digit dan hanya angka yang ada di potongan itu. Jangan memutuskan lolos atau ditolak,
-jangan menjanjikan kepatuhan, jangan memakai pengetahuan di luar potongan. Lebih baik sedikit klaim yang benar."""
+jangan menjanjikan kepatuhan, jangan memakai pengetahuan di luar potongan. Tulis isi aturan sebagai syarat atau definisi
+("dihitung sebagai deforestasi jika ..."), bukan sebagai vonis bahwa komoditas atau kebun patuh atau tidak patuh,
+karena keputusan ada di reviewer dan operator UE. Lebih baik sedikit klaim yang benar."""
 
 VERIFIER = """Untuk setiap klaim, nilai dua hal secara terpisah.
 supported: true hanya jika isi klaim bisa disimpulkan langsung dari teks sumbernya saja, tanpa pengetahuan luar.
-relevant: true hanya jika klaim membantu menjawab "pertanyaan" untuk kebun dengan kode alasan ini."""
+relevant: true hanya jika klaim membantu menjawab "pertanyaan" untuk kebun dengan kode alasan ini.
+overclaim: true jika klaim menyatakan sesuatu patuh atau tidak patuh, memutuskan lolos atau ditolak, menjanjikan
+kepatuhan, atau menyatakan lebih dari isi sumber."""
 
 
 class Claim(BaseModel):
@@ -95,6 +99,7 @@ class Verdict(BaseModel):
     index: int
     supported: bool
     relevant: bool
+    overclaim: bool
 
 
 class Verdicts(BaseModel):
@@ -176,6 +181,10 @@ def write_and_check(client: Any, model: str, reason_code: str, chunks: list[dict
                 continue
             if not verdict.relevant:
                 dropped["not relevant"] = dropped.get("not relevant", 0) + 1
+                continue
+            # The judge flagged a v2 claim that restated a rule as a verdict ("menjadi tidak patuh aturan").
+            if verdict.overclaim:
+                dropped["overclaim"] = dropped.get("overclaim", 0) + 1
                 continue
             chunk = by_id[claim.chunk_id]
             kept.append({"text": claim.text, "quote": claim.quote, "chunk_id": claim.chunk_id, "locator": chunk["locator"],

@@ -56,3 +56,26 @@ def test_judge_metrics() -> None:
     assert cohen_kappa([(True, True), (False, False)] * 5) == 1.0
     assert cohen_kappa([(True, False), (False, True)] * 5) == -1.0
     assert cohen_kappa([]) is None
+
+
+def test_verifier_drops_a_claim_that_reads_as_a_verdict() -> None:
+    from types import SimpleNamespace
+
+    from app.rag.legal_basis import Draft, Verdict, Verdicts, write_and_check
+
+    rule = Claim(text="Deforestasi dihitung jika terjadi setelah 31 Desember 2020.", chunk_id="eudr-004", quote=QUOTE)
+    verdict = Claim(text="Kopi dari lahan yang dideforestasi setelah 31 Desember 2020 tidak patuh.", chunk_id="eudr-004", quote=QUOTE)
+    answers = iter([Draft(claims=[rule, verdict]),
+                    Verdicts(verdicts=[Verdict(index=0, supported=True, relevant=True, overclaim=False),
+                                       Verdict(index=1, supported=True, relevant=True, overclaim=True)])])
+
+    def parse(**_: object) -> SimpleNamespace:
+        return SimpleNamespace(choices=[SimpleNamespace(message=SimpleNamespace(parsed=next(answers)))],
+                               usage=SimpleNamespace(prompt_tokens=1, completion_tokens=1))
+
+    client = SimpleNamespace(chat=SimpleNamespace(completions=SimpleNamespace(parse=parse)))
+    chunk = {"id": "eudr-004", "content": CHUNK["eudr-004"]["content"], "locator": "Article 2(13)", "source_id": "eudr",
+             "source_title": "EUDR", "page_url": "https://example.test", "language": "english"}
+    out = write_and_check(client, "model", "loss_below_threshold", [chunk])
+    assert [c["text"] for c in out["claims"]] == [rule.text]
+    assert out["dropped"] == {"overclaim": 1}

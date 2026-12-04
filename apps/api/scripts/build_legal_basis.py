@@ -1,6 +1,7 @@
 """Write the legal basis for each reason code, then let a person approve it (A-02, section 7.1).
 
     uv run --env-file .env python -m scripts.build_legal_basis                  # generate, unapproved
+    uv run --env-file .env python -m scripts.build_legal_basis --reason CODE    # regenerate one text, others keep their approval
     uv run --env-file .env python -m scripts.build_legal_basis --show           # print the texts
     uv run --env-file .env python -m scripts.build_legal_basis --reviewer NAME --confirm APPROVE
     uv run --env-file .env python -m scripts.build_legal_basis --export approved.json   # then --import on hosted
@@ -30,7 +31,7 @@ RESULTS = Path(__file__).resolve().parents[1] / "benchmark" / "rag_results.json"
 TOP_K = 8
 
 
-def generate(conn: psycopg.Connection) -> None:
+def generate(conn: psycopg.Connection, only: str | None = None) -> None:
     from openai import OpenAI
 
     results = json.loads(RESULTS.read_text(encoding="utf-8"))
@@ -41,6 +42,8 @@ def generate(conn: psycopg.Connection) -> None:
     embeddings: dict[str, list[float]] = {}
     rows = []
     for code, query in REASON_QUERIES.items():
+        if only and code != only:
+            continue
         ids = ranked(variant, conn, client, model, query, embeddings, k=TOP_K)
         chunks = conn.execute(
             "select c.id, c.locator, c.content, c.source_id, s.title as source_title, s.page_url, s.language "
@@ -59,12 +62,18 @@ def generate(conn: psycopg.Connection) -> None:
                      "seconds": out["seconds"], "tokens": out["tokens"]})
         print(f"{code}: kept {len(out['claims'])} of {out['written']} claims, dropped {out['dropped']}, {out['seconds']} s")
         time.sleep(5)
+    if only:
+        # Keep the other reason codes' figures, so the totals still describe the five texts in the table.
+        rows = [r for r in results.get("generation", {}).get("per_reason", []) if r["reason_code"] != only] + rows
+        rows.sort(key=lambda r: list(REASON_QUERIES).index(r["reason_code"]))
     written = sum(r["written"] for r in rows)
     times = sorted(r["seconds"] for r in rows)
     results["generation"] = {
         "generated_at": datetime.now(UTC).isoformat(timespec="seconds"),
         "model": model,
         "prompt_version": PROMPT_VERSION,
+        "prompt_versions": {r["reason_code"]: r["prompt_version"] for r in conn.execute(
+            "select reason_code, prompt_version from legal_basis order by reason_code").fetchall()},
         "retrieval": variant,
         "claims_written": written,
         "claims_kept": sum(r["kept"] for r in rows),
@@ -96,6 +105,7 @@ def approve(conn: psycopg.Connection, reviewer: str) -> None:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--show", action="store_true")
+    parser.add_argument("--reason", choices=list(REASON_QUERIES), help="regenerate only this reason code")
     parser.add_argument("--reviewer")
     parser.add_argument("--confirm")
     parser.add_argument("--export", type=Path, help="write the approved texts to a JSON file")
@@ -128,7 +138,7 @@ def main() -> None:
         elif args.reviewer or args.confirm:
             raise SystemExit("Approval needs both --reviewer NAME and --confirm APPROVE, after reading --show.")
         else:
-            generate(conn)
+            generate(conn, args.reason)
 
 
 if __name__ == "__main__":
