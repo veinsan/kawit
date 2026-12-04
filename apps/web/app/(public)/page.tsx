@@ -58,10 +58,10 @@ const TERMS: { term: string; text: string; span: string; status?: true }[] = [
 ];
 
 const STATUS_MEANING: { status: PlotStatus; text: string }[] = [
-  { status: "HIJAU", text: "tidak ada tanda hutan" },
-  { status: "KUNING", text: "peta membaca pohon, sering naungan" },
-  { status: "MERAH", text: "tutupan pohon hilang setelah 2020" },
-  { status: "BIRU", text: "di kawasan hutan negara" },
+  { status: "HIJAU", text: "Tidak ada tanda hutan di kebun." },
+  { status: "KUNING", text: "Peta membaca pohon, sering karena kopi naungan." },
+  { status: "MERAH", text: "Tutupan pohon hilang setelah 2020." },
+  { status: "BIRU", text: "Kebun berada di kawasan hutan negara." },
 ];
 
 export default function Home() {
@@ -329,7 +329,8 @@ export default function Home() {
                       <ul className="grid gap-3 text-body-2-regular sm:grid-cols-2 lg:grid-cols-4">
                         {STATUS_MEANING.map((m) => (
                           <li key={m.status} className="flex flex-col items-start gap-1.5">
-                            <StatusBadge status={m.status} /> {m.text}
+                            <StatusBadge status={m.status} />
+                            <span className="text-text-secondary">{m.text}</span>
                           </li>
                         ))}
                       </ul>
