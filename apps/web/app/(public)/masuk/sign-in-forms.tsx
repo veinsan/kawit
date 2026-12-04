@@ -7,11 +7,11 @@ import { ArrowRightIcon } from "@/components/icons";
 import { signInDemo } from "./actions";
 
 const ROLES = [
-  { role: "exporter", label: "Eksportir", note: "Kelola peta risiko, review bukti, susun lot & dossier", image: "/assets/role-exporter.webp" },
-  { role: "farmer", label: "Petani", note: "Cek status kebun, kirim foto GPS, atur izin data", image: "/assets/role-farmer.webp" },
+  { role: "exporter", label: "Eksportir", note: "Review kebun yang ditandai, susun lot, dan buat dossier", image: "/assets/role-exporter.webp" },
+  { role: "farmer", label: "Petani", note: "Lihat status kebun, kirim foto dari kebun, atur izin data", image: "/assets/role-farmer.webp" },
 ] as const;
 
-const BUYER = { label: "Pembeli", note: "Lihat asal-usul kopi dari QR karung tanpa masuk", image: "/assets/role-buyer.webp" };
+const BUYER = { label: "Pembeli", note: "Lihat asal-usul kopi dari QR di karung, tanpa masuk", image: "/assets/role-buyer.webp" };
 
 const LIST_LIGHT =
   "group liquid glass flex w-full items-center gap-3 rounded-2xl p-2.5 pr-4 text-left outline-none transition-[transform,background-color,border-color] duration-200 ease-[var(--ease-out-expo)] hover:-translate-y-0.5 hover:border-accent-gold/40 hover:bg-background-primary-default/85 focus-visible:ring-2 focus-visible:ring-accent-gold focus-visible:ring-offset-2 active:brightness-95 disabled:opacity-60 sm:gap-4 sm:p-3 sm:pr-5";

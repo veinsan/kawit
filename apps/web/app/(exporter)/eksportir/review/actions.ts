@@ -39,7 +39,7 @@ export async function recordDecision(_: DecisionState, formData: FormData): Prom
   // Answered requests are settled by the decision; open ones stay open for the farmer.
   await supabase.from("evidence_requests").update({ status: "selesai" }).eq("plot_id", plotId).eq("status", "dijawab");
   refresh();
-  return { ok: "Keputusan tersimpan dan tercatat di log audit." };
+  return { ok: "Keputusan tersimpan dan tercatat di audit log." };
 }
 
 export type RequestState = { error?: string; ok?: string; whatsapp?: string } | null;

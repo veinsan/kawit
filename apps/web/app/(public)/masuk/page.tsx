@@ -10,7 +10,7 @@ import { buttonClass } from "@/lib/ui";
 
 export const metadata: Metadata = pageMetadata(
   "Masuk · Kawit",
-  "Masuk ke demo Kawit sebagai eksportir, petani, atau pembeli dengan satu klik, tanpa daftar dan tanpa kata sandi.",
+  "Coba demo Kawit sebagai eksportir, petani, atau pembeli dengan satu klik. Anda tidak perlu mendaftar atau mengisi kata sandi.",
 );
 
 export default function MasukPage() {
@@ -61,7 +61,7 @@ export default function MasukPage() {
           </Link>
 
           <div className="flex max-w-[520px] flex-col gap-3">
-            <p className="animate-rise text-balance text-display-2-semibold text-text-white">Satu peta. Tiga cara melihat kebun.</p>
+            <p className="animate-rise text-balance text-display-2-semibold text-text-white">Eksportir, petani, dan pembeli melihat kebun yang sama.</p>
             <p className="animate-rise max-w-[46ch] text-pretty text-headline-regular text-text-white/75 [--i:1]">
               Eksportir memeriksa kebun dan menyusun lot, petani mengirim bukti dari kebun, pembeli melihat asal kopi dari QR karung.
             </p>
@@ -94,8 +94,8 @@ export default function MasukPage() {
 
         <div className="mx-auto flex w-full max-w-[580px] flex-1 flex-col justify-center gap-6 py-10">
           <div className="animate-rise flex flex-col gap-1.5">
-            <h1 className="text-display-4-semibold">Lanjut ke demo</h1>
-            <p className="text-text-secondary">Pilih peran. Tanpa daftar, tanpa email, tanpa kata sandi.</p>
+            <h1 className="text-display-4-semibold">Masuk ke demo</h1>
+            <p className="text-text-secondary">Pilih satu peran. Anda tidak perlu mendaftar atau mengisi kata sandi.</p>
           </div>
           <div className="animate-rise [--i:1]">
             <DemoButtons layout="grid" />
@@ -105,7 +105,7 @@ export default function MasukPage() {
         <div className="flex flex-col gap-3">
           <KawungDivider />
           <p className="text-center text-body-2-regular text-text-secondary">
-            Lingkungan demo · Semua nama dan kebun adalah Data contoh. Kawit menyiapkan bukti; keputusan kepatuhan EUDR ada di operator UE.
+            Ini lingkungan demo, dan semua nama serta kebunnya adalah data contoh. Kawit menyiapkan bukti, sedangkan keputusan kepatuhan EUDR tetap di tangan operator UE.
           </p>
         </div>
       </section>

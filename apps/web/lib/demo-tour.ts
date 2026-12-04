@@ -30,13 +30,13 @@ export function tourSteps(f: TourFacts): TourStep[] {
   const lot = f.euLotId ? `/eksportir/lot/${f.euLotId}` : "/eksportir/lot";
   const biru = `/eksportir/review/${DEMO_BIRU_PLOT}`;
   return [
-    { title: "Lihat peta risiko", note: "Semua kebun pemasok dengan warna status dan lapisan hutan dari satelit.", href: "/eksportir/peta", done: null },
+    { title: "Lihat peta risiko", note: "Semua kebun pemasok dengan warna statusnya, di atas lapisan hutan dari satelit.", href: "/eksportir/peta", done: null },
     { title: "Minta bukti untuk kebun BIRU", note: "Kebun Leuweung Malabar ada di kawasan hutan negara. Baca hasil ceknya, lalu kirim permintaan bukti ke petani.", href: biru, done: f.requested },
     { title: "Kirim foto sebagai petani", note: "Pindah ke tampilan Pak Asep tanpa keluar, buka Pesan, lalu kirim foto dari kebun.", href: "/petani/pesan", done: f.answered, as: "farmer" },
-    { title: "Putuskan: Lolos dengan catatan", note: "Foto petani sudah muncul di halaman review. Catat keputusan dan alasannya.", href: biru, done: f.decided },
-    { title: "Coba setoran MERAH di lot Eropa", note: "Tambahkan setoran Kebun Cikembang ke EU-2026-01. Lot menolaknya, lalu pindahkan ke lot reguler.", href: lot, done: f.merahMoved },
-    { title: "Buat dossier lot Eropa", note: "Satu klik menghasilkan GeoJSON format TRACES dan halaman siap cetak dengan QR.", href: lot, done: f.dossier },
-    { title: "Buka halaman pembeli", note: "Yang dilihat pembeli setelah memindai QR di karung: asal kopi, tanpa nama petani.", href: "/l/contoh", done: null },
+    { title: "Putuskan: Lolos dengan catatan", note: "Foto dari petani sudah muncul di halaman review. Catat keputusan beserta alasannya.", href: biru, done: f.decided },
+    { title: "Coba setoran MERAH di lot Eropa", note: "Tambahkan setoran Kebun Cikembang ke EU-2026-01. Lot akan menolaknya, lalu pindahkan setoran itu ke lot reguler.", href: lot, done: f.merahMoved },
+    { title: "Buat dossier lot Eropa", note: "Sekali klik, dossier berisi file GeoJSON format TRACES dan halaman siap cetak dengan QR.", href: lot, done: f.dossier },
+    { title: "Buka halaman pembeli", note: "Halaman yang muncul saat pembeli memindai QR di karung. Asal kopinya terlihat, nama petaninya tidak.", href: "/l/contoh", done: null },
   ];
 }
 
