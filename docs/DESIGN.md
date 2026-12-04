@@ -50,7 +50,7 @@ colors:
   neutral-100: "#EDF2EF"
   neutral-200: "#D9E3DE"
   neutral-300: "#BCCAC3"
-  neutral-400: "#6E8077"
+  neutral-400: "#5E6F67"
   neutral-500: "#4D5D55"
   neutral-600: "#3D4B44"
   neutral-700: "#2C3832"
@@ -305,7 +305,7 @@ Evergreen and green-tinted neutrals on misty pale green, with sage, mist, and sk
 ### Named Rules
 **The Status-Only Hue Rule.** On exporter screens, red, yellow, green, and blue appear only as plot status (and the map layers above). Everything else is evergreen, the green-tinted neutrals, sage, or glass.
 
-**The Three Signals Rule.** A status is never shown by color alone. Color, the label HIJAU, KUNING, MERAH, or BIRU, and its icon travel together, all from `components/status-badge.tsx`.
+**The Three Signals Rule.** A status is never shown by color alone. Color, a label that says what it means (Lolos cek, Perlu bukti, Berisiko, Kawasan hutan), and its icon travel together, all from `components/status-badge.tsx`. The codes HIJAU, KUNING, MERAH, and BIRU stay in the engine, the database, and these documents; screens never print them, because a color name told users nothing (UI review, 2026-12-04).
 
 **The Gold Is Ornament Rule.** Kawung Gold and Cherry never carry text a user must read, a state, or an action.
 
@@ -407,7 +407,7 @@ Kubai line icons (24 px grid, stroke 2, outline, `currentColor`), generated into
 A glass pin on the diorama: a 36 px liquid-glass disc with the status icon (a dot for the lot) and, from `md`, a strong-glass pill with the plot name and status. Pins condense onto the map in sequence; hover lifts the disc to 110%, press darkens it. Every pinned sample is labelled "Data contoh".
 
 ### Demo Tour (`app/(exporter)/eksportir/demo-tour.tsx`)
-A white card under the dashboard header, shown only to the demo exporter, in two parts: on the left the current step ("langkah N dari 7", its title, one sentence, and the one primary button), on the right all seven steps as compact rows in two columns (number or check in a 24 px disc, title), each row opening its step. The current row takes the `accent-50` fill; done rows turn secondary with an `accent-500` check. Steps are ticked from data, never from clicks (`lib/demo-tour.ts`). The farmer step's button switches role through `components/demo-switch.tsx`. In the farmer view the demo farmer sees one strip at the top of the page with the tour's farmer step and "Kembali ke eksportir"; it is the one exception to the four-actions rule, demo accounts only.
+A white card under the dashboard header, shown only to the demo exporter: on the left the current step ("Langkah N dari 7", its title at `text-title-2-semibold`, one sentence, the one primary button); on the right a vertical timeline of the seven steps joined by a line. Done steps go grey with a check and a strike-through, the current step is bold with an evergreen disc and ring, and the rest stay secondary, so the next step is what you see when you squint.
 
 ### Dashboard
 Plain page header (title, exporter name, "Data contoh" in tertiary text, secondary and primary button). Figures: one wide card for "Kg siap Eropa" with the ready EU lot codes as mono tags, the signature of the lot stencilled on a sack, beside three compact number cards; no pattern, no icons, no hover lift. The plot map is the one colourful moment: full bleed inside its card, 480 px, zoomed until the imagery fills the width, with one stacked bar of the four status shares and the counts under it. The task queue sits beside it as a list (plot, farmer, badge), counts in mono.
@@ -417,6 +417,12 @@ Every Suspense fallback is a skeleton shaped like what it stands for (`component
 
 ### Plot Thumbnail
 A 40 px square of the 2024 Sentinel-2 image around a plot (400 m of ground), cut with CSS from the file the maps already load (`lib/plot-thumb.ts`, `components/plot-thumb.tsx`), with a ring in the status color at the centre. Shown beside the plot name in the dashboard queue, the review queue, and the plot list. The signed URL is reused for 50 minutes so the browser caches the image across pages.
+
+### Add Menu (`components/add-menu.tsx`)
+Pages whose main job is showing data (Petani, Lot) keep their forms out of the page: one primary "Tambah" button beside the title opens a small menu, and each choice opens its form in a native `<dialog>` (24 px corners, backdrop at 40%, Escape and the backdrop close it). Progressive disclosure: the table and the diagram come first.
+
+### Map Layer Panel
+On a phone the layer panel of the risk map folds behind a "Lapisan" button and is closed by default, so the map is visible; from `md` it stays open.
 
 ### Review Steps
 The review workspace reads as three steps: a row of three tiles under the header (Periksa hasil cek, Minta bukti, Putuskan; the current one in `accent-50` with an `accent-500` border, a check in an `accent-500` disc when done) and the same numbered headings on the sections. The left column is step 1 (imagery, summary, check values, legal basis); the right column is step 2 above step 3, so the request comes before the decision. Check values list loss per year only for years with loss.

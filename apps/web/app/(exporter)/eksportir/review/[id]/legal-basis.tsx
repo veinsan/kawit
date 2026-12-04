@@ -49,8 +49,8 @@ export async function LegalBasis({ reasonCodes }: { reasonCodes: string[] }) {
         </div>
       ))}
       <p className="text-body-2-regular text-text-secondary">
-        Disusun AI hanya dari teks resmi. Setiap kutipan dicek persis ada di sumbernya, lalu disetujui tim pada{" "}
-        {formatDate(approvedOn)}. Keputusan kepatuhan tetap di operator UE.
+        Disusun AI dari teks resmi dan disetujui tim pada{" "}
+        {formatDate(approvedOn)}.
       </p>
     </>
   );

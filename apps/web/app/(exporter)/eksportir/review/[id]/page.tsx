@@ -44,7 +44,7 @@ function StepNumber({ n, done, current }: { n: number; done: boolean; current: b
   );
 }
 
-function StepHeading({ n, title, note }: { n: number; title: string; note: string }) {
+function StepHeading({ n, title }: { n: number; title: string }) {
   return (
     <div className="flex items-start gap-3">
       <StepNumber n={n} done={false} current={false} />
@@ -53,7 +53,6 @@ function StepHeading({ n, title, note }: { n: number; title: string; note: strin
           <span className="sr-only">Langkah {n}: </span>
           {title}
         </h2>
-        <p className="text-body-2-regular text-text-secondary">{note}</p>
       </div>
     </div>
   );
@@ -127,7 +126,7 @@ async function Workspace({ params }: { params: Promise<{ id: string }> }) {
 
       <div className="grid grid-cols-12 gap-6">
         <div id="periksa" className="col-span-12 flex scroll-mt-6 flex-col gap-6 xl:col-span-8">
-          {steps && <StepHeading n={1} title="Periksa hasil cek" note="Bandingkan citra sebelum dan sesudah batas EUDR, lalu baca angka dan aturannya." />}
+          {steps && <StepHeading n={1} title="Periksa hasil cek" />}
           <CompareMaps
             references={references}
             geometry={plot.geometry}
@@ -190,7 +189,7 @@ async function Workspace({ params }: { params: Promise<{ id: string }> }) {
 
           {latest && latest.status !== "HIJAU" && (
             <section id="bukti" className={cx(card, "scroll-mt-6")}>
-              <StepHeading n={2} title="Minta bukti" note="Petani menerima permintaan di menu Pesan, dan bisa juga lewat WhatsApp." />
+              <StepHeading n={2} title="Minta bukti" />
               <h3 className="text-body-semibold">Bukti yang dibutuhkan</h3>
               <ul className="flex flex-col gap-1 text-body-2-regular">
                 {EVIDENCE_CHECKLIST[latest.status].map((item) => (
@@ -261,10 +260,10 @@ async function Workspace({ params }: { params: Promise<{ id: string }> }) {
           <section id="putuskan" className={cx(card, "scroll-mt-6")}>
             {latest && latest.status !== "HIJAU" ? (
               <>
-                <StepHeading n={3} title="Putuskan" note="Keputusan menentukan apakah setoran kebun ini boleh masuk lot Eropa." />
+                <StepHeading n={3} title="Putuskan" />
                 {plot.evidence.length === 0 && (
                   <p className="rounded-2xl bg-neutral-100 p-3 text-body-2-regular text-text-secondary">
-                    Belum ada bukti dari petani. Biasanya bukti diminta dulu (langkah 2), tapi keputusan tetap bisa dicatat.
+                    Belum ada bukti dari petani.
                   </p>
                 )}
                 <DecisionForm plotId={plot.id} checkId={latest.id} />
@@ -290,7 +289,6 @@ async function Workspace({ params }: { params: Promise<{ id: string }> }) {
               </ol>
             )}
           </section>
-          <p className="text-body-2-regular text-text-secondary">Kawit menyiapkan bukti, sedangkan keputusan kepatuhan EUDR ada di tangan operator UE.</p>
         </aside>
       </div>
     </>

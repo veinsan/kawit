@@ -10,8 +10,8 @@ async function Deliveries() {
     <>
       <header className="flex flex-col gap-1 pt-2">
         <h1 className="text-display-4-semibold">Setoran</h1>
-        <p className="text-text-white/80 tabular-nums">
-          {rows.length} setoran, total <span className="font-semibold text-text-white">{formatRupiah(total)}</span>
+        <p className="text-text-secondary tabular-nums">
+          {rows.length} setoran, total <span className="font-semibold text-text-primary">{formatRupiah(total)}</span>
         </p>
       </header>
       <ul className="flex flex-col gap-4">

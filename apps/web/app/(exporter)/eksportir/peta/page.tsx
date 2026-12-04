@@ -14,7 +14,7 @@ export default function PetaPage() {
     <section className="flex flex-col gap-4">
       <div className="flex flex-col gap-1">
         <h1 className="text-title-1-semibold">Peta Risiko</h1>
-        <p className="text-text-secondary">Klik kebun untuk melihat status, alasan, dan riwayat ceknya. Geser tahun untuk melihat kapan tutupan pohon hilang.</p>
+        <p className="text-text-secondary">Klik kebun untuk melihat detailnya.</p>
       </div>
       <Suspense fallback={<Loading label="Memuat peta..." kind="map" />}>
         <LoadedMap />

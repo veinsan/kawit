@@ -276,7 +276,6 @@ export function PlotEditor({ plotId, farmers, initial, references }: Props) {
             </Link>
           </div>
         )}
-        <p className="text-body-2-regular text-text-secondary">Kawit menyiapkan bukti, sedangkan keputusan kepatuhan EUDR ada di tangan operator UE.</p>
       </aside>
     </div>
   );

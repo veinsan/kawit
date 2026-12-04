@@ -82,8 +82,7 @@ export default function KebunPage({ searchParams }: PageProps<"/eksportir/kebun"
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="flex flex-col gap-1">
           <h1 className="text-title-1-semibold">Kebun</h1>
-          <p className="text-text-secondary">Status diambil dari cek terakhir tiap kebun terhadap data hutan.</p>
-        </div>
+                  </div>
         <Link
           href="/eksportir/kebun/baru"
           className={buttonClass("primary")}

@@ -85,7 +85,6 @@ async function Builder({ params }: { params: Promise<{ id: string }> }) {
         </section>
       )}
       <LotBuilder lot={{ id: lot.id, market: lot.market }} rows={rows} regularLots={lots.filter((l) => l.market === "reguler")} />
-      <p className="text-body-2-regular text-text-secondary">Kawit menyiapkan bukti, sedangkan keputusan kepatuhan EUDR ada di tangan operator UE.</p>
     </>
   );
 }

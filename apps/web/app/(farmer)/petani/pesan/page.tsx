@@ -54,8 +54,7 @@ export default function PesanPage() {
     <section className="flex flex-col gap-6">
       <header className="flex flex-col gap-1 pt-2">
         <h1 className="text-display-4-semibold">Pesan</h1>
-        <p className="text-text-secondary">Permintaan bukti dan kabar terbaru dari eksportir.</p>
-      </header>
+              </header>
       {/* RLS limits Realtime to this farmer's own requests. */}
       <LiveRefresh channel="farmer-requests" sources={[{ table: "evidence_requests" }]} notice="Ada pesan baru dari eksportir." />
       <Suspense fallback={<Loading label="Memuat pesan..." kind="list" />}>

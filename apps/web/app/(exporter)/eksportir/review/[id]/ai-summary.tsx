@@ -33,8 +33,8 @@ export async function AiSummary({ checkId }: { checkId: string }) {
       </p>
       <p className="text-body-2-regular text-text-secondary">
         {summary.is_fallback
-          ? "Teks template dari hasil cek. Ringkasan AI belum aktif atau tidak lolos cek angka."
-          : "Ditulis AI dari angka hasil cek saja; setiap angka sudah dicocokkan otomatis. Keputusan tetap di reviewer."}
+          ? "Teks template dari hasil cek."
+          : "Ditulis AI. Setiap angka sudah dicocokkan dengan hasil cek."}
       </p>
     </>
   );
