@@ -128,13 +128,13 @@ def seed_lots(conn: psycopg.Connection) -> dict[str, int]:
     Deliveries from the four core plots stay unassigned: the demo story adds them live.
     """
     eu = conn.execute(
-        "insert into lots (exporter_id, code, market, harvest_season, public_slug) "
-        "values (%s, 'EU-2026-01', 'eu', '2026', 'contoh') returning id",
+        "insert into lots (exporter_id, code, market, harvest_season, public_slug, variety, process, altitude_min_m, altitude_max_m) "
+        "values (%s, 'EU-2026-01', 'eu', '2026', 'contoh', 'Sigarar Utang, Lini S 795', 'Full washed', 1300, 1600) returning id",
         (EXPORTER,),
     ).fetchone()["id"]
     regular = conn.execute(
-        "insert into lots (exporter_id, code, market, harvest_season, public_slug) "
-        "values (%s, 'REG-2026-01', 'reguler', '2026', 'reguler-2026-01') returning id",
+        "insert into lots (exporter_id, code, market, harvest_season, public_slug, variety, process, altitude_min_m, altitude_max_m) "
+        "values (%s, 'REG-2026-01', 'reguler', '2026', 'reguler-2026-01', 'Sigarar Utang', 'Natural', 1200, 1500) returning id",
         (EXPORTER,),
     ).fetchone()["id"]
     candidates = conn.execute(

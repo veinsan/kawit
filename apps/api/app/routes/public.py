@@ -20,7 +20,14 @@ class PublicLot(BaseModel):
     code: str
     market: str
     exporter: str
+    # The exporter's business contact, for a buyer who wants to order; never a farmer's.
+    exporter_city: str | None
+    exporter_email: str | None
     is_demo: bool
+    variety: str | None
+    process: str | None
+    altitude_min_m: int | None
+    altitude_max_m: int | None
     harvest_season: str | None
     villages: list[Village]
     plots: int
@@ -37,7 +44,8 @@ class PublicLot(BaseModel):
 # Read as the table owner, because the caller is anonymous; the select list is the only
 # thing that keeps personal data out, so add columns here with care.
 LOT_SQL = """
-select l.id, l.code, l.market, l.harvest_season, e.name as exporter, e.is_demo
+select l.id, l.code, l.market, l.harvest_season, l.variety, l.process, l.altitude_min_m, l.altitude_max_m,
+  e.name as exporter, e.city as exporter_city, e.contact_email as exporter_email, e.is_demo
 from lots l join exporters e on e.id = l.exporter_id
 where l.public_slug = %s
 """
@@ -84,7 +92,13 @@ def public_lot(public_slug: str) -> PublicLot:
         code=lot["code"],
         market=lot["market"],
         exporter=lot["exporter"],
+        exporter_city=lot["exporter_city"],
+        exporter_email=lot["exporter_email"],
         is_demo=lot["is_demo"],
+        variety=lot["variety"],
+        process=lot["process"],
+        altitude_min_m=lot["altitude_min_m"],
+        altitude_max_m=lot["altitude_max_m"],
         harvest_season=lot["harvest_season"],
         villages=villages,
         plots=row["plots"],

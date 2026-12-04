@@ -18,6 +18,8 @@ pytestmark = pytest.mark.skipif("DATABASE_URL" not in os.environ, reason="needs 
 ALLOWED_KEYS = {
     "code", "market", "exporter", "is_demo", "harvest_season", "villages", "plots", "plots_verified",
     "plots_clear", "plots_reviewed", "deliveries", "weight_g", "first_delivery", "last_delivery", "dossier_at",
+    # The exporter's business contact and the coffee profile (migration 20261207000001).
+    "exporter_city", "exporter_email", "variety", "process", "altitude_min_m", "altitude_max_m",
 }
 
 
@@ -32,6 +34,9 @@ def test_demo_lot_returns_only_aggregate_fields(client: TestClient) -> None:
     body = response.json()
     assert set(body) == ALLOWED_KEYS
     assert all(set(v) == {"village", "kecamatan"} for v in body["villages"])
+    # The demo lot carries the sample profile and the exporter's reserved example address, never a phone.
+    assert body["variety"] and body["process"] and body["altitude_min_m"] <= body["altitude_max_m"]
+    assert body["exporter_email"].endswith(".example")
 
     with psycopg.connect(os.environ["DATABASE_URL"]) as conn:
         lot_id, = conn.execute("select id from lots where public_slug = 'contoh'").fetchone()

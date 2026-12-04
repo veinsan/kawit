@@ -24,8 +24,8 @@ $$;
 select pg_temp.add_demo_user('d0000000-0000-0000-0000-000000000001', 'eksportir@demo.kawit.test');
 select pg_temp.add_demo_user('d0000000-0000-0000-0000-000000000002', 'petani@demo.kawit.test');
 
-insert into public.exporters (id, name, is_demo) values
-  ('d0000000-0000-0000-0000-0000000000e1', 'Kopi Raka Preanger', true);
+insert into public.exporters (id, name, is_demo, city, contact_email) values
+  ('d0000000-0000-0000-0000-0000000000e1', 'Kopi Raka Preanger', true, 'Kabupaten Bandung, Jawa Barat', 'pemasaran@kopi-raka-preanger.example');
 
 insert into public.farmer_groups (id, exporter_id, name, village, kecamatan) values
   ('d0000000-0000-0000-0000-0000000000a1', 'd0000000-0000-0000-0000-0000000000e1',
