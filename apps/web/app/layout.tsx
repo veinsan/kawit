@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
-import { Newsreader, Noto_Sans_Sundanese } from "next/font/google";
+import { Noto_Sans_Sundanese } from "next/font/google";
 import { ScrollExperience } from "@/components/scroll-experience";
 import { pageMetadata, SITE_URL } from "@/lib/site";
 import "./globals.css";
@@ -15,8 +15,6 @@ const allo = localFont({
 });
 // Aksara is decorative only: logo, loading, empty states, dossier watermark.
 const sundanese = Noto_Sans_Sundanese({ subsets: ["sundanese"], variable: "--font-sundanese" });
-// Newsreader (SIL OFL): the serif for page titles and public headlines, so a screen reads as a page, not a panel.
-const newsreader = Newsreader({ subsets: ["latin"], variable: "--font-newsreader", axes: ["opsz"], display: "swap" });
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -26,7 +24,7 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     // suppressHydrationWarning: the splash script marks <html> before React hydrates (components/kawit-splash.tsx).
-    <html lang="id" suppressHydrationWarning className={`${allo.variable} ${sundanese.variable} ${newsreader.variable} h-full antialiased`}>
+    <html lang="id" suppressHydrationWarning className={`${allo.variable} ${sundanese.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col">
         <a
           href="#konten-utama"

@@ -68,7 +68,6 @@
   /* Allo for every role; its opsz axis tightens headlines on its own. */
   --font-sans: var(--font-allo), ui-sans-serif, system-ui, sans-serif;
   --font-aksara: var(--font-sundanese), var(--font-allo), sans-serif;
-  --font-display: var(--font-newsreader), Georgia, serif;
 
   --width-rail: 256px;
   --width-panel: 400px;
@@ -650,15 +649,6 @@ details[open]::details-content {
     background-color: var(--color-surface);
     print-color-adjust: exact;
   }
-}
-
-/* Page titles and public headlines in the serif; everything a user works with stays in Allo.
-   Unlayered on purpose: it wins over the composite type utilities, which set weight 600. */
-h1,
-[class*="text-display-"] {
-  font-family: var(--font-display);
-  font-weight: 500;
-  letter-spacing: -0.01em;
 }
 
 /* The ground: one warm paper tone under every screen, like a field ledger. Unlayered, because BoardUI
