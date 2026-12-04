@@ -3,7 +3,7 @@
 import "maplibre-gl/dist/maplibre-gl.css";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { addReferenceLayers, createBaseMap, statusColor, token } from "@/components/map/base-map";
+import { addReferenceLayers, coverImagery, createBaseMap, statusColor, token } from "@/components/map/base-map";
 import { MapLoading } from "@/components/map/map-loading";
 import type { ReferenceUrls } from "@/lib/reference";
 import type { PlotFeatures } from "./peta/data";
@@ -17,6 +17,7 @@ export function MiniMap({ references, points }: { references: ReferenceUrls | nu
   useEffect(() => {
     if (!container.current) return;
     const map = createBaseMap(container.current, references);
+    let loaded = false;
     map.scrollZoom.disable();
     // Outside the imagery extent, show forest ground rather than grey bands.
     map.once("styledata", () => map.setPaintProperty("background", "background-color", "#1E2B22"));
@@ -29,13 +30,9 @@ export function MiniMap({ references, points }: { references: ReferenceUrls | nu
         const lats = coords.map((c) => c[1]);
         map.fitBounds([[Math.min(...lons), Math.min(...lats)], [Math.max(...lons), Math.max(...lats)]], { padding: 24, duration: 0 });
       }
-      if (references) {
-        // A wide card shows more than the imagery covers; zoom in until it fills the width, so no dark bands remain.
-        const [west, , east] = references.bounds;
-        const view = map.getBounds();
-        const ratio = (view.getEast() - view.getWest()) / (east - west);
-        if (ratio > 1) map.jumpTo({ zoom: map.getZoom() + Math.log2(ratio), center: [(west + east) / 2, map.getCenter().lat] });
-      }
+      // A wide card shows more than the imagery covers; zoom in until it fills the card, so no dark bands remain.
+      if (references) coverImagery(map, references);
+      loaded = true;
       map.addSource("plots", { type: "geojson", data: points });
       map.addLayer({
         id: "plots",
@@ -52,7 +49,11 @@ export function MiniMap({ references, points }: { references: ReferenceUrls | nu
     map.on("click", () => router.push("/eksportir/peta"));
     map.getCanvas().style.cursor = "pointer";
     // The card can still be settling when the map starts, which left the canvas at 300 px wide.
-    const observer = new ResizeObserver(() => map.resize());
+    // The card also grows to the queue column's height after load, so cover the imagery again.
+    const observer = new ResizeObserver(() => {
+      map.resize();
+      if (loaded && references) coverImagery(map, references);
+    });
     observer.observe(container.current);
     return () => {
       observer.disconnect();

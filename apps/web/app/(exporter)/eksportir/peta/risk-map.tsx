@@ -3,7 +3,7 @@
 import "maplibre-gl/dist/maplibre-gl.css";
 import * as maplibregl from "maplibre-gl";
 import { useEffect, useRef, useState } from "react";
-import { addReferenceLayers, createBaseMap, statusColor, token } from "@/components/map/base-map";
+import { addReferenceLayers, coverImagery, createBaseMap, statusColor, token } from "@/components/map/base-map";
 import { MapLoading } from "@/components/map/map-loading";
 import { STATUS_STYLES, StatusIcon, type PlotStatus, STATUS_LABEL } from "@/components/status-badge";
 import type { ReferenceUrls } from "@/lib/reference";
@@ -51,7 +51,10 @@ export function RiskMap({ references, plots }: { references: ReferenceUrls | nul
     map.once("idle", () => setLoading(false));
 
     map.on("load", () => {
-      if (references) addReferenceLayers(map, references, { loss: true });
+      if (references) {
+        addReferenceLayers(map, references, { loss: true });
+        coverImagery(map, references);
+      }
 
       map.addSource("plot-polygons", { type: "geojson", data: plots.polygons });
       map.addLayer({

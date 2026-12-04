@@ -117,13 +117,13 @@ async function Content() {
             </div>
           )}
         </dl>
-        {/* Loss per year beside the plot statuses, so the table does not leave half the card empty. */}
+        {/* Loss per year beside the plot statuses; both columns fill the row, so neither leaves a gap below. */}
         <div className="grid gap-6 lg:grid-cols-2 lg:gap-10">
         {b && (
           <div className="flex min-w-0 flex-col gap-3">
             <h3 className="font-semibold">Kehilangan tutupan pohon per tahun di area demo</h3>
-            <div className="w-full overflow-x-auto [-webkit-overflow-scrolling:touch]">
-              <table className="bui-table bui-table-sm w-full tabular-nums">
+            <div className="w-full flex-1 overflow-x-auto [-webkit-overflow-scrolling:touch]">
+              <table className="bui-table bui-table-sm h-full w-full tabular-nums">
               <tbody>
                 {Object.entries(b.desk.loss_ha_by_year).map(([year, ha]) => (
                   <tr key={year}>
@@ -146,22 +146,22 @@ async function Content() {
         )}
         <div className="flex min-w-0 flex-col gap-3">
           <h3 className="font-semibold">Status {totalPlots.toLocaleString("id-ID")} kebun demo (Data contoh)</h3>
-          <ul className="grid grid-cols-2 gap-3">
+          <ul className="grid flex-1 auto-rows-fr grid-cols-2 gap-3">
             {STATUSES.map((s) => (
-              <li key={s} className="flex flex-col items-start gap-1 rounded-2xl border border-separator-border p-3 tabular-nums">
+              <li key={s} className="flex flex-col items-start justify-center gap-2 rounded-2xl border border-separator-border p-4 tabular-nums">
                 <StatusBadge status={s} />
                 <span className="text-title-2-semibold">{(m.status_counts[s] ?? 0).toLocaleString("id-ID")}</span>
               </li>
             ))}
           </ul>
-          {b && (
-            <p className="text-body-2-regular text-text-secondary">
-              Kawasan hutan contoh seluas {formatHa(b.desk.sample_forest_estate_ha)}; {pct(b.desk.sample_forest_estate_share_marked_forest)} di
-              antaranya ditandai hutan oleh GFC2020. Angka kawasan hutan memakai poligon contoh (Data contoh), bukan peta resmi.
-            </p>
-          )}
         </div>
         </div>
+        {b && (
+          <p className="text-body-2-regular text-text-secondary">
+            Kawasan hutan contoh seluas {formatHa(b.desk.sample_forest_estate_ha)}; {pct(b.desk.sample_forest_estate_share_marked_forest)} di
+            antaranya ditandai hutan oleh GFC2020. Angka kawasan hutan memakai poligon contoh (Data contoh), bukan peta resmi.
+          </p>
+        )}
       </section>
 
       {m.ai_evaluation && (

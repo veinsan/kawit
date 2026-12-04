@@ -59,6 +59,25 @@ export function createBaseMap(
   return map;
 }
 
+/**
+ * Zooms in and centres just enough that the imagery covers the whole view, so the first view has no bare
+ * ground at its edges. Zooming out later may still show the edge. Call after "load".
+ */
+export function coverImagery(map: maplibregl.Map, references: ReferenceUrls) {
+  const [west, south, east, north] = references.bounds;
+  const { clientWidth: w, clientHeight: h } = map.getContainer();
+  let nw = map.project([west, north]);
+  let se = map.project([east, south]);
+  const scale = Math.max(w / (se.x - nw.x), h / (se.y - nw.y));
+  if (scale > 1) map.jumpTo({ zoom: map.getZoom() + Math.log2(scale) });
+  nw = map.project([west, north]);
+  se = map.project([east, south]);
+  const c = map.project(map.getCenter());
+  const x = Math.min(Math.max(c.x, nw.x + w / 2), se.x - w / 2);
+  const y = Math.min(Math.max(c.y, nw.y + h / 2), se.y - h / 2);
+  map.jumpTo({ center: map.unproject([x, y]) });
+}
+
 /** Imagery, then forest 2020, optional loss, forest estate, and the service area. Call after "load". */
 export function addReferenceLayers(
   map: maplibregl.Map,
