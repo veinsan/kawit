@@ -50,7 +50,7 @@ const TERMS: { term: string; text: string; status?: true }[] = [
   { term: "EUDR", text: "Aturan Uni Eropa tentang produk bebas deforestasi (Regulation (EU) 2023/1115). Kopi hanya boleh dijual di sana kalau kebunnya tidak membuka hutan setelah 31 Desember 2020." },
   { term: "Kopi naungan atau agroforestri", text: "Kopi yang ditanam di bawah pohon pelindung. Dari satelit tampak seperti hutan, padahal Komisi Eropa menganggapnya lahan pertanian." },
   { term: "Kawasan hutan dan LMDH", text: "Lahan hutan negara, di Jawa banyak dikelola Perhutani. Petani boleh berkebun di sana lewat kerja sama Lembaga Masyarakat Desa Hutan (LMDH) atau izin perhutanan sosial." },
-  { term: "Status kebun", text: "Hasil cek satelit dalam empat warna. Selain HIJAU, setiap status diperiksa reviewer sebelum setorannya boleh masuk lot Eropa.", status: true },
+  { term: "Status kebun", text: "Hasil cek satelit, selalu dengan warna, nama, dan ikon. Selain Lolos cek, setiap status diperiksa reviewer sebelum setorannya boleh masuk lot Eropa.", status: true },
   { term: "Lot", text: "Kumpulan setoran kopi yang dikirim bersama, misalnya satu kontainer. Lot Eropa hanya menerima setoran dari kebun yang sudah lolos." },
   { term: "Dossier dan TRACES", text: "Dossier adalah kumpulan bukti untuk satu lot yang diserahkan ke importir. TRACES adalah sistem Komisi Eropa tempat importir melapor, dan Kawit menyiapkan file kebunnya dalam format sistem itu." },
 ];
@@ -87,7 +87,7 @@ export default function Home() {
               href="#biru"
               className="hidden rounded-full px-3.5 py-2 text-body-medium text-text-white/80 outline-none transition-[background-color,color] duration-150 hover:bg-white/12 hover:text-text-white focus-visible:ring-2 focus-visible:ring-accent-gold md:inline-flex"
             >
-              Jalur BIRU
+              Kawasan hutan
             </a>
             <a
               href="#istilah"
@@ -125,7 +125,7 @@ export default function Home() {
                   href="#biru"
                   className="flex min-h-11 items-center rounded-xl px-3.5 text-body-medium text-text-white/90 transition-colors hover:bg-white/12 hover:text-text-white"
                 >
-                  Jalur BIRU
+                  Kawasan hutan
                 </a>
                 <a
                   href="#istilah"
@@ -248,17 +248,16 @@ export default function Home() {
 
             <div data-parallax="-12" className="flex flex-col gap-5">
               <h2 id="biru-title" className="text-display-4-semibold text-text-white md:text-display-3-semibold">
-                Jalur{" "}
-                <span className="inline-flex items-baseline gap-1.5 rounded-xl border border-white/20 bg-white/12 px-2.5 py-0.5 text-status-biru-soft backdrop-blur-sm">
+                                <span className="inline-flex items-baseline gap-1.5 rounded-xl border border-white/20 bg-white/12 px-2.5 py-0.5 text-status-biru-soft backdrop-blur-sm">
                   <span className="self-center">
                     <StatusIcon status="BIRU" size={26} />
                   </span>
-                  BIRU
+                  Kawasan hutan
                 </span>{" "}
-                untuk kopi di kawasan hutan
+                tidak otomatis ditolak
               </h2>
               <p className="max-w-[52ch] text-headline-regular text-text-white/78">
-                Kebun di lahan Perhutani tidak langsung ditolak. Statusnya BIRU, dan eksportir meminta bukti yang memang berlaku untuk lahan
+                Kebun di lahan Perhutani mendapat status Kawasan hutan, dan eksportir meminta bukti yang memang berlaku untuk lahan
                 hutan negara. Kalau buktinya lengkap, kopi agroforestri yang sah tetap bisa masuk lot Eropa.
               </p>
               <ul className="flex flex-col gap-2.5">

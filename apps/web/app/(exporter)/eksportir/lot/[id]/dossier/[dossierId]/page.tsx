@@ -85,7 +85,7 @@ async function Dossier({ params }: { params: Promise<{ id: string; dossierId: st
         </dl>
 
         <p>
-          Semua setoran berasal dari kebun terverifikasi: status HIJAU, atau keputusan reviewer Lolos atau Lolos dengan
+          Semua setoran berasal dari kebun terverifikasi: status Lolos cek, atau keputusan reviewer Lolos atau Lolos dengan
           catatan pada cek terakhir, dengan izin data petani yang aktif saat dossier dibuat. Geolokasi tiap kebun ada di
           file GeoJSON format TRACES ({s.geojson.features} fitur, koordinat WGS84 enam desimal).
         </p>
@@ -149,12 +149,12 @@ async function Dossier({ params }: { params: Promise<{ id: string; dossierId: st
           <h2 className="text-title-3-semibold">Metode dan ambang</h2>
           <p>
             Status dihitung dari luas analisis kebun yang bertampalan dengan peta hutan 2020, kehilangan tutupan pohon
-            2021 sampai 2025, dan kawasan hutan. Urutan aturan: MERAH, BIRU, KUNING, lalu HIJAU.
+            2021 sampai 2025, dan kawasan hutan. Urutan aturan: Berisiko, Kawasan hutan, Perlu bukti, lalu Lolos cek.
           </p>
           <ul className="list-disc pl-6">
-            <li>MERAH jika kehilangan tutupan pohon di atas {hectares(thresholds.LOSS_MAX_HA)} atau di atas {pct(thresholds.LOSS_MAX_SHARE)} luas kebun.</li>
-            <li>BIRU jika kawasan hutan mencakup sedikitnya {pct(thresholds.ESTATE_MIN_SHARE)} luas kebun.</li>
-            <li>KUNING jika hutan 2020 mencakup sedikitnya {pct(thresholds.FOREST_MIN_SHARE)} luas kebun, atau ada kehilangan kecil.</li>
+            <li>Berisiko jika kehilangan tutupan pohon di atas {hectares(thresholds.LOSS_MAX_HA)} atau di atas {pct(thresholds.LOSS_MAX_SHARE)} luas kebun.</li>
+            <li>Kawasan hutan jika kawasan hutan mencakup sedikitnya {pct(thresholds.ESTATE_MIN_SHARE)} luas kebun.</li>
+            <li>Perlu bukti jika hutan 2020 mencakup sedikitnya {pct(thresholds.FOREST_MIN_SHARE)} luas kebun, atau ada kehilangan kecil.</li>
           </ul>
           <p className="text-text-secondary">Versi data: {s.data_versions.map(String).join(", ")}</p>
         </section>

@@ -2,7 +2,7 @@
 
 import { useMemo, useState, useTransition } from "react";
 import { DeleteButton } from "@/components/delete-button";
-import { StatusBadge } from "@/components/status-badge";
+import { StatusBadge, STATUS_LABEL } from "@/components/status-badge";
 import { formatDate, formatKg, formatRupiah } from "@/lib/format";
 import { addToLot, deleteDelivery, removeFromLot, type AddResult } from "../actions";
 import type { DeliveryRow, LotSummary, Market } from "../data";
@@ -18,7 +18,7 @@ function refusalReason(row: DeliveryRow): string {
   if (!row.plotId) return "Setoran belum terhubung ke kebun.";
   if (!row.plot) return "Kebun tidak terlihat karena izin data petani tidak aktif.";
   if (row.verified) return "Petani belum memberi izin data aktif untuk eksportir ini.";
-  return `${row.plot} berstatus ${row.status ?? "belum dicek"} dan belum lolos review.`;
+  return `${row.plot} berstatus ${row.status ? STATUS_LABEL[row.status] : "belum dicek"} dan belum lolos review.`;
 }
 
 function Eligibility({ row }: { row: DeliveryRow }) {

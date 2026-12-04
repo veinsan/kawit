@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { STATUS_STYLES, StatusIcon, type PlotStatus } from "@/components/status-badge";
+import { STATUS_STYLES, StatusIcon, type PlotStatus, STATUS_LABEL } from "@/components/status-badge";
 import { STATUSES, type ListQuery } from "@/lib/list-query";
 import { buttonClass, fieldClass } from "@/lib/ui";
 import { cx } from "@/utils/cx";
@@ -49,7 +49,7 @@ export function ListFilter({
               className={`${chip} ${style.text} ${active ? `${style.soft} shadow-[inset_0_0_0_1.5px_currentColor]` : "bg-background-primary-default/70 hover:bg-background-primary-default"}`}
             >
               <StatusIcon status={s} size={14} />
-              {s} <span className="tabular-nums opacity-80">{(counts[s] ?? 0).toLocaleString("id-ID")}</span>
+              {STATUS_LABEL[s]} <span className="tabular-nums opacity-80">{(counts[s] ?? 0).toLocaleString("id-ID")}</span>
             </Link>
           );
         })}

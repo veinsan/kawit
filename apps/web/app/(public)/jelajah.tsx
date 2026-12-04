@@ -13,7 +13,7 @@ import {
 } from "react";
 import { BatikCornerRibbons, HeroCrest, MegaMendungWaves } from "@/components/hero-cultural-layers";
 import { ArrowLeftIcon, ArrowRightIcon, CheckIcon } from "@/components/icons";
-import { STATUS_STYLES, StatusBadge, StatusIcon, type PlotStatus } from "@/components/status-badge";
+import { STATUS_STYLES, StatusBadge, StatusIcon, type PlotStatus, STATUS_LABEL } from "@/components/status-badge";
 import { rubberBand, swipeTarget } from "@/lib/carousel";
 import { buttonClass } from "@/lib/ui";
 import { TryExporterButton } from "./masuk/sign-in-forms";
@@ -42,7 +42,7 @@ const STOPS: Stop[] = [
     x: "35%",
     y: "60%",
     seen: "Pada 2020 lahan ini bukan hutan, dan sejak itu tidak ada tutupan pohon yang hilang.",
-    action: "Statusnya HIJAU tanpa perlu review, jadi setorannya boleh masuk lot Eropa.",
+    action: "Kebun ini langsung lolos cek tanpa perlu review, jadi setorannya boleh masuk lot Eropa.",
     outcome: "Masuk lot Eropa",
   },
   {
@@ -66,7 +66,7 @@ const STOPS: Stop[] = [
     x: "42%",
     y: "24%",
     seen: "Kebunnya ada di kawasan hutan negara yang dikelola Perhutani.",
-    action: "Kebun ini masuk jalur BIRU. Eksportir meminta bukti kerja sama LMDH atau izin perhutanan sosial, dan keputusan reviewer tercatat di audit log.",
+    action: "Kebun ini masuk jalur kawasan hutan. Eksportir meminta bukti kerja sama LMDH atau izin perhutanan sosial, dan keputusan reviewer tercatat di audit log.",
     outcome: "Masuk setelah bukti LMDH",
   },
   {
@@ -169,7 +169,7 @@ function Pin({ stop, i, seen, active, dimmed, onHover, onOpen, pinRef }: {
       onMouseLeave={() => onHover(false)}
       onFocus={() => onHover(true)}
       onBlur={() => onHover(false)}
-      aria-label={stop.status ? `Lihat ${stop.name}, status ${stop.status}` : `Lihat ${stop.name}`}
+      aria-label={stop.status ? `Lihat ${stop.name}, status ${STATUS_LABEL[stop.status]}` : `Lihat ${stop.name}`}
       className={`animate-condense hero-pin-depth group absolute flex min-h-11 min-w-11 items-center gap-2.5 rounded-full outline-none focus-visible:ring-2 focus-visible:ring-accent-gold focus-visible:ring-offset-2 focus-visible:ring-offset-accent-950 ${
         active ? "z-20 opacity-100" : dimmed ? "z-10 opacity-65" : "z-10 opacity-100"
       }`}
@@ -214,7 +214,7 @@ function Pin({ stop, i, seen, active, dimmed, onHover, onOpen, pinRef }: {
         {active && (
           <span className="text-caption-1-semibold text-text-secondary">
             {stop.area}
-            {stop.status ? `, ${stop.status}` : ""}
+            {stop.status ? `, ${STATUS_LABEL[stop.status]}` : ""}
             {stop.outcome ? `, ${stop.outcome}` : ""}
           </span>
         )}

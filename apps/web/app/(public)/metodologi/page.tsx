@@ -82,7 +82,7 @@ async function Content() {
         <p className="text-body-2-regular text-text-secondary">
           Ambang kawasan hutan di atas nol karena peta kawasan hutan berskala 1:250.000, sehingga batasnya bisa meleset di tepi
           kebun. Kebun titik dianalisis sebagai lingkaran seluas luas yang dideklarasikan, dengan jari-jari √(luas × 10.000 /
-          π) meter; ini metode Kawit, bukan aturan EUDR. Semua status selain HIJAU diputuskan reviewer manusia berdasarkan bukti.
+          π) meter; ini metode Kawit, bukan aturan EUDR. Semua status selain Lolos cek diputuskan reviewer berdasarkan bukti.
         </p>
       </section>
 

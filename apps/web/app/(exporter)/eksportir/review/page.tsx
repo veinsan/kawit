@@ -91,7 +91,7 @@ export default function ReviewPage({ searchParams }: PageProps<"/eksportir/revie
       <div className="flex flex-col gap-1">
         <h1 className="text-title-1-semibold">Review</h1>
         <p className="text-text-secondary">
-          Kebun berstatus KUNING, MERAH, atau BIRU perlu keputusan reviewer sebelum setorannya boleh masuk lot Eropa.
+          Kebun yang belum lolos cek perlu keputusan reviewer sebelum setorannya boleh masuk lot Eropa.
         </p>
       </div>
       <Suspense fallback={<Loading label="Memuat antrean..." kind="list" />}>

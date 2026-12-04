@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { LiveRefresh } from "@/components/live-refresh";
-import { STATUS_STYLES, StatusIcon } from "@/components/status-badge";
+import { STATUS_STYLES, StatusIcon, STATUS_LABEL } from "@/components/status-badge";
 import { farmerSentence } from "@/lib/farmer";
 import { farmerPlots, farmerProfile } from "../data";
 import { buttonClass } from "@/lib/ui";
@@ -35,7 +35,7 @@ async function Plots() {
               <div className="flex flex-col">
                 <h2 className="text-title-1-bold">{plot.label}</h2>
                 <p className={`font-bold ${style?.text ?? "text-text-secondary"}`}>
-                  {plot.status ?? "Belum dicek"}
+                  {plot.status ? STATUS_LABEL[plot.status] : "Belum dicek"}
                   {plot.verified && plot.status !== "HIJAU" && ", sudah lolos"}
                 </p>
               </div>

@@ -31,10 +31,10 @@ export function tourSteps(f: TourFacts): TourStep[] {
   const biru = `/eksportir/review/${DEMO_BIRU_PLOT}`;
   return [
     { title: "Lihat peta risiko", note: "Semua kebun pemasok dengan warna statusnya, di atas lapisan hutan dari satelit.", href: "/eksportir/peta", done: null },
-    { title: "Minta bukti untuk kebun BIRU", note: "Kebun Leuweung Malabar ada di kawasan hutan negara. Baca hasil ceknya, lalu kirim permintaan bukti ke petani.", href: biru, done: f.requested },
+    { title: "Minta bukti untuk kebun di kawasan hutan", note: "Kebun Leuweung Malabar ada di kawasan hutan negara. Baca hasil ceknya, lalu kirim permintaan bukti ke petani.", href: biru, done: f.requested },
     { title: "Kirim foto sebagai petani", note: "Pindah ke tampilan Pak Asep tanpa keluar, buka Pesan, lalu kirim foto dari kebun.", href: "/petani/pesan", done: f.answered, as: "farmer" },
     { title: "Putuskan: Lolos dengan catatan", note: "Foto dari petani sudah muncul di halaman review. Catat keputusan beserta alasannya.", href: biru, done: f.decided },
-    { title: "Coba setoran MERAH di lot Eropa", note: "Tambahkan setoran Kebun Cikembang ke EU-2026-01. Lot akan menolaknya, lalu pindahkan setoran itu ke lot reguler.", href: lot, done: f.merahMoved },
+    { title: "Coba setoran kebun berisiko di lot Eropa", note: "Tambahkan setoran Kebun Cikembang ke EU-2026-01. Lot akan menolaknya, lalu pindahkan setoran itu ke lot reguler.", href: lot, done: f.merahMoved },
     { title: "Buat dossier lot Eropa", note: "Sekali klik, dossier berisi file GeoJSON format TRACES dan halaman siap cetak dengan QR.", href: lot, done: f.dossier },
     { title: "Buka halaman pembeli", note: "Halaman yang muncul saat pembeli memindai QR di karung. Asal kopinya terlihat, nama petaninya tidak.", href: "/l/contoh", done: null },
   ];

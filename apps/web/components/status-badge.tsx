@@ -19,6 +19,15 @@ const ICON: Record<PlotStatus, RemixiconComponentType> = {
   BIRU: RiLeafLine,
 };
 
+// What a person reads. The codes stay HIJAU, KUNING, MERAH, BIRU in the engine, the database, and the docs;
+// the screen says what the status means, because a color name alone told users nothing.
+export const STATUS_LABEL: Record<PlotStatus, string> = {
+  HIJAU: "Lolos cek",
+  KUNING: "Perlu bukti",
+  MERAH: "Berisiko",
+  BIRU: "Kawasan hutan",
+};
+
 // Full class names so Tailwind finds them at build time.
 export const STATUS_STYLES: Record<PlotStatus, { text: string; soft: string; border: string }> = {
   HIJAU: { text: "text-status-hijau", soft: "bg-status-hijau-soft", border: "border-status-hijau" },
@@ -40,7 +49,7 @@ export function StatusBadge({ status }: { status: PlotStatus }) {
       className={`inline-flex items-center gap-1 rounded-md px-2 py-1 whitespace-nowrap text-caption-1-semibold ${style.soft} ${style.text}`}
     >
       <StatusIcon status={status} size={14} />
-      {status}
+      {STATUS_LABEL[status]}
     </span>
   );
 }
