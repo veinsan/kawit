@@ -39,7 +39,7 @@ test("the demo tour switches to the farmer view and back without signing out", a
   await page.getByRole("button", { name: "Masuk sebagai Eksportir" }).click();
   await expect(page).toHaveURL(/\/eksportir$/);
   await expect(page.getByText("Tur demo, sekitar 3 menit")).toBeVisible();
-  await page.getByRole("button", { name: "Masuk sebagai petani" }).click();
+  await page.getByRole("button", { name: "Kirim foto sebagai petani" }).click();
   await expect(page).toHaveURL(/\/petani\/pesan$/);
   await expect(page.getByRole("heading", { name: "Pesan" })).toBeVisible();
   await page.getByRole("button", { name: "Kembali ke eksportir" }).click();

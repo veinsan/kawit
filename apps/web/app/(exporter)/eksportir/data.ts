@@ -52,7 +52,21 @@ export async function tourFacts(): Promise<TourFacts> {
   };
 }
 
-export type BlockedLot ={ lot_id: string; code: string; ineligible: number; deliveries: number };
+// EU lots whose every delivery is eligible, for the readiness card.
+export async function readyEuLots(): Promise<{ lot_id: string; code: string; weight_g: number }[]> {
+  const supabase = await createClient();
+  const { data } = await supabase
+    .from("lot_readiness")
+    .select("lot_id, code, weight_g, deliveries, ineligible")
+    .eq("market", "eu")
+    .eq("ineligible", 0)
+    .gt("deliveries", 0)
+    .order("code")
+    .returns<{ lot_id: string; code: string; weight_g: number }[]>();
+  return data ?? [];
+}
+
+export type BlockedLot = { lot_id: string; code: string; ineligible: number; deliveries: number };
 
 export async function blockedLots(): Promise<BlockedLot[]> {
   const supabase = await createClient();

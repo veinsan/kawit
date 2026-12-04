@@ -1,10 +1,23 @@
 import Link from "next/link";
 import { DemoSwitch } from "@/components/demo-switch";
 import { ArrowRightIcon, CheckIcon } from "@/components/icons";
-import { nextStepIndex, tourSteps } from "@/lib/demo-tour";
+import { nextStepIndex, tourSteps, type TourStep } from "@/lib/demo-tour";
 import { buttonClass } from "@/lib/ui";
 import { cx } from "@/utils/cx";
 import { exporterProfile, tourFacts } from "./data";
+
+// Opens a step: a link, or for the farmer step a switch to the demo farmer.
+function StepAction({ step, className, children }: { step: TourStep; className: string; children: React.ReactNode }) {
+  return step.as === "farmer" ? (
+    <DemoSwitch role="farmer" next={step.href} className={className}>
+      {children}
+    </DemoSwitch>
+  ) : (
+    <Link href={step.href} className={className}>
+      {children}
+    </Link>
+  );
+}
 
 // The demo story as a checklist for judges, shown only to the demo exporter.
 export async function DemoTour() {
@@ -12,75 +25,60 @@ export async function DemoTour() {
   if (!exporter?.isDemo) return null;
   const steps = tourSteps(await tourFacts());
   const next = nextStepIndex(steps);
-  const tracked = steps.filter((s) => s.done !== null);
-  const done = tracked.filter((s) => s.done).length;
+  const current = next === -1 ? null : steps[next];
 
   return (
-    <details open={next !== -1} className="group card p-0">
-      <summary className="flex cursor-pointer list-none flex-wrap items-center justify-between gap-3 rounded-3xl p-4 outline-none focus-visible:ring-2 focus-visible:ring-accent-500 sm:px-5 [&::-webkit-details-marker]:hidden">
-        <span className="flex flex-col gap-0.5">
-          <span className="text-title-3-semibold">Tur demo, sekitar 3 menit</span>
-          <span className="text-body-2-regular text-text-secondary">
-            {next === -1
-              ? "Semua langkah sudah dicoba. Reset demo mengembalikan data ke awal."
-              : "Ikuti alur seorang eksportir dari kebun yang ditandai satelit sampai dossier untuk pembeli Eropa."}
-          </span>
-        </span>
-        <span className="flex items-center gap-3">
-          <span className="text-body-2-semibold tabular-nums text-text-secondary">
-            {done} dari {tracked.length} langkah
-          </span>
-          <span aria-hidden="true" className="flex gap-1">
-            {tracked.map((s, i) => (
-              <span key={i} className={cx("h-1.5 w-5 rounded-full", s.done ? "bg-accent-500" : "bg-neutral-200")} />
-            ))}
-          </span>
-          <span className="text-body-2-semibold text-accent-700 group-open:hidden">Buka</span>
-          <span className="hidden text-body-2-semibold text-accent-700 group-open:inline">Tutup</span>
-        </span>
-      </summary>
+    <section aria-labelledby="tur-demo" className="card grid gap-6 p-5 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+      <div className="flex flex-col gap-2">
+        <h2 id="tur-demo" className="text-body-2-regular text-text-secondary">
+          Tur demo, sekitar 3 menit
+          {current && <span className="tabular-nums"> · langkah {next + 1} dari {steps.length}</span>}
+        </h2>
+        {current ? (
+          <>
+            <p className="text-title-3-semibold">{current.title}</p>
+            <p className="text-body-2-regular text-text-secondary">{current.note}</p>
+            <StepAction step={current} className={cx(buttonClass("primary"), "mt-2 w-fit")}>
+              {current.as === "farmer" ? "Masuk sebagai petani" : "Mulai langkah ini"} <ArrowRightIcon size={16} />
+            </StepAction>
+          </>
+        ) : (
+          <>
+            <p className="text-title-3-semibold">Semua langkah sudah dicoba</p>
+            <p className="text-body-2-regular text-text-secondary">Reset demo mengembalikan data ke awal, lalu tur dimulai lagi.</p>
+          </>
+        )}
+      </div>
 
-      <ol className="grid gap-2 border-t border-separator-border p-4 sm:grid-cols-2 sm:px-5 xl:grid-cols-4">
+      <ol className="grid content-start gap-x-4 gap-y-1 sm:grid-cols-2">
         {steps.map((step, i) => {
-          const current = i === next;
-          const label = current ? "Mulai langkah ini" : "Buka";
-          const action = cx(buttonClass(current ? "primary" : "secondary", "small"), "mt-auto w-fit");
+          const active = i === next;
           return (
-            <li
-              key={step.title}
-              aria-current={current ? "step" : undefined}
-              className={cx(
-                "flex flex-col gap-2 rounded-2xl border p-3",
-                current ? "border-accent-500 bg-accent-50" : "border-separator-border",
-              )}
-            >
-              <span className="flex items-center gap-2">
+            <li key={step.title} aria-current={active ? "step" : undefined}>
+              <StepAction
+                step={step}
+                className={cx(
+                  "flex w-full items-center gap-3 rounded-lg px-2 py-2 text-left text-body-2-regular outline-none transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-accent-500",
+                  active ? "bg-accent-50 text-text-primary" : "hover:bg-neutral-100",
+                  step.done ? "text-text-secondary" : "text-text-primary",
+                )}
+              >
                 <span
                   aria-hidden="true"
                   className={cx(
                     "flex size-6 shrink-0 items-center justify-center rounded-full text-caption-1-semibold tabular-nums",
-                    step.done ? "bg-accent-500 text-text-white" : current ? "bg-accent-700 text-text-white" : "bg-neutral-100 text-text-secondary",
+                    step.done ? "bg-accent-500 text-text-white" : active ? "bg-accent-700 text-text-white" : "border border-separator-border text-text-secondary",
                   )}
                 >
                   {step.done ? <CheckIcon size={14} /> : i + 1}
                 </span>
-                <span className="text-body-semibold">{step.title}</span>
+                <span className={cx("min-w-0 flex-1", active && "font-semibold")}>{step.title}</span>
                 {step.done && <span className="sr-only">(sudah)</span>}
-              </span>
-              <span className="text-body-2-regular text-text-secondary">{step.note}</span>
-              {step.as === "farmer" ? (
-                <DemoSwitch role="farmer" next={step.href} className={action}>
-                  Masuk sebagai petani <ArrowRightIcon size={14} />
-                </DemoSwitch>
-              ) : (
-                <Link href={step.href} className={action}>
-                  {label} <ArrowRightIcon size={14} />
-                </Link>
-              )}
+              </StepAction>
             </li>
           );
         })}
       </ol>
-    </details>
+    </section>
   );
 }

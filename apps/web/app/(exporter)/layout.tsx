@@ -19,20 +19,19 @@ const NAV: NavItem[] = [
 const railRowClass = cx(
   "inline-flex min-h-11 items-center gap-2.5 rounded-xl border border-transparent px-3 py-2 text-body-medium text-text-white/75 outline-none",
   "transition-[background-color,color,border-color] duration-150 hover:bg-white/10 hover:text-text-white",
-  "active:bg-white/15 focus-visible:ring-2 focus-visible:ring-accent-gold",
+  "active:bg-white/15 focus-visible:ring-2 focus-visible:ring-accent-300",
 );
 
-const railRowActiveClass =
-  "border-accent-gold/55 bg-white/[0.14] text-text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.18)] hover:bg-white/[0.16]";
+const railRowActiveClass = "border-white/10 bg-white/[0.12] text-text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.12)] hover:bg-white/[0.14]";
 
 async function Account() {
   const exporter = await exporterProfile();
   if (!exporter) return null;
   return (
-    <div className="flex min-w-0 items-center gap-2.5 rounded-2xl border border-white/12 bg-white/[0.06] p-2.5">
+    <div className="flex min-w-0 items-center gap-2.5 px-1">
       <span
         aria-hidden="true"
-        className="flex size-9 shrink-0 items-center justify-center rounded-full border border-accent-gold/55 bg-accent-700 font-semibold text-text-white"
+        className="flex size-9 shrink-0 items-center justify-center rounded-full bg-accent-700 font-semibold text-text-white"
       >
         {exporter.name.charAt(0)}
       </span>
@@ -47,31 +46,12 @@ async function Account() {
 export default function ExporterLayout({ children }: LayoutProps<"/">) {
   return (
     <div className="flex min-h-screen flex-col lg:flex-row">
-      <aside className="relative isolate sticky top-0 z-30 flex shrink-0 flex-col gap-4 overflow-hidden border-b border-accent-gold/30 bg-gradient-to-b from-accent-950 via-accent-900 to-accent-800 p-3 text-text-white shadow-[0_24px_60px_-24px_rgba(4,20,15,0.55)] print:hidden lg:top-4 lg:m-4 lg:h-[calc(100vh-32px)] lg:w-rail lg:gap-5 lg:rounded-3xl lg:border lg:p-4">
-        {/* Subtle topographic contour lines & aksara watermark matching landing page */}
-        <svg
-          aria-hidden="true"
-          viewBox="0 0 260 720"
-          fill="none"
-          preserveAspectRatio="xMidYMid slice"
-          className="pointer-events-none absolute inset-0 -z-10 size-full opacity-30"
-        >
-          <path d="M-20 520C60 475 150 510 280 450" stroke="#8FB5A0" strokeWidth="1" opacity="0.4" />
-          <path d="M-20 565C70 525 160 555 280 500" stroke="#8FB5A0" strokeWidth="1" opacity="0.28" />
-          <path d="M-20 610C80 575 170 600 280 550" stroke="#B8892B" strokeWidth="1" opacity="0.35" />
-        </svg>
-        <span
-          aria-hidden="true"
-          className="pointer-events-none absolute -right-4 bottom-24 -z-10 hidden font-[family-name:var(--font-aksara)] text-[92px] leading-none text-accent-gold/[0.06] select-none lg:block"
-        >
-          ᮊᮝᮤᮒ᮪
-        </span>
-
+      <aside className="sticky top-0 z-30 flex shrink-0 flex-col gap-4 border-b border-white/10 bg-neutral-950 p-3 text-text-white print:hidden lg:top-4 lg:m-4 lg:h-[calc(100vh-32px)] lg:w-rail lg:gap-6 lg:rounded-3xl lg:border lg:p-4">
         <div className="flex items-center justify-between gap-2">
           <Link
             href="/eksportir"
             aria-label="Kawit, ke dasbor"
-            className="w-fit rounded-full border border-accent-gold/35 bg-background-primary-default/95 px-3.5 py-1 shadow-xs transition-[transform,border-color] duration-200 hover:-translate-y-0.5 hover:border-accent-gold/75"
+            className="w-fit rounded-full bg-background-primary-default px-3.5 py-1 outline-none transition-opacity duration-150 hover:opacity-90 focus-visible:ring-2 focus-visible:ring-accent-300"
           >
             <Logo />
           </Link>
@@ -90,7 +70,7 @@ export default function ExporterLayout({ children }: LayoutProps<"/">) {
           activeClass={railRowActiveClass}
         />
 
-        <div className="mt-auto hidden flex-col gap-3 border-t border-white/12 pt-4 lg:flex">
+        <div className="mt-auto hidden flex-col gap-3 border-t border-white/10 pt-4 lg:flex">
           <Suspense fallback={null}>
             <Account />
           </Suspense>

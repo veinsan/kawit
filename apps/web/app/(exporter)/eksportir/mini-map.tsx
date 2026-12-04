@@ -29,6 +29,13 @@ export function MiniMap({ references, points }: { references: ReferenceUrls | nu
         const lats = coords.map((c) => c[1]);
         map.fitBounds([[Math.min(...lons), Math.min(...lats)], [Math.max(...lons), Math.max(...lats)]], { padding: 24, duration: 0 });
       }
+      if (references) {
+        // A wide card shows more than the imagery covers; zoom in until it fills the width, so no dark bands remain.
+        const [west, , east] = references.bounds;
+        const view = map.getBounds();
+        const ratio = (view.getEast() - view.getWest()) / (east - west);
+        if (ratio > 1) map.jumpTo({ zoom: map.getZoom() + Math.log2(ratio), center: [(west + east) / 2, map.getCenter().lat] });
+      }
       map.addSource("plots", { type: "geojson", data: points });
       map.addLayer({
         id: "plots",
@@ -44,13 +51,19 @@ export function MiniMap({ references, points }: { references: ReferenceUrls | nu
     });
     map.on("click", () => router.push("/eksportir/peta"));
     map.getCanvas().style.cursor = "pointer";
-    return () => map.remove();
+    // The card can still be settling when the map starts, which left the canvas at 300 px wide.
+    const observer = new ResizeObserver(() => map.resize());
+    observer.observe(container.current);
+    return () => {
+      observer.disconnect();
+      map.remove();
+    };
     // Built once per page load; the data comes from the server render.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   return (
-    <div className="relative h-[360px] overflow-hidden rounded-3xl border border-glass-edge shadow-card">
+    <div className="relative h-[480px] overflow-hidden border-y border-separator-border">
       <div ref={container} className="h-full w-full" aria-label="Peta mini kebun, klik untuk membuka peta risiko" role="img" />
       {loading && <MapLoading />}
     </div>
