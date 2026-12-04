@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { ArrowRightIcon, MapIcon, PlusIcon } from "@/components/icons";
-import { STATUS_STYLES, StatusBadge, type PlotStatus } from "@/components/status-badge";
+import { STATUS_STYLES, StatusBadge, type PlotStatus, STATUS_LABEL } from "@/components/status-badge";
 import { formatKg } from "@/lib/format";
 import { referenceUrls } from "@/lib/reference";
 import { buttonClass } from "@/lib/ui";
@@ -111,7 +111,7 @@ async function Overview() {
       <MiniMap references={references} points={plots.points} />
       <div className="flex flex-col gap-3 px-5 pt-4 pb-5">
         {/* One bar for the share of plots by status; the map above shows where they are. */}
-        <div className="flex h-2 gap-0.5 overflow-hidden rounded-full" role="img" aria-label={counts.map((c) => `${c.status} ${c.n}`).join(", ")}>
+        <div className="flex h-2 gap-0.5 overflow-hidden rounded-full" role="img" aria-label={counts.map((c) => `${STATUS_LABEL[c.status]} ${c.n}`).join(", ")}>
           {counts.map((c) => (
             <span key={c.status} className={STATUS_FILL[c.status]} style={{ width: `${total ? (c.n / total) * 100 : 0}%` }} />
           ))}
@@ -135,12 +135,15 @@ async function Overview() {
   );
 }
 
-function QueueHeading({ title, count }: { title: string; count: number }) {
+function QueueCard({ id, title, count, children }: { id: string; title: string; count: number; children: React.ReactNode }) {
   return (
-    <h3 className="flex items-baseline justify-between gap-2 text-body-semibold">
-      {title}
-      <span className="font-mono text-caption-1-regular tabular-nums text-text-tertiary">{count.toLocaleString("id-ID")}</span>
-    </h3>
+    <section aria-labelledby={id} className="card flex flex-col gap-3 p-5">
+      <h2 id={id} className="flex items-baseline justify-between gap-2 text-title-3-semibold">
+        {title}
+        <span className="font-mono text-body-2-regular tabular-nums text-text-secondary">{count.toLocaleString("id-ID")}</span>
+      </h2>
+      {children}
+    </section>
   );
 }
 
@@ -156,13 +159,9 @@ async function TaskQueue() {
   const imagery = references ? { url: references.imagery2024, bounds: references.bounds } : null;
   const open = queue.filter((q) => q.decision === null).slice(0, 5);
   return (
-    <section aria-labelledby="antrean" className="card flex flex-col gap-5 p-5">
-      <h2 id="antrean" className="text-title-3-semibold">
-        Antrean tugas
-      </h2>
-
-      <div className="flex flex-col gap-2">
-        <QueueHeading title="Kebun perlu review" count={k.plots_to_review} />
+    <div className="flex flex-col gap-4">
+      <h2 className="sr-only">Antrean tugas</h2>
+      <QueueCard id="perlu-review" title="Kebun perlu review" count={k.plots_to_review}>
         {open.length === 0 ? (
           <p className="text-body-2-regular text-text-secondary">Semua kebun sudah diputuskan.</p>
         ) : (
@@ -186,22 +185,30 @@ async function TaskQueue() {
         )}
         {k.plots_to_review > open.length && (
           <Link href="/eksportir/review" className={link}>
-            Lihat semua antrean review
+            Lihat semua
           </Link>
         )}
-      </div>
+      </QueueCard>
 
-      <div className="flex flex-col gap-2 border-t border-separator-border pt-4">
-        <QueueHeading title="Petani tanpa izin data" count={k.farmers_without_consent} />
+      <QueueCard id="tanpa-izin" title="Petani tanpa izin data" count={k.farmers_without_consent}>
         {farmers.length === 0 ? (
           <p className="text-body-2-regular text-text-secondary">Semua petani sudah memberi izin.</p>
         ) : (
           <ul className="flex flex-col gap-2">
             {farmers.map((f) => (
-              <li key={f.id} className="flex flex-col">
-                <span className="text-body-medium">{f.name}</span>
-                <span className="text-body-2-regular text-text-secondary">
-                  {f.revoked ? "Izin dicabut" : "Belum memberi izin"}, {f.group}
+              <li key={f.id} className="flex items-center justify-between gap-3">
+                <span className="flex min-w-0 flex-col">
+                  <span className="truncate text-body-medium">{f.name}</span>
+                  <span className="truncate text-body-2-regular text-text-secondary">{f.group}</span>
+                </span>
+                {/* The kind of missing consent as a tag, not a sentence that repeats the card title. */}
+                <span
+                  className={cx(
+                    "shrink-0 rounded-md px-2 py-1 text-caption-1-semibold",
+                    f.revoked ? "bg-neutral-800 text-text-white" : "border border-neutral-300 text-text-secondary",
+                  )}
+                >
+                  {f.revoked ? "Izin dicabut" : "Belum izin"}
                 </span>
               </li>
             ))}
@@ -210,12 +217,11 @@ async function TaskQueue() {
         <Link href="/eksportir/petani" className={link}>
           Kelola izin petani
         </Link>
-      </div>
+      </QueueCard>
 
-      <div className="flex flex-col gap-2 border-t border-separator-border pt-4">
-        <QueueHeading title="Lot Eropa tertahan" count={lots.length} />
+      <QueueCard id="lot-tertahan" title="Lot Eropa tertahan" count={lots.length}>
         {lots.length === 0 ? (
-          <p className="text-body-2-regular text-text-secondary">Tidak ada lot Eropa yang tertahan.</p>
+          <p className="text-body-2-regular text-text-secondary">Tidak ada.</p>
         ) : (
           <ul className="flex flex-col gap-1">
             {lots.map((l) => (
@@ -224,14 +230,14 @@ async function TaskQueue() {
                   {l.code}
                 </Link>
                 <span className="text-text-secondary">
-                  {l.ineligible} dari {l.deliveries} setoran tidak lagi memenuhi syarat
+                  {l.ineligible} dari {l.deliveries} setoran tidak memenuhi syarat
                 </span>
               </li>
             ))}
           </ul>
         )}
-      </div>
-    </section>
+      </QueueCard>
+    </div>
   );
 }
 
@@ -259,7 +265,6 @@ export default function DasborPage() {
           </Suspense>
         </div>
       </div>
-      <p className="text-body-2-regular text-text-tertiary">Kawit menyiapkan bukti, sedangkan keputusan kepatuhan EUDR ada di tangan operator UE.</p>
     </section>
   );
 }

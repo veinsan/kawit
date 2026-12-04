@@ -20,7 +20,7 @@ test("demo exporter sees the command center, map, review queue, and lots", async
   await page.getByRole("button", { name: "Masuk sebagai Eksportir" }).click();
   await expect(page).toHaveURL(/\/eksportir$/);
   await expect(page.getByText("Kebun terpetakan")).toBeVisible();
-  await expect(page.getByText("Antrean tugas")).toBeVisible();
+  await expect(page.getByRole("heading", { name: /Kebun perlu review/ })).toBeVisible();
   // The logo in the rail goes back to the landing page.
   await expect(page.getByRole("link", { name: "Kawit, kembali ke beranda" })).toHaveAttribute("href", "/");
 
@@ -39,7 +39,7 @@ test("one tap from the landing opens the demo exporter's dashboard with the tour
   await page.goto("/");
   await page.getByRole("button", { name: "Coba sebagai eksportir" }).click();
   await expect(page).toHaveURL(/\/eksportir$/);
-  await expect(page.getByText("Tur demo, sekitar 3 menit")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Tur demo" })).toBeVisible();
 });
 
 test("the demo tour switches to the farmer view and back without signing out", async ({ page }) => {
@@ -47,7 +47,7 @@ test("the demo tour switches to the farmer view and back without signing out", a
   await page.goto("/masuk");
   await page.getByRole("button", { name: "Masuk sebagai Eksportir" }).click();
   await expect(page).toHaveURL(/\/eksportir$/);
-  await expect(page.getByText("Tur demo, sekitar 3 menit")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Tur demo" })).toBeVisible();
   await page.getByRole("button", { name: "Kirim foto sebagai petani" }).click();
   await expect(page).toHaveURL(/\/petani\/pesan$/);
   await expect(page.getByRole("heading", { name: "Pesan" })).toBeVisible();
