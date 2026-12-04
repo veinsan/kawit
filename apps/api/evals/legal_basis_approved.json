@@ -135,7 +135,17 @@
     "reason_code": "loss_below_threshold",
     "claims": [
       {
-        "text": "Konversi hutan ke penggunaan pertanian setelah 31 Desember 2020 membuat komoditas yang dihasilkan di atas lahan tersebut menjadi tidak patuh aturan.",
+        "text": "Deforestasi didefinisikan sebagai konversi hutan ke penggunaan pertanian, baik yang disebabkan oleh manusia maupun tidak, setelah tanggal 31 Desember 2020.",
+        "quote": "that were produced on land that has not been subject to deforestation after 31 December 2020",
+        "locator": "1. Introduction",
+        "chunk_id": "guidance-068",
+        "language": "english",
+        "page_url": "https://eur-lex.europa.eu/eli/C/2026/3896/oj",
+        "source_id": "guidance",
+        "source_title": "Commission Notice C/2026/3896: Guidance Document for Regulation (EU) 2023/1115"
+      },
+      {
+        "text": "Konversi hutan ke penggunaan pertanian setelah tanggal 31 Desember 2020 dihitung sebagai deforestasi.",
         "quote": "if the deforestation occurred after 31 December 2020",
         "locator": "2. Clarification of conversion of forest to land the purpose of which is not agricultural use",
         "chunk_id": "guidance-070",
@@ -145,13 +155,13 @@
         "source_title": "Commission Notice C/2026/3896: Guidance Document for Regulation (EU) 2023/1115"
       }
     ],
-    "dropped_claims": 1,
+    "dropped_claims": 0,
     "model": "gemini-3.5-flash-lite",
-    "prompt_version": "legal-basis-2",
+    "prompt_version": "legal-basis-3",
     "retrieval": "hybrid_rerank",
     "corpus_sha256": "e6e49938e76a2e2b5e065252f08304860ab67ea9e405e1efc317041113b70df9",
-    "created_at": "2026-12-02 14:48:44.737771+00:00",
+    "created_at": "2026-12-04 09:10:56.863307+00:00",
     "approved_by": "veinsan",
-    "approved_at": "2026-12-02 15:49:36.189148+00:00"
+    "approved_at": "2026-12-04 09:13:23.389383+00:00"
   }
 ]

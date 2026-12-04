@@ -2853,17 +2853,24 @@
     }
   },
   "generation": {
-    "generated_at": "2026-12-02T14:50:02+00:00",
+    "generated_at": "2026-12-04T09:11:12+00:00",
     "model": "gemini-3.5-flash-lite",
-    "prompt_version": "legal-basis-2",
+    "prompt_version": "legal-basis-3",
+    "prompt_versions": {
+      "clear": "legal-basis-2",
+      "forest_2020_present": "legal-basis-2",
+      "in_forest_estate": "legal-basis-2",
+      "loss_above_threshold": "legal-basis-2",
+      "loss_below_threshold": "legal-basis-3"
+    },
     "retrieval": "hybrid_rerank",
     "claims_written": 14,
-    "claims_kept": 9,
-    "pass_rate": 0.643,
+    "claims_kept": 10,
+    "pass_rate": 0.714,
     "empty_texts": 0,
-    "p50_seconds": 3.03,
-    "max_seconds": 3.83,
-    "tokens_per_text": 4857,
+    "p50_seconds": 3.19,
+    "max_seconds": 5.23,
+    "tokens_per_text": 4897,
     "per_reason": [
       {
         "reason_code": "forest_2020_present",
@@ -2894,14 +2901,12 @@
       {
         "reason_code": "loss_below_threshold",
         "written": 2,
-        "kept": 1,
-        "dropped": {
-          "quote not in source": 1
-        },
-        "seconds": 2.15,
+        "kept": 2,
+        "dropped": {},
+        "seconds": 5.23,
         "tokens": {
-          "input": 5064,
-          "output": 218
+          "input": 5258,
+          "output": 223
         }
       },
       {
