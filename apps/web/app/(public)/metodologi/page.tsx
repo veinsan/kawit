@@ -117,11 +117,13 @@ async function Content() {
             </div>
           )}
         </dl>
+        {/* Loss per year beside the plot statuses, so the table does not leave half the card empty. */}
+        <div className="grid gap-6 lg:grid-cols-2 lg:gap-10">
         {b && (
-          <>
+          <div className="flex min-w-0 flex-col gap-3">
             <h3 className="font-semibold">Kehilangan tutupan pohon per tahun di area demo</h3>
             <div className="w-full overflow-x-auto [-webkit-overflow-scrolling:touch]">
-              <table className="bui-table bui-table-sm max-w-[420px] tabular-nums">
+              <table className="bui-table bui-table-sm w-full tabular-nums">
               <tbody>
                 {Object.entries(b.desk.loss_ha_by_year).map(([year, ha]) => (
                   <tr key={year}>
@@ -140,20 +142,26 @@ async function Content() {
               </tbody>
             </table>
             </div>
+          </div>
+        )}
+        <div className="flex min-w-0 flex-col gap-3">
+          <h3 className="font-semibold">Status {totalPlots.toLocaleString("id-ID")} kebun demo (Data contoh)</h3>
+          <ul className="grid grid-cols-2 gap-3">
+            {STATUSES.map((s) => (
+              <li key={s} className="flex flex-col items-start gap-1 rounded-2xl border border-separator-border p-3 tabular-nums">
+                <StatusBadge status={s} />
+                <span className="text-title-2-semibold">{(m.status_counts[s] ?? 0).toLocaleString("id-ID")}</span>
+              </li>
+            ))}
+          </ul>
+          {b && (
             <p className="text-body-2-regular text-text-secondary">
               Kawasan hutan contoh seluas {formatHa(b.desk.sample_forest_estate_ha)}; {pct(b.desk.sample_forest_estate_share_marked_forest)} di
               antaranya ditandai hutan oleh GFC2020. Angka kawasan hutan memakai poligon contoh (Data contoh), bukan peta resmi.
             </p>
-          </>
-        )}
-        <h3 className="font-semibold">Status {totalPlots.toLocaleString("id-ID")} kebun demo (Data contoh)</h3>
-        <ul className="flex flex-wrap gap-4">
-          {STATUSES.map((s) => (
-            <li key={s} className="flex items-center gap-1 tabular-nums">
-              <StatusBadge status={s} /> {(m.status_counts[s] ?? 0).toLocaleString("id-ID")}
-            </li>
-          ))}
-        </ul>
+          )}
+        </div>
+        </div>
       </section>
 
       {m.ai_evaluation && (

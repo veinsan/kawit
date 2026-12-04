@@ -23,7 +23,7 @@ DATA_LIMITS = [
     "UMD memproses ulang 2011 sampai 2025, jadi perbandingan antartahun perlu hati-hati.",
     "Kawasan hutan di demo ini adalah poligon contoh buatan tim (Data contoh), bukan batas resmi kementerian kehutanan.",
     "Kebun titik dianalisis sebagai lingkaran seluas luas yang dideklarasikan. Ini metode Kawit, bukan aturan EUDR.",
-    "Status dihitung otomatis dari data satelit. Status selain HIJAU diputuskan reviewer manusia berdasarkan bukti.",
+    "Status dihitung otomatis dari data satelit. Status selain Lolos cek diputuskan reviewer manusia berdasarkan bukti.",
     "Kawit menyiapkan bukti. Keputusan kepatuhan EUDR ada di operator UE.",
 ]
 

@@ -41,7 +41,9 @@ const VARIANT_LABEL: Record<string, string> = {
 };
 
 const num = (value: number, digits = 2) => value.toLocaleString("id-ID", { maximumFractionDigits: digits });
-const th = "py-1 font-medium";
+const th = "py-1 font-medium whitespace-nowrap";
+// Wide tables scroll inside the card on phones instead of widening the whole page.
+const scroll = "w-full min-w-0 overflow-x-auto [-webkit-overflow-scrolling:touch]";
 
 export function AiEvaluation({ data }: { data: AiEvaluationData }) {
   const { models, retrieval, generation, judge } = data;
@@ -56,6 +58,7 @@ export function AiEvaluation({ data }: { data: AiEvaluationData }) {
       {models && (
         <>
           <h3 className="font-semibold">Pemilihan model teks</h3>
+          <div className={scroll}>
           <table className="bui-table bui-table-sm">
             <thead className="text-text-secondary">
               <tr>
@@ -67,7 +70,7 @@ export function AiEvaluation({ data }: { data: AiEvaluationData }) {
             <tbody className="tabular-nums">
               {models.results.map((r) => (
                 <tr key={r.model}>
-                  <td className="py-1">
+                  <td className="py-1 whitespace-nowrap">
                     {r.model}
                     {r.model === models.chosen && <span className="ml-2 font-semibold text-accent-700">dipakai</span>}
                   </td>
@@ -79,6 +82,7 @@ export function AiEvaluation({ data }: { data: AiEvaluationData }) {
               ))}
             </tbody>
           </table>
+          </div>
           <p className="text-body-2-regular text-text-secondary">
             Ringkasan reviewer dan pesan petani untuk tiga kebun inti, batas waktu 8 detik, dengan cek angka. Teks yang gagal diganti template.
           </p>
@@ -96,6 +100,7 @@ export function AiEvaluation({ data }: { data: AiEvaluationData }) {
       {retrieval && (
         <>
           <h3 className="font-semibold">Pencarian dasar aturan (RAG)</h3>
+          <div className={scroll}>
           <table className="bui-table bui-table-sm">
             <thead className="text-text-secondary">
               <tr>
@@ -109,7 +114,7 @@ export function AiEvaluation({ data }: { data: AiEvaluationData }) {
             <tbody className="tabular-nums">
               {Object.entries(retrieval.variants).map(([name, v]) => (
                 <tr key={name}>
-                  <td className="py-1">
+                  <td className="py-1 whitespace-nowrap">
                     {VARIANT_LABEL[name] ?? name}
                     {name === retrieval.chosen && <span className="ml-2 font-semibold text-accent-700">dipakai</span>}
                   </td>
@@ -121,6 +126,7 @@ export function AiEvaluation({ data }: { data: AiEvaluationData }) {
               ))}
             </tbody>
           </table>
+          </div>
           <p className="text-body-2-regular text-text-secondary">
             {retrieval.queries} query berlabel atas {retrieval.corpus_chunks.toLocaleString("id-ID")} potongan teks resmi.{" "}
             {retrieval.labels_status === "approved"
