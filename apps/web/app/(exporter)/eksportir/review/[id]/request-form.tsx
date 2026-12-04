@@ -9,7 +9,6 @@ export function RequestForm({ plotId, template }: { plotId: string; template: st
   const [state, action, pending] = useActionState(requestEvidence, null);
   return (
     <form action={action} className="flex flex-col gap-2">
-      <h2 className="text-title-3-semibold">Minta bukti ke petani</h2>
       <input type="hidden" name="plot_id" value={plotId} />
       <label className="flex flex-col gap-1 text-body-2-medium">
         Pesan untuk petani

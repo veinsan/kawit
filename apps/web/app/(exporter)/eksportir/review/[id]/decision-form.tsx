@@ -13,7 +13,7 @@ export function DecisionForm({ plotId, checkId }: { plotId: string; checkId: str
       <input type="hidden" name="plot_id" value={plotId} />
       <input type="hidden" name="check_id" value={checkId} />
       <fieldset className="flex flex-col gap-1">
-        <legend className="mb-1 text-title-3-semibold">Keputusan</legend>
+        <legend className="sr-only">Keputusan</legend>
         {DECISIONS.map((d) => (
           <label
             key={d.value}

@@ -47,7 +47,8 @@ test("BIRU plot: request evidence, farmer answers from the field, reviewer passe
   await exporter.goto(`/eksportir/review/${BIRU_PLOT}`);
   await expect(exporter.getByRole("heading", { name: "Kebun Leuweung Malabar" })).toBeVisible();
   await exporter.getByRole("button", { name: "Minta bukti ke petani" }).click();
-  await expect(exporter.getByText("Permintaan terkirim ke menu Pesan petani.")).toBeVisible();
+  // The action waits for the AI farmer message, up to its 8 s timeout, before the template takes over.
+  await expect(exporter.getByText("Permintaan terkirim ke menu Pesan petani.")).toBeVisible({ timeout: 15_000 });
   await expect(exporter.getByRole("link", { name: "Kirim juga lewat WhatsApp" })).toHaveAttribute("href", /^https:\/\/wa\.me\//);
 
   // Pak Asep's phone, standing in the plot.
