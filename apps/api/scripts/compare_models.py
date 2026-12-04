@@ -88,6 +88,7 @@ def main() -> None:
         times = sorted(r["seconds"] for r in rows)
         summary = {
             "model": model,
+            "measured_at": datetime.now(UTC).isoformat(timespec="seconds"),
             "calls": len(rows),
             "ai_used": sum(r["ai"] for r in rows),
             "p50_s": times[len(times) // 2],
@@ -98,6 +99,9 @@ def main() -> None:
         results.append(summary)
         print(f"{model}: {summary['ai_used']}/{summary['calls']} AI texts used, p50 {summary['p50_s']} s, max {summary['max_s']} s, "
               f"fallbacks {summary['fallbacks']}")
+    # Models not named in this run keep their earlier results, so re-measuring the chosen one keeps the comparison.
+    earlier = json.loads(OUT.read_text(encoding="utf-8"))["results"] if OUT.exists() else []
+    results += [r for r in earlier if r["model"] not in models]
     OUT.write_text(json.dumps({"generated_at": datetime.now(UTC).isoformat(timespec="seconds"), "timeout_s": TIMEOUT_S,
                                "runs": RUNS, "results": results}, ensure_ascii=False, indent=2), encoding="utf-8")
 

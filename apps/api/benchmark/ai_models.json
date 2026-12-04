@@ -1,111 +1,115 @@
 {
-  "generated_at": "2026-12-02T13:35:21+00:00",
+  "generated_at": "2026-12-04T10:31:15+00:00",
   "timeout_s": 8,
   "runs": 2,
   "results": [
     {
       "model": "gemini-3.5-flash-lite",
+      "measured_at": "2026-12-04T10:31:15+00:00",
       "calls": 12,
-      "ai_used": 12,
-      "p50_s": 0.95,
-      "max_s": 1.21,
-      "fallbacks": {},
+      "ai_used": 9,
+      "p50_s": 1.58,
+      "max_s": 8.07,
+      "fallbacks": {
+        "error: APITimeoutError": 1,
+        "error: InternalServerError": 2
+      },
       "samples": [
         {
           "status": "BIRU",
           "kind": "summary",
-          "seconds": 0.93,
+          "seconds": 1.58,
           "ai": true,
           "why": null,
-          "text": "Status kebun ini adalah BIRU yang berarti kebun berada di kawasan hutan negara. Perlu perjanjian LMDH atau izin perhutanan sosial, foto agroforestri, dan pernyataan tidak ada tegakan yang dibuka setelah 2020. Data menunjukkan luas hutan 2020 sebesar 0,0000 ha atau 0,0%, kawasan hutan seluas 0,4993 ha, serta kehilangan tutupan pohon total 0,0000 ha. Reviewer harus memeriksa dokumen perizinan kawasan hutan serta bukti foto lapangan terkait."
+          "text": "Kebun berada di kawasan hutan negara. Perlu perjanjian LMDH atau izin perhutanan sosial, foto agroforestri, dan pernyataan tidak ada tegakan yang dibuka setelah 2020. Luas kebun adalah 0,4993 ha dengan kawasan hutan sebesar 100,0% dan tidak ada hutan 2020 serta tidak ada kehilangan tutupan pohon. Reviewer harus memeriksa dokumen perizinan kawasan dan kondisi di lapangan secara teliti."
         },
         {
           "status": "BIRU",
           "kind": "farmer",
-          "seconds": 1.03,
+          "seconds": 6.32,
           "ai": true,
           "why": null,
-          "text": "Bapak/Ibu, pembeli di Eropa hanya menerima kopi dari kebun yang tidak dibuka dari hutan setelah 2020 sehingga eksportir meminta bukti untuk setiap kebun. Mohon kirimkan dokumen izin perhutanan sosial, foto sistem agroforestri di kebun, serta surat pernyataan tidak ada tegakan yang dibuka."
+          "text": "Bapak/Ibu, pembeli kopi di Eropa hanya menerima kopi dari kebun yang tidak dibuka dari hutan setelah tahun 2020, sehingga eksportir meminta bukti. Mohon kirimkan dokumen izin perhutanan sosial atau perjanjian LMDH, foto sistem agroforestri, serta surat pernyataan tidak ada tegakan yang dibuka setelah tahun 2020."
         },
         {
           "status": "KUNING",
           "kind": "summary",
-          "seconds": 0.91,
+          "seconds": 1.24,
           "ai": true,
           "why": null,
-          "text": "Status kebun adalah KUNING, yang berarti peta hutan 2020 menandai pohon di kebun, sering karena pohon naungan di atas kopi, sehingga perlu foto di bawah naungan dan pernyataan tahun tanam. Luas hutan 2020 tercatat 0,4993 ha atau 100,0% dari 0,4993 ha kawasan hutan, dengan kehilangan tutupan pohon seluas 0,0000 ha antara 2021 sampai 2025. Reviewer perlu memeriksa dokumentasi lapang terkait keberadaan pohon naungan dan riwayat penanaman kopi di lokasi tersebut."
+          "text": "Peta hutan 2020 menandai pohon di kebun, sering karena pohon naungan di atas kopi. Perlu foto di bawah naungan dan pernyataan tahun tanam. Kebun ini memiliki 0,4993 ha hutan 2020 dengan persentase 100,0 %, sementara tidak ada kawasan hutan maupun kehilangan tutupan pohon. Reviewer perlu memeriksa dokumentasi lapang dan riwayat penanaman kopi secara teliti."
         },
         {
           "status": "KUNING",
           "kind": "farmer",
-          "seconds": 1.21,
+          "seconds": 5.81,
           "ai": true,
           "why": null,
-          "text": "Bapak/Ibu, pembeli kopi di Eropa hanya menerima kopi dari kebun yang tidak dibuka dari hutan setelah tahun 2020, sehingga eksportir meminta bukti. Mohon kirimkan foto di bawah tajuk pohon naungan serta pernyataan tahun tanam kopi."
+          "text": "Bapak/Ibu, pembeli di Eropa hanya menerima kopi dari kebun yang tidak dibuka dari hutan setelah tahun 2020. Karena itu, eksportir meminta bukti berupa foto di bawah tajuk pohon naungan dan pernyataan tahun tanam kopi dari kebun Bapak/Ibu."
         },
         {
           "status": "MERAH",
           "kind": "summary",
-          "seconds": 1.09,
-          "ai": true,
-          "why": null,
-          "text": "Kebun ini berstatus MERAH, yang berarti kehilangan tutupan pohon setelah 2020 di atas ambang, perlu kunjungan lapangan, foto terbaru, dan penjelasan penyebab. Luas hutan 2020 adalah 0,0000 ha (0,0%), kawasan hutan 0,0000 ha (0,0%), dan kehilangan tutupan pohon tercatat 0,4993 ha. Reviewer perlu memeriksa bukti lapangan, dokumen foto mutakhir, serta keterangan tertulis mengenai pemicu alih fungsi lahan."
+          "seconds": 5.84,
+          "ai": false,
+          "why": "error: InternalServerError",
+          "text": "Error code: 503"
         },
         {
           "status": "MERAH",
           "kind": "farmer",
+          "seconds": 8.07,
+          "ai": false,
+          "why": "error: APITimeoutError",
+          "text": "Request timed out."
+        },
+        {
+          "status": "BIRU",
+          "kind": "summary",
           "seconds": 0.95,
-          "ai": true,
-          "why": null,
-          "text": "Bapak/Ibu, pembeli di Eropa hanya menerima kopi dari kebun yang tidak dibuka dari hutan setelah tahun 2020, sehingga eksportir perlu menunjukkan bukti. Mohon kirimkan kunjungan verifikasi lapangan, foto kondisi kebun saat ini, serta penjelasan penyebab kehilangan tutupan pohon."
-        },
-        {
-          "status": "BIRU",
-          "kind": "summary",
-          "seconds": 0.81,
-          "ai": true,
-          "why": null,
-          "text": "Status kebun ini adalah BIRU, yang berarti kebun berada di kawasan hutan negara. Perlu perjanjian LMDH atau izin perhutanan sosial, foto agroforestri, dan pernyataan tidak ada tegakan yang dibuka setelah 2020. Luas hutan 2020 adalah 0,0000 ha (0,0%), kawasan hutan seluas 0,4993 ha (100,0%), dan kehilangan tutupan pohon sebesar 0,0000 ha. Reviewer harus memeriksa dokumen perhutanan sosial, foto kondisi kebun, serta surat pernyataan bebas bukaan lahan pasca 2020."
+          "ai": false,
+          "why": "error: InternalServerError",
+          "text": "Error code: 503"
         },
         {
           "status": "BIRU",
           "kind": "farmer",
-          "seconds": 0.89,
-          "ai": true,
-          "why": null,
-          "text": "Bapak/Ibu, pembeli di Eropa hanya menerima kopi dari kebun yang tidak dibuka dari hutan setelah 2020 sehingga eksportir meminta bukti. Mohon kirimkan dokumen izin perhutanan sosial atau perjanjian LMDH, foto sistem agroforestri, serta surat pernyataan tidak ada pembukaan lahan setelah 2020."
-        },
-        {
-          "status": "KUNING",
-          "kind": "summary",
           "seconds": 1.15,
           "ai": true,
           "why": null,
-          "text": "Status kebun adalah KUNING yang berarti peta hutan 2020 menandai pohon di kebun, sering karena pohon naungan di atas kopi, sehingga perlu foto di bawah naungan dan pernyataan tahun tanam. Data menunjukkan luas hutan 2020 sebesar 0,4993 ha atau 100,0%, tumpang tindih kawasan hutan seluas 0,0000 ha atau 0,0%, serta kehilangan tutupan pohon 0,0000 ha dari tahun 2021 sampai 2025. Reviewer perlu memeriksa dokumentasi lapangan dan bukti visual terkait keberadaan pohon naungan tersebut."
+          "text": "Bapak/Ibu, pembeli di Eropa hanya menerima kopi dari kebun yang tidak dibuka dari hutan setelah tahun 2020 sehingga eksportir meminta bukti. Mohon kirimkan perjanjian kerja sama LMDH atau izin perhutanan sosial, foto sistem agroforestri di kebun, serta pernyataan tidak ada tegakan yang dibuka setelah 2020."
+        },
+        {
+          "status": "KUNING",
+          "kind": "summary",
+          "seconds": 0.95,
+          "ai": true,
+          "why": null,
+          "text": "Peta hutan 2020 menandai pohon di kebun, sering karena pohon naungan di atas kopi. Perlu foto di bawah naungan dan pernyataan tahun tanam. Kebun ini memiliki luas 0,4993 ha dengan hutan 2020 seluas 0,4993 ha atau 100,0%, sedangkan tidak ada kawasan hutan maupun kehilangan tutupan pohon. Reviewer perlu memeriksa dokumentasi lapangan dan foto kondisi tegakan tanaman."
         },
         {
           "status": "KUNING",
           "kind": "farmer",
-          "seconds": 0.85,
+          "seconds": 6.19,
           "ai": true,
           "why": null,
-          "text": "Bapak/Ibu, pembeli di Eropa hanya menerima kopi dari kebun yang tidak dibuka dari hutan setelah tahun 2020, sehingga eksportir meminta bukti untuk setiap kebun. Mohon kirimkan foto di bawah tajuk pohon naungan dan pernyataan tahun tanam kopi agar dapat kami teruskan."
+          "text": "Bapak/Ibu, pembeli di Eropa mensyaratkan kopi berasal dari kebun yang tidak dibuka dari hutan setelah tahun 2020 sehingga eksportir perlu memastikan hal tersebut. Mohon bantu kirimkan foto di bawah tajuk pohon naungan serta pernyataan tahun tanam kopi dari kebun Bapak/Ibu ya."
         },
         {
           "status": "MERAH",
           "kind": "summary",
-          "seconds": 1.06,
+          "seconds": 1.07,
           "ai": true,
           "why": null,
-          "text": "Status kebun ini adalah MERAH yang berarti kehilangan tutupan pohon setelah 2020 di atas ambang, dengan luas hutan 2020 sebesar 0,0000 ha atau 0,0 %, kawasan hutan 0,0000 ha atau 0,0 %, serta kehilangan tutupan pohon 0,4993 ha. Reviewer harus memeriksa bukti berupa foto kondisi kebun terkini dan dokumen pendukung lainnya untuk memverifikasi situasi di lapangan."
+          "text": "Kehilangan tutupan pohon setelah 2020 di atas ambang. Perlu kunjungan lapangan, foto terbaru, dan penjelasan penyebab, dengan kehilangan seluas 0,4993 ha atau 100,0% serta tidak ada hutan 2020 dan kawasan hutan. Reviewer perlu memeriksa dokumentasi historis tutupan lahan dan catatan aktivitas pembukaan tanah di lokasi."
         },
         {
           "status": "MERAH",
           "kind": "farmer",
-          "seconds": 0.81,
+          "seconds": 1.13,
           "ai": true,
           "why": null,
-          "text": "Bapak/Ibu, pembeli di Eropa hanya menerima kopi dari kebun yang tidak dibuka dari hutan setelah tahun 2020, sehingga eksportir meminta bukti. Mohon kirimkan kunjungan verifikasi lapangan, foto kondisi kebun saat ini, serta penjelasan penyebab kehilangan tutupan pohon."
+          "text": "Bapak/Ibu, pembeli kopi di Eropa hanya menerima hasil panen dari kebun yang tidak dibuka dari hutan setelah tahun 2020, sehingga eksportir harus bisa menunjukkan bukti untuk setiap kebun. Mohon kirimkan kunjungan verifikasi lapangan, foto kondisi kebun saat ini, serta penjelasan penyebab kehilangan tutupan pohon."
         }
       ]
     },

@@ -72,7 +72,7 @@ def test_valid_ai_summary_is_used() -> None:
 def test_invented_number_falls_back_to_template() -> None:
     result = plot_summary(CHECK, FakeClient("Kebun 0,75 ha di kawasan hutan."))
     assert result.is_fallback is True
-    assert result.text.startswith("Status BIRU. Luas analisis 0,4993 ha")
+    assert result.text.startswith("Status BIRU: Kebun berada di kawasan hutan negara.")
 
 
 @pytest.mark.parametrize("error", [TimeoutError("8 s"), ConnectionError("down"), ValueError("refusal")])
@@ -94,7 +94,7 @@ def test_request_carries_timeout_and_only_plot_check_values() -> None:
     payload = json.loads(sent)
     assert set(payload) == {
         "status", "reason_codes", "analysis_area_ha", "forest2020_ha", "forest2020_share_pct", "estate_overlap_ha",
-        "estate_share_pct", "loss_total_ha_2021_2025", "loss_ha_by_year", "thresholds", "arti_status",
+        "estate_share_pct", "loss_total_ha_2021_2025", "loss_share_pct", "loss_ha_by_year", "thresholds", "arti_status",
     }
     # No plot id, label, name, or coordinate leaves the API.
     assert CHECK["id"] not in sent and "lat" not in sent and "lon" not in sent
@@ -107,3 +107,15 @@ def test_farmer_message_sends_only_status_and_checklist() -> None:
     assert set(json.loads(client.calls[0]["messages"][1]["content"])) == {"status", "reason_codes", "bukti_yang_diminta", "fakta"}
     # Any number other than a year is refused in a farmer message.
     assert farmer_message(CHECK, FakeClient("Kirim 3 foto.")).is_fallback is True
+
+
+def test_template_leads_with_the_meaning_and_names_zero_values_without_digits() -> None:
+    from app.ai.texts import STATUS_NOTE, summary_template
+
+    f = facts(CHECK)
+    text = summary_template(f)
+    assert text.startswith(f"Status BIRU: {STATUS_NOTE['BIRU']}")
+    assert "kawasan hutan 0,4993 ha (100,0%)" in text
+    assert "0,0000" not in text  # zero measurements are named, not printed
+    assert "Tidak ada hutan 2020 maupun kehilangan tutupan pohon 2021 sampai 2025." in text
+    assert numbers_ok(text, allowed_numbers(f))  # the template passes the same number check as the model

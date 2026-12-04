@@ -35,7 +35,9 @@ Tulis ringkasan 2 sampai 3 kalimat dalam bahasa Indonesia yang jelas dari data J
 Aturan:
 - Pakai hanya angka yang ada di data, dengan koma desimal dan satuan ha atau %. Jangan menghitung angka baru.
 - Tulis angka dengan digit, jangan dengan kata.
-- Sebut statusnya dan jelaskan artinya hanya dari "arti_status", lalu jelaskan angka hutan 2020, kawasan hutan, dan kehilangan tutupan pohon.
+- Kalimat pertama: status dan artinya, hanya dari "arti_status".
+- Kalimat kedua: angka yang membuat status itu, dengan persentase yang ada di data. Nilai yang nol jangan ditulis sebagai angka; cukup sebut bahwa
+  tidak ada hutan 2020, kawasan hutan, atau kehilangan tutupan pohon.
 - Jangan memutuskan lolos atau ditolak dan jangan menjanjikan kepatuhan.
 - Kalimat terakhir menyebut bukti yang perlu diperiksa reviewer, dengan kata-katamu sendiri. Jangan menyalin kalimat aturan ini.
 - Jangan menulis nama orang, nama kebun, atau koordinat."""
@@ -93,6 +95,8 @@ def facts(check: dict[str, Any]) -> dict[str, Any]:
         "estate_overlap_ha": Decimal(check["estate_overlap_ha"]),
         "estate_share_pct": _share(Decimal(check["estate_overlap_ha"]), area),
         "loss_total_ha_2021_2025": Decimal(check["loss_total_ha"]),
+        # Given, not left to the model: asked for shares, it computed this one itself (99,98% for 0,4993 ha of 0,4993 ha).
+        "loss_share_pct": _share(Decimal(check["loss_total_ha"]), area),
         "loss_ha_by_year": {y: Decimal(v) for y, v in dict(check["loss_ha_by_year"]).items()},
         "thresholds": {k: Decimal(v) for k, v in dict(check["thresholds"]).items()},
     }
@@ -108,11 +112,20 @@ def allowed_numbers(f: dict[str, Any]) -> list[Decimal]:
 
 
 def summary_template(f: dict[str, Any]) -> str:
-    return (
-        f"Status {f['status']}. Luas analisis {_id(f['analysis_area_ha'])} ha; hutan 2020 {_id(f['forest2020_ha'])} ha "
-        f"({_id(f['forest2020_share_pct'])}%), kawasan hutan {_id(f['estate_overlap_ha'])} ha ({_id(f['estate_share_pct'])}%), "
-        f"kehilangan tutupan pohon 2021 sampai 2025 {_id(f['loss_total_ha_2021_2025'])} ha. {STATUS_NOTE[f['status']]}"
-    )
+    """Meaning first, then only the measurements that are not zero, so the reason for the status stands out."""
+    measured = [
+        ("hutan 2020", f["forest2020_ha"], f["forest2020_share_pct"]),
+        ("kawasan hutan", f["estate_overlap_ha"], f["estate_share_pct"]),
+        ("kehilangan tutupan pohon 2021 sampai 2025", f["loss_total_ha_2021_2025"], f["loss_share_pct"]),
+    ]
+    found = [f"{name} {_id(ha)} ha ({_id(pct)}%)" for name, ha, pct in measured if ha > 0]
+    absent = [name for name, ha, _ in measured if ha == 0]
+    text = f"Status {f['status']}: {STATUS_NOTE[f['status']]}"
+    if found:
+        text += f" Terukur pada luas analisis {_id(f['analysis_area_ha'])} ha: {', '.join(found)}."
+    if absent:
+        text += f" Tidak ada {' maupun '.join(absent)}."
+    return text
 
 
 def farmer_template(status: str) -> str:

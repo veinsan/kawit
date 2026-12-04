@@ -3,10 +3,12 @@ demo never waits on the model (docs/ARCHITECTURE.md section 7).
 
 Run with GEMINI_API_KEY, GEMINI_MODEL, and DATABASE_URL set:
     uv run python -m scripts.warm_ai
+    uv run python -m scripts.warm_ai --refresh   # after a prompt change: replace the cached summaries
 Only texts that pass the number check are stored; others keep falling back to the template.
 """
 
 import os
+import sys
 
 import psycopg
 from psycopg.rows import dict_row
@@ -24,6 +26,7 @@ def main() -> None:
     client = default_client()
     if client is None:
         raise SystemExit("GEMINI_API_KEY and GEMINI_MODEL are not set")
+    refresh = "--refresh" in sys.argv[1:]
     with psycopg.connect(os.environ["DATABASE_URL"], row_factory=dict_row) as conn:
         for plot_id in CORE_PLOTS:
             check = conn.execute(
@@ -31,6 +34,8 @@ def main() -> None:
             ).fetchone()
             if check is None:
                 continue
+            if refresh:
+                conn.execute("delete from ai_texts where kind = 'plot_summary' and source_id = %s", (check["id"],))
             cached = conn.execute(
                 "select 1 from ai_texts where kind = 'plot_summary' and source_id = %s and not is_fallback", (check["id"],)
             ).fetchone()
