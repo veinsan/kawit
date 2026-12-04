@@ -41,7 +41,7 @@ BIRU is the reason Kawit exists: legal agroforestry coffee on forest land gets a
 The demo exporter's dashboard carries the same steps as a checklist that ticks itself from the data, and switches to the farmer view and back without signing out.
 
 1. Open https://kawit-omega.vercel.app and tap the plot pins on the map.
-2. Go to `/masuk` and choose **Eksportir**. The **Tur demo** card is at the top of the dashboard.
+2. Tap **Coba sebagai eksportir** on the landing (or choose **Eksportir** at `/masuk`). The **Tur demo** card is at the top of the dashboard.
 3. **Peta Risiko**: every plot by status over the forest 2020, tree cover loss, and forest land layers; drag the year slider.
 4. Open **Kebun Leuweung Malabar** (BIRU). The page runs in three steps: read the check, ask for evidence, decide. Send the request.
 5. **Masuk sebagai petani** from the tour: open **Pesan** as Pak Asep and send a photo from the plot.
@@ -101,7 +101,7 @@ All figures come from files in the repository (`apps/api/benchmark/`) and most a
 | AI texts | Calls whose text passed the number check (2026-12-04, current prompt) | 9 of 12 used; 0 refused by the number check; the 3 fallbacks were Gemini 503s and a timeout |
 | AI texts | Judge grades, 1 to 5 (earlier prompt, 2026-12-02) | Summaries: faithful 4.83, status right 5, useful 5. Farmer messages: faithful 4.67, useful 4.67, plain 5 |
 | Public pages | Lighthouse mobile, hosted (2026-12-02) | Performance 98, accessibility 96, best practices 100, SEO 100 |
-| Tests | Counts | Vitest 23, pytest 107 (24 need local Supabase), pgTAP 91 assertions, Playwright 9 including the whole demo story |
+| Tests | Counts | Vitest 26, pytest 107 (24 need local Supabase), pgTAP 91 assertions, Playwright 10 including the whole demo story |
 
 The retrieval labels are a draft written with a model and wait for a person's review; until then the judge's agreement with them (Cohen's kappa 0.15) is not a calibration.
 
