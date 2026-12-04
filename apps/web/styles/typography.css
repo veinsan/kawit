@@ -183,39 +183,39 @@
   --text-headline-bold--letter-spacing: 0;
   --text-headline-bold--font-weight: 700;
 
-  /* ===== Body — 14 / 20 ==================================================== */
-  --text-body-regular: 0.875rem;
-  --text-body-regular--line-height: 1.25rem;
+  /* ===== Body — 15 / 22 (Kawit: one step up from BoardUI for reading) ===== */
+  --text-body-regular: 0.9375rem;
+  --text-body-regular--line-height: 1.375rem;
   --text-body-regular--letter-spacing: 0;
   --text-body-regular--font-weight: 400;
-  --text-body-medium: 0.875rem;
-  --text-body-medium--line-height: 1.25rem;
+  --text-body-medium: 0.9375rem;
+  --text-body-medium--line-height: 1.375rem;
   --text-body-medium--letter-spacing: 0;
   --text-body-medium--font-weight: 500;
-  --text-body-semibold: 0.875rem;
-  --text-body-semibold--line-height: 1.25rem;
+  --text-body-semibold: 0.9375rem;
+  --text-body-semibold--line-height: 1.375rem;
   --text-body-semibold--letter-spacing: 0;
   --text-body-semibold--font-weight: 600;
-  --text-body-bold: 0.875rem;
-  --text-body-bold--line-height: 1.25rem;
+  --text-body-bold: 0.9375rem;
+  --text-body-bold--line-height: 1.375rem;
   --text-body-bold--letter-spacing: 0;
   --text-body-bold--font-weight: 700;
 
-  /* ===== Body 2 — 13 / 18 ================================================== */
-  --text-body-2-regular: 0.8125rem;
-  --text-body-2-regular--line-height: 1.125rem;
+  /* ===== Body 2 — 14 / 20 (Kawit: one step up from BoardUI) ================ */
+  --text-body-2-regular: 0.875rem;
+  --text-body-2-regular--line-height: 1.25rem;
   --text-body-2-regular--letter-spacing: 0;
   --text-body-2-regular--font-weight: 400;
-  --text-body-2-medium: 0.8125rem;
-  --text-body-2-medium--line-height: 1.125rem;
+  --text-body-2-medium: 0.875rem;
+  --text-body-2-medium--line-height: 1.25rem;
   --text-body-2-medium--letter-spacing: 0;
   --text-body-2-medium--font-weight: 500;
-  --text-body-2-semibold: 0.8125rem;
-  --text-body-2-semibold--line-height: 1.125rem;
+  --text-body-2-semibold: 0.875rem;
+  --text-body-2-semibold--line-height: 1.25rem;
   --text-body-2-semibold--letter-spacing: 0;
   --text-body-2-semibold--font-weight: 600;
-  --text-body-2-bold: 0.8125rem;
-  --text-body-2-bold--line-height: 1.125rem;
+  --text-body-2-bold: 0.875rem;
+  --text-body-2-bold--line-height: 1.25rem;
   --text-body-2-bold--letter-spacing: 0;
   --text-body-2-bold--font-weight: 700;
 

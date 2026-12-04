@@ -17,6 +17,7 @@
   --color-muted: #4D5D55;
   --color-background: #EDF2EF;
   --color-surface: #FFFFFF;
+  --color-paper: #F6F3EC;
   --color-border: #D9E3DE;
   --color-focus: #1F5FAD;
   --color-sage: #8FB5A0;
@@ -67,6 +68,7 @@
   /* Allo for every role; its opsz axis tightens headlines on its own. */
   --font-sans: var(--font-allo), ui-sans-serif, system-ui, sans-serif;
   --font-aksara: var(--font-sundanese), var(--font-allo), sans-serif;
+  --font-display: var(--font-newsreader), Georgia, serif;
 
   --width-rail: 256px;
   --width-panel: 400px;
@@ -106,19 +108,6 @@
     font-optical-sizing: auto;
   }
 
-  /* The ground: the highland photo, blurred to light and color, drifting softly on scroll across all pages. */
-  body::before {
-    content: "";
-    position: fixed;
-    inset: -6% 0;
-    z-index: -1;
-    background:
-      radial-gradient(120% 70% at 85% -10%, rgb(255 255 255 / 0.85), transparent 60%),
-      linear-gradient(180deg, rgb(237 242 239 / 0.55), rgb(237 242 239 / 0.92)),
-      url("/assets/ambient.webp") center / cover no-repeat;
-    transform: translate3d(0, calc(var(--scroll-progress, 0) * -44px), 0) scale(1.06);
-    will-change: transform;
-  }
 
   h1, h2, h3 {
     text-wrap: balance;
@@ -640,9 +629,6 @@ details[open]::details-content {
   .splash-ring-slow {
     animation: none;
   }
-  body::before {
-    transform: none;
-  }
   .parallax-scroll,
   .parallax-hero,
   [data-parallax] {
@@ -664,7 +650,27 @@ details[open]::details-content {
     background-color: var(--color-surface);
     print-color-adjust: exact;
   }
-  body::before {
-    display: none;
+}
+
+/* Page titles and public headlines in the serif; everything a user works with stays in Allo.
+   Unlayered on purpose: it wins over the composite type utilities, which set weight 600. */
+h1,
+[class*="text-display-"] {
+  font-family: var(--font-display);
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+
+/* The ground: one warm paper tone under every screen, like a field ledger. Unlayered, because BoardUI
+   paints html and body white the same way (styles/globals.css). */
+html,
+body {
+  background-color: var(--color-paper);
+}
+
+@media print {
+  html,
+  body {
+    background-color: var(--color-surface);
   }
 }

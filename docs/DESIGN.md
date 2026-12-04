@@ -13,6 +13,7 @@ colors:
   muted: "#4D5D55"
   background: "#EDF2EF"
   surface: "#FFFFFF"
+  paper: "#F6F3EC"
   border: "#D9E3DE"
   focus: "#1F5FAD"
   sage: "#8FB5A0"
@@ -267,7 +268,8 @@ The palette and fonts still await the Frontend Lead's confirmation. The landing 
 **Key Characteristics:**
 - BoardUI components and semantic tokens, re-tinted through the evergreen accent ramp and the green-tinted neutral ramp.
 - Allo, one variable family for every role; its optical-size axis tightens headlines on its own.
-- One blurred highland photograph as the fixed ground behind every surface.
+- One warm paper ground (`paper`) behind every surface, like a field ledger; white cards sit on it.
+- Newsreader, a serif, for page titles and public headlines; Allo for everything a user works with.
 - White working cards (24 px corners, 1 px hairline, 1 px contact shadow); glass only over imagery and for the floating shell.
 - Kubai line icons whose small hover motion plays when the surrounding control is hovered or focused.
 - Status is always color, label, and icon, and status hues mean status only.
@@ -311,6 +313,7 @@ Evergreen and green-tinted neutrals on misty pale green, with sage, mist, and sk
 
 ## Typography
 
+**Display font:** Newsreader (SIL OFL), loaded through `next/font/google`, for every `h1` and every `text-display-*` headline at weight 500 with -0.01em tracking (an unlayered rule in `app/globals.css`). It makes a working screen read as a page.
 **Font:** Allo by Josh Puckett (SIL OFL), Friendly cut, self-hosted variable font (wght 100 to 900, opsz 9 to 32, Latin subset), with ui-sans-serif and system-ui as fallbacks. `font-optical-sizing: auto` lets the opsz axis tighten large sizes.
 **Aksara Font:** Noto Sans Sundanese, decorative only.
 
@@ -324,8 +327,8 @@ All sizes are BoardUI composite utilities (`styles/typography.css`) that set siz
 - **Subtitle** (`text-title-3-semibold`, 600, 18/26): card and section titles; farmer action labels.
 - **Farmer body** (`text-title-3-regular`, 400, 18/24): the base text size of the farmer view.
 - **Headline** (`text-headline-regular`, 400, 16/22): lead paragraphs on public pages.
-- **Body** (`text-body-regular` 400 and `text-body-medium` 500, 14/20): the document default and button and nav labels.
-- **Small** (`text-body-2-regular` and `text-body-2-semibold`, 13/18): the most used size; table meta, notes, KPI labels, chips.
+- **Body** (`text-body-regular` 400 and `text-body-medium` 500, 15/22, one step above BoardUI's 14/20): the document default and button and nav labels.
+- **Small** (`text-body-2-regular` and `text-body-2-semibold`, 14/20, one step above BoardUI's 13/18): the most used size; table meta, notes, KPI labels, chips.
 - **Label** (`text-caption-1-semibold`, 600, 12/16, 0.15px): status badges.
 - **Metric**: figures use the title steps with tabular numerals (`text-title-1-semibold` on the landing facts, `text-title-3-semibold` on the dossier).
 - **Aksara** (400, 1.5rem, 1.3): the logo mark, loading, empty states, the dossier watermark.
@@ -349,7 +352,7 @@ Spacing is Tailwind's 4 px scale (`gap-2`, `p-4`, `py-18`), with `gap` preferred
 
 ## Elevation & Depth
 
-A hybrid. The ground is a fixed photograph (`/assets/ambient.webp`, a heavy blur upscaled) under a white radial highlight and a mist gradient. Working content sits on it as BoardUI's flat white cards, lifted only by a hairline and a 1 px contact shadow. Glass (backdrop blur and saturation, 1 px white rim, long soft green-black shadow) is reserved for surfaces that float over imagery: the exporter rail and farmer bottom bar over the ground, map overlays and the side panel over the map, and the landing pins, nav pill, lot card, and role cards over the diorama. `liquid` adds a light-catching gradient rim and a sheen from the top left on public glass.
+A hybrid. The ground is one flat paper tone (`paper`, set unlayered on `html` and `body` because BoardUI paints them white). Working content sits on it as BoardUI's flat white cards, lifted only by a hairline and a 1 px contact shadow. Glass (backdrop blur and saturation, 1 px white rim, long soft green-black shadow) is reserved for surfaces that float over imagery: the exporter rail and farmer bottom bar over the ground, map overlays and the side panel over the map, and the landing pins, nav pill, lot card, and role cards over the diorama. `liquid` adds a light-catching gradient rim and a sheen from the top left on public glass.
 
 ### Shadow Vocabulary
 - **Card** (`--shadow-card`, `0 1px 1px 0 rgb(0 0 0 / 0.05)`): every working card, with a 1 px `neutral-200` border.
@@ -361,7 +364,7 @@ A hybrid. The ground is a fixed photograph (`/assets/ambient.webp`, a heavy blur
 ### Named Rules
 **The Glass Over Imagery Rule.** Glass appears only where a surface floats over a photograph, a diorama, or the map. Tables, forms, and numbers sit in white cards.
 
-**The Ground Is One Photo Rule.** The ambient ground is the same blurred highland image on every screen. Screens do not add their own backgrounds.
+**The Paper Ground Rule.** Every screen sits on the same paper tone. Screens do not add their own backgrounds, gradients, or photographs behind content; the landing hero is the one immersive scene.
 
 ## Shapes
 
@@ -396,7 +399,7 @@ BoardUI's Button (`components/base/buttons/button.tsx`); Next links and file lab
 ### Navigation
 - **Exporter rail:** white rows at 75% on the dark rail with no fill at rest, a white 10% tray on hover, 15% on press. The selected row is white at 12% with a white hairline and a 12% top highlight; focus is an `accent-300` ring.
 - **Landing nav:** a fixed liquid-glass pill, max 1120 px, logo left, nav-row links and one primary Masuk right.
-- **Farmer bottom bar:** strong glass, four equal columns, 60 px items with 24 px icons over a semibold label; active is `accent-700` with white text.
+- **Farmer bottom bar:** a white bar with a hairline and a soft neutral shadow, four equal columns, 60 px items with 24 px icons over a semibold label; active is `accent-700` with white text. The top bar is a white pill with the logo and Keluar.
 
 ### Icons
 Kubai line icons (24 px grid, stroke 2, outline, `currentColor`), generated into `components/kubai/icons-data.ts` and rendered by `KIcon` (`components/kubai/icon.tsx`). Each icon's hover motion (`components/kubai/motion.js`) plays when the surrounding link, button, label, or summary is hovered or focused. Screens import meaning-named icons from `components/icons.tsx`.
@@ -409,6 +412,12 @@ A white card under the dashboard header, shown only to the demo exporter, in two
 
 ### Dashboard
 Plain page header (title, exporter name, "Data contoh" in tertiary text, secondary and primary button). Figures: one wide card for "Kg siap Eropa" with the ready EU lot codes as mono tags, the signature of the lot stencilled on a sack, beside three compact number cards; no pattern, no icons, no hover lift. The plot map is the one colourful moment: full bleed inside its card, 480 px, zoomed until the imagery fills the width, with one stacked bar of the four status shares and the counts under it. The task queue sits beside it as a list (plot, farmer, badge), counts in mono.
+
+### Loading
+Every Suspense fallback is a skeleton shaped like what it stands for (`components/skeleton.tsx`: map, list, stats, table, card, lines), with the words for screen readers; each main route has a `loading.tsx` with the page title bone, one sentence on what is being prepared, and its blocks. The pulse is the one looping motion, and it stops under reduced motion.
+
+### Plot Thumbnail
+A 40 px square of the 2024 Sentinel-2 image around a plot (400 m of ground), cut with CSS from the file the maps already load (`lib/plot-thumb.ts`, `components/plot-thumb.tsx`), with a ring in the status color at the centre. Shown beside the plot name in the dashboard queue, the review queue, and the plot list. The signed URL is reused for 50 minutes so the browser caches the image across pages.
 
 ### Review Steps
 The review workspace reads as three steps: a row of three tiles under the header (Periksa hasil cek, Minta bukti, Putuskan; the current one in `accent-50` with an `accent-500` border, a check in an `accent-500` disc when done) and the same numbered headings on the sections. The left column is step 1 (imagery, summary, check values, legal basis); the right column is step 2 above step 3, so the request comes before the decision. Check values list loss per year only for years with loss.
