@@ -5,7 +5,7 @@ import * as maplibregl from "maplibre-gl";
 import { useEffect, useRef, useState } from "react";
 import { addReferenceLayers, createBaseMap, statusColor, token } from "@/components/map/base-map";
 import { MapLoading } from "@/components/map/map-loading";
-import { STATUS_STYLES, StatusIcon, type PlotStatus } from "@/components/status-badge";
+import { STATUS_STYLES, StatusIcon, type PlotStatus, STATUS_LABEL } from "@/components/status-badge";
 import type { ReferenceUrls } from "@/lib/reference";
 import type { PlotFeatures } from "./data";
 import { PlotSidePanel } from "./side-panel";
@@ -27,6 +27,7 @@ const LAST_YEAR = 2025;
 export function RiskMap({ references, plots }: { references: ReferenceUrls | null; plots: PlotFeatures }) {
   const container = useRef<HTMLDivElement>(null);
   const mapRef = useRef<maplibregl.Map | null>(null);
+  const [legendOpen, setLegendOpen] = useState(false);
   const [ready, setReady] = useState(false);
   const [loading, setLoading] = useState(true);
   const [visible, setVisible] = useState<Record<LayerId, boolean>>({
@@ -201,11 +202,24 @@ export function RiskMap({ references, plots }: { references: ReferenceUrls | nul
       <div ref={container} className="h-full w-full" />
       {loading && <MapLoading />}
 
-      <section
-        aria-label="Lapisan peta"
-        className="absolute left-4 top-4 z-10 flex w-[260px] flex-col gap-2 glass rounded-3xl p-4"
+      {/* On a phone the panel folds away behind one button, so it no longer covers the whole map. */}
+      <button
+        type="button"
+        onClick={() => setLegendOpen((v) => !v)}
+        aria-expanded={legendOpen}
+        aria-controls="lapisan-peta"
+        className="glass absolute top-4 left-4 z-20 inline-flex h-10 items-center rounded-full px-4 text-body-medium outline-none focus-visible:ring-2 focus-visible:ring-accent-500 md:hidden"
       >
-        <h2 className="text-title-3-semibold">Lapisan</h2>
+        {legendOpen ? "Tutup lapisan" : "Lapisan"}
+      </button>
+      <section
+        id="lapisan-peta"
+        aria-label="Lapisan peta"
+        className={`glass absolute top-16 left-4 z-10 max-h-[calc(100%-80px)] w-[min(260px,calc(100%-32px))] flex-col gap-2 overflow-y-auto rounded-3xl p-4 md:top-4 md:flex md:max-h-none ${
+          legendOpen ? "flex" : "hidden"
+        }`}
+      >
+        <h2 className="hidden text-title-3-semibold md:block">Lapisan</h2>
         {LAYERS.map((layer) => (
           <label key={layer.id} className="flex items-center gap-2 text-body-2-regular">
             <input
@@ -250,7 +264,7 @@ export function RiskMap({ references, plots }: { references: ReferenceUrls | nul
                 onChange={(e) => setShownStatus((v) => ({ ...v, [status]: e.target.checked }))}
               />
               <StatusIcon status={status} size={14} />
-              <span className="font-semibold">{status}</span>
+              <span className="font-semibold">{STATUS_LABEL[status]}</span>
               <span className="ml-auto tabular-nums text-text-primary">{n} kebun</span>
             </label>
           ))}

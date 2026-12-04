@@ -54,7 +54,9 @@ export function LotFlow({ nodes, links }: { nodes: FlowNode[]; links: FlowLink[]
 
   return (
     <figure className="flex flex-col gap-2">
-      <div className="h-[420px] w-full">
+      {/* On a phone the diagram scrolls inside its card; its labels no longer push the whole page sideways. */}
+      <div className="w-full overflow-x-auto [-webkit-overflow-scrolling:touch]">
+      <div className="h-[420px] min-w-[680px]">
         <ResponsiveContainer>
           <Sankey
             data={{ nodes: nodes.map((n) => ({ name: n.name })), links }}
@@ -69,13 +71,13 @@ export function LotFlow({ nodes, links }: { nodes: FlowNode[]; links: FlowLink[]
           </Sankey>
         </ResponsiveContainer>
       </div>
+      </div>
       <figcaption className="flex flex-wrap gap-4 text-body-2-regular text-text-secondary">
         <span className="flex items-center gap-1">
-          <span aria-hidden="true" className="h-1 w-6 rounded-full bg-accent-700 opacity-60" /> Setoran dari kebun terverifikasi (hijau tua)
+          <span aria-hidden="true" className="h-1 w-6 rounded-full bg-accent-700 opacity-60" /> Dari kebun terverifikasi
         </span>
         <span className="flex items-center gap-1">
-          <span aria-hidden="true" className="h-1 w-6 rounded-full bg-muted opacity-70" /> Setoran tertahan (abu-abu): kebun belum lolos,
-          tidak bisa masuk lot Eropa
+          <span aria-hidden="true" className="h-1 w-6 rounded-full bg-muted opacity-70" /> Tertahan, belum boleh masuk lot Eropa
         </span>
       </figcaption>
     </figure>
