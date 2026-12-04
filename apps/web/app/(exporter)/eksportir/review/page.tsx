@@ -7,8 +7,14 @@ import { matchesQuery, parseListQuery } from "@/lib/list-query";
 import { DECISION_LABEL } from "@/lib/evidence";
 import { formatDate } from "@/lib/format";
 import { reviewQueue, type QueueItem } from "./data";
+import { Loading } from "@/components/skeleton";
+import { PlotThumb } from "@/components/plot-thumb";
+import { referenceUrls } from "@/lib/reference";
+import { plotPositions } from "../data";
 
-function QueueTable({ items, empty }: { items: QueueItem[]; empty: string }) {
+type Imagery = { url: string; bounds: [number, number, number, number] } | null;
+
+function QueueTable({ items, empty, imagery, positions }: { items: QueueItem[]; empty: string; imagery: Imagery; positions: Map<string, [number, number]> }) {
   if (items.length === 0) return <EmptyState>{empty}</EmptyState>;
   return (
     <div className="w-full overflow-x-auto [-webkit-overflow-scrolling:touch]">
@@ -27,7 +33,8 @@ function QueueTable({ items, empty }: { items: QueueItem[]; empty: string }) {
         {items.map((item) => (
           <tr key={item.id}>
             <td className="py-2">
-              <Link href={`/eksportir/review/${item.id}`} className="font-semibold text-accent-700 underline">
+              <Link href={`/eksportir/review/${item.id}`} className="flex items-center gap-3 font-semibold text-accent-700 underline-offset-4 hover:underline">
+                <PlotThumb imagery={imagery} position={positions.get(item.id)} status={item.status} />
                 {item.label}
               </Link>
             </td>
@@ -47,7 +54,8 @@ function QueueTable({ items, empty }: { items: QueueItem[]; empty: string }) {
 }
 
 async function Queue({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
-  const [all, query] = await Promise.all([reviewQueue(), searchParams.then(parseListQuery)]);
+  const [all, query, references, positions] = await Promise.all([reviewQueue(), searchParams.then(parseListQuery), referenceUrls(), plotPositions()]);
+  const imagery = references ? { url: references.imagery2024, bounds: references.bounds } : null;
   // Field verification keeps a plot open: it is still not allowed into EU lots.
   const isOpen = (i: QueueItem) => i.decision === null || i.decision === "verifikasi_lapangan";
   const counts: Partial<Record<PlotStatus, number>> = { KUNING: 0, MERAH: 0, BIRU: 0 };
@@ -63,14 +71,14 @@ async function Queue({ searchParams }: { searchParams: Promise<Record<string, st
           Perlu keputusan <span className="tabular-nums text-text-secondary">({open.length})</span>
         </h2>
         <ListFilter path="/eksportir/review" query={query} counts={counts} total={all.filter(isOpen).length} placeholder="Cari kebun, petani, kelompok" />
-        <QueueTable items={open} empty={filtered ? "Tidak ada kebun yang cocok dengan saringan ini." : "Semua kebun yang ditandai sudah diputuskan."} />
+        <QueueTable imagery={imagery} positions={positions} items={open} empty={filtered ? "Tidak ada kebun yang cocok dengan saringan ini." : "Semua kebun yang ditandai sudah diputuskan."} />
       </section>
       <details className="card p-4">
         <summary className="cursor-pointer text-title-3-semibold">
           Sudah diputuskan <span className="tabular-nums text-text-secondary">({decided.length})</span>
         </summary>
         <div className="mt-2">
-          <QueueTable items={decided} empty="Belum ada keputusan." />
+          <QueueTable imagery={imagery} positions={positions} items={decided} empty="Belum ada keputusan." />
         </div>
       </details>
     </>
@@ -86,7 +94,7 @@ export default function ReviewPage({ searchParams }: PageProps<"/eksportir/revie
           Kebun berstatus KUNING, MERAH, atau BIRU perlu keputusan manusia sebelum setorannya boleh masuk lot Eropa.
         </p>
       </div>
-      <Suspense fallback={<p className="text-text-secondary">Memuat antrean...</p>}>
+      <Suspense fallback={<Loading label="Memuat antrean..." kind="list" />}>
         <Queue searchParams={searchParams} />
       </Suspense>
     </section>

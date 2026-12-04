@@ -8,13 +8,18 @@ import { matchesQuery, parseListQuery } from "@/lib/list-query";
 import { formatHa } from "@/lib/format";
 import { plotList } from "./data";
 import { buttonClass } from "@/lib/ui";
+import { Loading } from "@/components/skeleton";
+import { PlotThumb } from "@/components/plot-thumb";
+import { referenceUrls } from "@/lib/reference";
+import { plotPositions } from "../data";
 
 // Most urgent first: plots that need action lead the list; the sort is stable, so labels stay ordered.
 const SEVERITY: Record<PlotStatus, number> = { MERAH: 0, BIRU: 1, KUNING: 2, HIJAU: 3 };
 const severity = (s: PlotStatus | undefined) => (s ? SEVERITY[s] : 4);
 
 async function PlotTable({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
-  const [all, query] = await Promise.all([plotList(), searchParams.then(parseListQuery)]);
+  const [all, query, references, positions] = await Promise.all([plotList(), searchParams.then(parseListQuery), referenceUrls(), plotPositions()]);
+  const imagery = references ? { url: references.imagery2024, bounds: references.bounds } : null;
   if (all.length === 0) {
     return <p className="text-text-secondary">Belum ada kebun. Tambahkan kebun atau impor dari halaman Petani.</p>;
   }
@@ -49,7 +54,8 @@ async function PlotTable({ searchParams }: { searchParams: Promise<Record<string
           return (
             <tr key={plot.id}>
               <td className="py-2">
-                <Link href={`/eksportir/kebun/${plot.id}`} className="font-semibold text-accent-700 underline">
+                <Link href={`/eksportir/kebun/${plot.id}`} className="flex items-center gap-3 font-semibold text-accent-700 underline-offset-4 hover:underline">
+                  <PlotThumb imagery={imagery} position={positions.get(plot.id)} status={status} />
                   {plot.label}
                 </Link>
               </td>
@@ -86,7 +92,7 @@ export default function KebunPage({ searchParams }: PageProps<"/eksportir/kebun"
         </Link>
       </div>
       <section className="card flex flex-col gap-4 p-4">
-        <Suspense fallback={<p className="text-text-secondary">Memuat kebun...</p>}>
+        <Suspense fallback={<Loading label="Memuat kebun..." kind="list" />}>
           <PlotTable searchParams={searchParams} />
         </Suspense>
       </section>

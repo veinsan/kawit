@@ -1,6 +1,7 @@
 import { cache } from "react";
 import { DEMO_BIRU_PLOT, DEMO_EU_LOT_CODE, DEMO_MERAH_PLOT, type TourFacts } from "@/lib/demo-tour";
 import { createClient } from "@/lib/supabase/server";
+import { plotFeatures } from "./peta/data";
 
 // Shape of public.exporter_kpis() (migration 20261203000001). Weight in grams.
 export type Kpis = {
@@ -101,4 +102,14 @@ export async function farmersWithoutConsent(limit: number): Promise<{ id: string
     .filter((f) => !f.consents.some((c) => c.granted_at && !c.revoked_at))
     .slice(0, limit)
     .map((f) => ({ id: f.id, name: f.name, group: f.farmer_groups?.name ?? "", revoked: f.consents.some((c) => c.revoked_at) }));
+}
+
+// Cached per request: the dashboard map and the plot thumbnails read the same rows.
+// (peta/data.ts holds server actions, so it can only export plain async functions.)
+export const cachedPlotFeatures = cache(plotFeatures);
+
+/** Plot id to its point (or polygon centre), for the thumbnails in lists. */
+export async function plotPositions(): Promise<Map<string, [number, number]>> {
+  const { points } = await cachedPlotFeatures();
+  return new Map(points.features.map((f) => [f.properties.id, [f.geometry.coordinates[0], f.geometry.coordinates[1]]]));
 }

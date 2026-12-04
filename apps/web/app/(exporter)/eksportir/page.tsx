@@ -6,11 +6,12 @@ import { formatKg } from "@/lib/format";
 import { referenceUrls } from "@/lib/reference";
 import { buttonClass } from "@/lib/ui";
 import { cx } from "@/utils/cx";
-import { blockedLots, exporterProfile, farmersWithoutConsent, kpis, readyEuLots } from "./data";
+import { PlotThumb } from "@/components/plot-thumb";
+import { blockedLots, cachedPlotFeatures, exporterProfile, farmersWithoutConsent, kpis, plotPositions, readyEuLots } from "./data";
 import { DemoTour } from "./demo-tour";
 import { MiniMap } from "./mini-map";
-import { plotFeatures } from "./peta/data";
 import { reviewQueue } from "./review/data";
+import { Loading } from "@/components/skeleton";
 
 const STATUSES: PlotStatus[] = ["HIJAU", "KUNING", "MERAH", "BIRU"];
 // Solid fills for the share bar; the badge keeps the text tones.
@@ -94,7 +95,7 @@ async function Figures() {
 }
 
 async function Overview() {
-  const [references, plots] = await Promise.all([referenceUrls(), plotFeatures()]);
+  const [references, plots] = await Promise.all([referenceUrls(), cachedPlotFeatures()]);
   const counts = STATUSES.map((s) => ({ status: s, n: plots.points.features.filter((f) => f.properties.status === s).length }));
   const total = counts.reduce((sum, c) => sum + c.n, 0);
   return (
@@ -144,7 +145,15 @@ function QueueHeading({ title, count }: { title: string; count: number }) {
 }
 
 async function TaskQueue() {
-  const [k, queue, farmers, lots] = await Promise.all([kpis(), reviewQueue(), farmersWithoutConsent(3), blockedLots()]);
+  const [k, queue, farmers, lots, references, positions] = await Promise.all([
+    kpis(),
+    reviewQueue(),
+    farmersWithoutConsent(3),
+    blockedLots(),
+    referenceUrls(),
+    plotPositions(),
+  ]);
+  const imagery = references ? { url: references.imagery2024, bounds: references.bounds } : null;
   const open = queue.filter((q) => q.decision === null).slice(0, 5);
   return (
     <section aria-labelledby="antrean" className="card flex flex-col gap-5 p-5">
@@ -164,7 +173,8 @@ async function TaskQueue() {
                   href={`/eksportir/review/${q.id}`}
                   className="-mx-2 flex items-center justify-between gap-3 rounded-lg px-2 py-2 outline-none transition-colors duration-150 hover:bg-neutral-100 focus-visible:ring-2 focus-visible:ring-accent-500"
                 >
-                  <span className="flex min-w-0 flex-col">
+                  <PlotThumb imagery={imagery} position={positions.get(q.id)} status={q.status} />
+                  <span className="flex min-w-0 flex-1 flex-col">
                     <span className="truncate text-body-medium">{q.label}</span>
                     <span className="truncate text-body-2-regular text-text-secondary">{q.farmer}</span>
                   </span>
@@ -234,17 +244,17 @@ export default function DasborPage() {
       <Suspense fallback={null}>
         <DemoTour />
       </Suspense>
-      <Suspense fallback={<p className="text-text-secondary">Menghitung KPI...</p>}>
+      <Suspense fallback={<Loading label="Menghitung KPI..." kind="stats" />}>
         <Figures />
       </Suspense>
       <div className="grid grid-cols-12 gap-6">
         <div className="col-span-12 xl:col-span-8">
-          <Suspense fallback={<p className="text-text-secondary">Memuat peta...</p>}>
+          <Suspense fallback={<Loading label="Memuat peta..." kind="map" />}>
             <Overview />
           </Suspense>
         </div>
         <div className="col-span-12 xl:col-span-4">
-          <Suspense fallback={<p className="text-text-secondary">Memuat antrean...</p>}>
+          <Suspense fallback={<Loading label="Memuat antrean..." kind="list" />}>
             <TaskQueue />
           </Suspense>
         </div>
