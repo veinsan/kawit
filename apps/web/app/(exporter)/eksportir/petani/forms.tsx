@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import { createFarmer, createGroup, importCsv, type ImportResult } from "./actions";
 import { DOC_LABEL } from "./labels";
 import { buttonClass, fieldClass } from "@/lib/ui";
@@ -22,7 +22,6 @@ export function GroupForm() {
   const [state, action, pending] = useActionState(createGroup, null);
   return (
     <form action={action} className="flex flex-col gap-2">
-      <h3 className="text-title-3-semibold">Tambah kelompok</h3>
       <label className={label}>
         Nama kelompok
         <input name="name" required className={input} />
@@ -49,7 +48,6 @@ export function FarmerForm({ groups }: { groups: { id: string; name: string }[] 
   const [state, action, pending] = useActionState(createFarmer, null);
   return (
     <form action={action} className="flex flex-col gap-2">
-      <h3 className="text-title-3-semibold">Tambah petani</h3>
       <label className={label}>
         Nama petani
         <input name="name" required className={input} />
@@ -126,22 +124,24 @@ function ImportSummary({ result }: { result: ImportResult }) {
 
 export function ImportForm() {
   const [state, action, pending] = useActionState(importCsv, null);
+  const [fileName, setFileName] = useState("");
   return (
     <form action={action} className="flex flex-col gap-2">
-      <h2 className="text-title-3-semibold">Impor dari CSV</h2>
       <p className="text-body-2-regular text-text-secondary">
-        Satu baris untuk satu kebun, atau satu petani bila kolom kebun kosong. Kebun hanya diimpor untuk petani dengan
-        izin_kertas = ya.{" "}
+        Satu baris untuk satu kebun. Kebun hanya diimpor untuk petani dengan izin_kertas = ya.{" "}
         <a href="/contoh-impor.csv" download className="font-semibold text-accent-700 underline">
           Unduh contoh CSV
         </a>
       </p>
-      <div className="flex flex-wrap items-center gap-2">
-        <input name="file" type="file" accept=".csv,text/csv" required className="text-body-2-regular" />
-        <button disabled={pending} className={button}>
-          {pending ? "Mengimpor..." : "Impor"}
-        </button>
-      </div>
+      {/* A styled picker instead of the browser's own "Choose file" text, which ignores the page language. */}
+      <label className="flex cursor-pointer items-center gap-3 rounded-2xl border border-dashed border-neutral-300 p-4 text-body-2-regular hover:bg-neutral-50">
+        <input name="file" type="file" accept=".csv,text/csv" required className="sr-only" onChange={(e) => setFileName(e.target.files?.[0]?.name ?? "")} />
+        <span className={buttonClass("secondary", "small")}>Pilih berkas</span>
+        <span className="truncate text-text-secondary">{fileName || "Belum ada berkas dipilih"}</span>
+      </label>
+      <button disabled={pending} className={button}>
+        {pending ? "Mengimpor..." : "Impor"}
+      </button>
       {state?.error && (
         <p role="alert" className="text-body-2-semibold text-text-primary">
           {state.error}

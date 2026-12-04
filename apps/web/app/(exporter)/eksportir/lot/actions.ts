@@ -13,6 +13,19 @@ export async function createLot(_: FormState, formData: FormData): Promise<FormS
   const season = String(formData.get("harvest_season") ?? "").trim();
   if (!/^[A-Z0-9-]{3,30}$/.test(code)) return { error: "Kode lot harus 3 sampai 30 karakter, berisi huruf, angka, atau tanda hubung." };
   if (market !== "eu" && market !== "reguler") return { error: "Pilih pasar lot." };
+  // The coffee profile the buyer sees on the origin page; all optional.
+  const variety = String(formData.get("variety") ?? "").trim().slice(0, 120) || null;
+  const process = String(formData.get("process") ?? "").trim().slice(0, 60) || null;
+  const meters = (name: string) => {
+    const raw = String(formData.get(name) ?? "").replace(/\./g, "").trim();
+    return raw === "" ? null : Number(raw);
+  };
+  const altitudeMin = meters("altitude_min_m");
+  const altitudeMax = meters("altitude_max_m");
+  const badAltitude = [altitudeMin, altitudeMax].some((m) => m !== null && (!Number.isInteger(m) || m < 0 || m > 4000));
+  if (badAltitude || (altitudeMin !== null && altitudeMax !== null && altitudeMin > altitudeMax)) {
+    return { error: "Ketinggian berupa angka meter, 0 sampai 4.000, dengan batas bawah tidak melebihi batas atas." };
+  }
 
   const supabase = await createClient();
   const { data: exporterId } = await supabase.rpc("current_exporter_id");
@@ -20,7 +33,17 @@ export async function createLot(_: FormState, formData: FormData): Promise<FormS
   const slug = `${code.toLowerCase()}-${crypto.randomUUID().slice(0, 8)}`;
   const { error } = await supabase
     .from("lots")
-    .insert({ exporter_id: exporterId, code, market, harvest_season: season || null, public_slug: slug });
+    .insert({
+      exporter_id: exporterId,
+      code,
+      market,
+      harvest_season: season || null,
+      public_slug: slug,
+      variety,
+      process,
+      altitude_min_m: altitudeMin,
+      altitude_max_m: altitudeMax,
+    });
   if (error) return { error: error.code === "23505" ? "Kode lot sudah dipakai." : "Lot gagal dibuat." };
   refresh();
   return { ok: `Lot ${code} dibuat.` };

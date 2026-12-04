@@ -22,7 +22,6 @@ export function LotForm() {
   const [state, action, pending] = useActionState(createLot, null);
   return (
     <form action={action} className="flex flex-col gap-2">
-      <h2 className="text-title-3-semibold">Buat lot</h2>
       <div className="grid grid-cols-2 gap-2">
         <label className={label}>
           Kode lot
@@ -31,6 +30,24 @@ export function LotForm() {
         <label className={label}>
           Musim panen
           <input name="harvest_season" defaultValue="2026" className={input} />
+        </label>
+      </div>
+      <div className="grid grid-cols-2 gap-2">
+        <label className={label}>
+          Varietas
+          <input name="variety" placeholder="Sigarar Utang" className={input} />
+        </label>
+        <label className={label}>
+          Proses
+          <input name="process" placeholder="Full washed" className={input} />
+        </label>
+        <label className={label}>
+          Ketinggian terendah (m)
+          <input name="altitude_min_m" inputMode="numeric" placeholder="1300" className={input} />
+        </label>
+        <label className={label}>
+          Ketinggian tertinggi (m)
+          <input name="altitude_max_m" inputMode="numeric" placeholder="1600" className={input} />
         </label>
       </div>
       <fieldset className="flex gap-4 text-body-2-regular">
@@ -57,7 +74,6 @@ export function DeliveryForm({ farmers }: { farmers: FarmerPlots[] }) {
   const today = new Date().toISOString().slice(0, 10);
   return (
     <form action={action} className="flex flex-col gap-2">
-      <h2 className="text-title-3-semibold">Catat setoran</h2>
       <div className="grid grid-cols-2 gap-2">
         <label className={label}>
           Petani

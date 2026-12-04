@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import { DeleteButton } from "@/components/delete-button";
 import { createClient } from "@/lib/supabase/server";
 import { deleteFarmer, deleteGroup, recordPaperConsent, updateFarmer } from "./actions";
+import { AddMenu } from "@/components/add-menu";
 import { FarmerForm, GroupForm, ImportForm } from "./forms";
 import { DOC_LABEL } from "./labels";
 import { Loading } from "@/components/skeleton";
@@ -31,16 +32,10 @@ async function Directory() {
   const consented = new Set((consents ?? []).map((c) => c.farmer_id as string));
   const list = groups ?? [];
 
+  const demo = list.some((g) => g.farmers.some((f) => f.is_demo));
   return (
     <>
-      <div className="grid grid-cols-12 gap-6">
-        <section className={`${card} col-span-12 lg:col-span-6`}>
-          <GroupForm />
-        </section>
-        <section className={`${card} col-span-12 lg:col-span-6`}>
-          <FarmerForm groups={list.map((g) => ({ id: g.id, name: g.name }))} />
-        </section>
-      </div>
+      {demo && <p className="text-body-2-regular text-text-secondary">Semua nama petani di halaman ini adalah data contoh.</p>}
 
       {list.length === 0 && <p className="text-text-secondary">Belum ada kelompok. Tambahkan kelompok atau impor CSV.</p>}
       {list.map((group) => (
@@ -83,7 +78,6 @@ async function Directory() {
                     <tr key={farmer.id} className="border-t border-separator-border align-top">
                       <td className="py-2">
                         {farmer.name}
-                        {farmer.is_demo && <span className="ml-2 text-body-2-regular text-text-secondary">Data contoh</span>}
                       </td>
                       <td className="py-2">{DOC_LABEL[farmer.doc_status]}</td>
                       <td className="py-2">
@@ -145,18 +139,34 @@ async function Directory() {
   );
 }
 
+// The add forms, behind one button beside the page title.
+async function AddActions() {
+  const supabase = await createClient();
+  const { data } = await supabase.from("farmer_groups").select("id, name").order("name").returns<{ id: string; name: string }[]>();
+  const groups = data ?? [];
+  return (
+    <AddMenu
+      items={[
+        { key: "petani", label: "Tambah petani", title: "Tambah petani", content: <FarmerForm groups={groups} /> },
+        { key: "kelompok", label: "Tambah kelompok", title: "Tambah kelompok", content: <GroupForm /> },
+        { key: "csv", label: "Impor dari CSV", title: "Impor dari CSV", content: <ImportForm /> },
+      ]}
+    />
+  );
+}
+
 export default function PetaniPage() {
   return (
     <section className="flex flex-col gap-6">
-      <div className="flex flex-col gap-1">
-        <h1 className="text-title-1-semibold">Petani</h1>
-        <p className="text-text-secondary">
-          Kelompok tani, petani, dan izin data. Kebun dan nomor telepon hanya terlihat untuk petani dengan izin aktif.
-        </p>
+      <div className="flex flex-wrap items-start justify-between gap-4">
+        <div className="flex flex-col gap-1">
+          <h1 className="text-title-1-semibold">Petani</h1>
+          <p className="text-text-secondary">Kebun dan nomor telepon hanya terlihat untuk petani dengan izin aktif.</p>
+        </div>
+        <Suspense fallback={null}>
+          <AddActions />
+        </Suspense>
       </div>
-      <section className={card}>
-        <ImportForm />
-      </section>
       <Suspense fallback={<Loading label="Memuat petani..." kind="table" />}>
         <Directory />
       </Suspense>

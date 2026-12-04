@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { formatKg } from "@/lib/format";
 import { lotFlow } from "@/lib/lot-flow";
 import { deliveries, farmerPlots, lotList } from "./data";
+import { AddMenu } from "@/components/add-menu";
 import { DeliveryForm, LotForm } from "./forms";
 import { LotFlow } from "./lot-flow";
 import { Loading } from "@/components/skeleton";
@@ -10,7 +11,7 @@ import { Loading } from "@/components/skeleton";
 const card = "card p-4";
 
 async function Lots() {
-  const [lots, rows, farmers] = await Promise.all([lotList(), deliveries(), farmerPlots()]);
+  const [lots, rows] = await Promise.all([lotList(), deliveries()]);
   const unassigned = rows.filter((d) => !d.lotId);
   const unassignedReady = unassigned.filter((d) => d.verified);
   return (
@@ -52,30 +53,36 @@ async function Lots() {
       </section>
       <section className={`${card} flex flex-col gap-2`}>
         <h2 className="text-title-3-semibold">Alur setoran musim ini</h2>
-        <p className="text-body-2-regular text-text-secondary">Dari kelompok tani, lewat status kebun, ke lot. Lebar alur sebanding dengan berat green bean.</p>
-        <LotFlow {...lotFlow(rows, lots)} />
+                <LotFlow {...lotFlow(rows, lots)} />
       </section>
-      <div className="grid grid-cols-12 gap-6">
-        <section className={`${card} col-span-12 lg:col-span-5`}>
-          <LotForm />
-        </section>
-        <section className={`${card} col-span-12 lg:col-span-7`}>
-          <DeliveryForm farmers={farmers} />
-        </section>
-      </div>
     </>
+  );
+}
+
+// The add forms, behind one button beside the page title.
+async function AddActions() {
+  const farmers = await farmerPlots();
+  return (
+    <AddMenu
+      items={[
+        { key: "setoran", label: "Catat setoran", title: "Catat setoran", content: <DeliveryForm farmers={farmers} /> },
+        { key: "lot", label: "Buat lot", title: "Buat lot", content: <LotForm /> },
+      ]}
+    />
   );
 }
 
 export default function LotPage() {
   return (
     <section className="flex flex-col gap-6">
-      <div className="flex flex-col gap-1">
-        <h1 className="text-title-1-semibold">Lot</h1>
-        <p className="text-text-secondary">
-          Lot Eropa hanya menerima setoran dari kebun terverifikasi, yaitu yang berstatus HIJAU atau sudah lolos review. Setoran
-          lain masuk lot reguler.
-        </p>
+      <div className="flex flex-wrap items-start justify-between gap-4">
+        <div className="flex flex-col gap-1">
+          <h1 className="text-title-1-semibold">Lot</h1>
+          <p className="text-text-secondary">Lot Eropa hanya menerima setoran dari kebun yang lolos cek atau lolos review.</p>
+        </div>
+        <Suspense fallback={null}>
+          <AddActions />
+        </Suspense>
       </div>
       <Suspense fallback={<Loading label="Memuat lot..." kind="table" />}>
         <Lots />
