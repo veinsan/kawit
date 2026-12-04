@@ -93,8 +93,8 @@ def retrieval(client: Any, conn: psycopg.Connection, results: dict[str, Any]) ->
                             "agreement": round(sum(a == b for a, b in pairs) / len(pairs), 2) if pairs else None}}
 
 
-def legal_basis(client: Any, conn: psycopg.Connection) -> dict[str, Any]:
-    scores = []
+def legal_basis(client: Any, conn: psycopg.Connection, previous: dict[str, Any] | None) -> dict[str, Any]:
+    scores, flagged, failed = [], [], False
     for row in conn.execute("select reason_code, claims from legal_basis order by reason_code").fetchall():
         if not row["claims"]:
             continue
@@ -102,15 +102,24 @@ def legal_basis(client: Any, conn: psycopg.Connection) -> dict[str, Any]:
             "select id, content from rag_chunks where id = any(%s)", ([c["chunk_id"] for c in row["claims"]],)).fetchall()}
         items = [{"index": i, "klaim": c["text"], "kutipan": c["quote"], "teks_sumber": sources.get(c["chunk_id"], "")}
                  for i, c in enumerate(row["claims"])]
-        scores += attempt(judge_claims, client, REASON_QUESTION[row["reason_code"]], items) or []
+        graded = attempt(judge_claims, client, REASON_QUESTION[row["reason_code"]], items)
+        failed = failed or graded is None
+        graded = graded or []
+        scores += graded
+        # Name each flagged claim, so a person can read it against its source instead of trusting a count.
+        flagged += [{"reason_code": row["reason_code"], "index": s.index, "text": row["claims"][s.index]["text"]}
+                    for s in graded if s.overclaim and 0 <= s.index < len(row["claims"])]
         time.sleep(PAUSE_S)
     out = {"claims": len(scores), "faithful": avg([s.faithful for s in scores]), "relevant": avg([s.relevant for s in scores]),
-           "clear": avg([s.clear for s in scores]), "overclaims": sum(s.overclaim for s in scores)}
+           "clear": avg([s.clear for s in scores]), "overclaims": sum(s.overclaim for s in scores), "overclaim_claims": flagged}
+    if failed and previous:
+        print(f"legal basis: a call was refused, kept the previous grades {previous}")
+        return previous
     print(f"legal basis: {out}")
     return out
 
 
-def texts(client: Any, conn: psycopg.Connection) -> dict[str, Any]:
+def texts(client: Any, conn: psycopg.Connection, previous: dict[str, Any] | None) -> dict[str, Any]:
     models = json.loads(MODELS.read_text(encoding="utf-8"))
     chosen = next(r for r in models["results"] if r["model"] == os.environ["GEMINI_MODEL"])
     checks = {}
@@ -127,6 +136,12 @@ def texts(client: Any, conn: psycopg.Connection) -> dict[str, Any]:
             items.append({"index": i, "jenis": label, "data": json.loads(json.dumps(data, default=str)),
                           "arti_status": STATUS_NOTE[status], "teks": s["text"]})
         scores = (attempt(judge_texts, client, items) or []) if items else []
+        kept = (previous or {}).get(kind)
+        # A refused call must not overwrite earlier grades with zeros; the page shows these figures.
+        if items and not scores and kept and kept.get("texts") and previous.get("model") == chosen["model"]:
+            out[kind] = kept
+            print(f"{kind}: the call was refused, kept the previous grades {kept}")
+            continue
         out[kind] = {"texts": len(scores), "faithful": avg([s.faithful for s in scores]), "status_correct": avg([s.status_correct for s in scores]),
                      "useful": avg([s.useful for s in scores]), "plain": avg([s.plain for s in scores])}
         print(f"{kind}: {out[kind]}")
@@ -139,10 +154,12 @@ def main() -> None:
 
     client = OpenAI(api_key=os.environ["GEMINI_API_KEY"], base_url=GEMINI_BASE_URL, timeout=90, max_retries=0)
     results = json.loads(RESULTS.read_text(encoding="utf-8"))
+    before = results.get("judge", {})
     with psycopg.connect(os.environ["DATABASE_URL"], row_factory=dict_row) as conn:
         conn.execute("set search_path = public, extensions")
         judged = {"generated_at": datetime.now(UTC).isoformat(timespec="seconds"), "model": JUDGE_MODEL, "reasoning_effort": JUDGE_EFFORT,
-                  "retrieval": retrieval(client, conn, results), "legal_basis": legal_basis(client, conn), "texts": texts(client, conn)}
+                  "retrieval": retrieval(client, conn, results), "legal_basis": legal_basis(client, conn, before.get("legal_basis")),
+                  "texts": texts(client, conn, before.get("texts"))}
     results["judge"] = judged
     RESULTS.write_text(json.dumps(results, ensure_ascii=False, indent=2), encoding="utf-8")
 
