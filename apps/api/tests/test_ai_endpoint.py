@@ -48,7 +48,7 @@ def test_plot_summary_falls_back_to_template_and_is_not_cached() -> None:
     )
     assert response.status_code == 200, response.text
     body = response.json()
-    assert body["is_fallback"] is True and body["text"].startswith("Status BIRU.")
+    assert body["is_fallback"] is True and body["text"].startswith("Status Kawasan hutan:")
     with psycopg.connect(os.environ["DATABASE_URL"]) as conn:
         assert conn.execute("select count(*) from ai_texts where source_id = %s", (check_id,)).fetchone() == (0,)
 

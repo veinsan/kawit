@@ -35,7 +35,7 @@ Tulis ringkasan 2 sampai 3 kalimat dalam bahasa Indonesia yang jelas dari data J
 Aturan:
 - Pakai hanya angka yang ada di data, dengan koma desimal dan satuan ha atau %. Jangan menghitung angka baru.
 - Tulis angka dengan digit, jangan dengan kata.
-- Kalimat pertama: status dan artinya, hanya dari "arti_status".
+- Kalimat pertama: nama status dari "nama_status" (jangan tulis kode warna seperti BIRU atau MERAH) dan artinya, hanya dari "arti_status".
 - Kalimat kedua: angka yang membuat status itu, dengan persentase yang ada di data. Nilai yang nol jangan ditulis sebagai angka; cukup sebut bahwa
   tidak ada hutan 2020, kawasan hutan, atau kehilangan tutupan pohon.
 - Jangan memutuskan lolos atau ditolak dan jangan menjanjikan kepatuhan.
@@ -56,6 +56,10 @@ STATUS_NOTE = {
     "MERAH": "Kehilangan tutupan pohon setelah 2020 di atas ambang. Perlu kunjungan lapangan, foto terbaru, dan penjelasan penyebab.",
     "BIRU": "Kebun berada di kawasan hutan negara. Perlu perjanjian LMDH atau izin perhutanan sosial, foto agroforestri, dan pernyataan tidak ada tegakan yang dibuka setelah 2020.",
 }
+
+
+# The names a person reads, the same as apps/web/components/status-badge.tsx STATUS_LABEL.
+STATUS_LABEL = {"HIJAU": "Lolos cek", "KUNING": "Perlu bukti", "MERAH": "Berisiko", "BIRU": "Kawasan hutan"}
 
 
 class AiText(BaseModel):
@@ -120,7 +124,7 @@ def summary_template(f: dict[str, Any]) -> str:
     ]
     found = [f"{name} {_id(ha)} ha ({_id(pct)}%)" for name, ha, pct in measured if ha > 0]
     absent = [name for name, ha, _ in measured if ha == 0]
-    text = f"Status {f['status']}: {STATUS_NOTE[f['status']]}"
+    text = f"Status {STATUS_LABEL[f['status']]}: {STATUS_NOTE[f['status']]}"
     if found:
         text += f" Terukur pada luas analisis {_id(f['analysis_area_ha'])} ha: {', '.join(found)}."
     if absent:
@@ -169,7 +173,7 @@ def _ask(client: Client | None, instructions: str, payload: dict[str, Any], allo
 def plot_summary(check: dict[str, Any], client: Client | None) -> Result:
     f = facts(check)
     # The meaning of each status comes from us, not the model: it once explained BIRU as shade read as forest.
-    payload = {**f, "arti_status": STATUS_NOTE[f["status"]]}
+    payload = {**f, "nama_status": STATUS_LABEL[f["status"]], "arti_status": STATUS_NOTE[f["status"]]}
     return _ask(client, SUMMARY_INSTRUCTIONS, payload, allowed_numbers(f), summary_template(f))
 
 
