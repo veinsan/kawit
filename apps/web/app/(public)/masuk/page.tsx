@@ -70,7 +70,7 @@ export default function MasukPage() {
 
         <div className="relative z-10 mx-auto mt-auto w-full max-w-[660px] pt-4">
           <Image
-            src="/assets/jelajah-map-cutout.png"
+            src="/assets/jelajah-map-cutout.webp"
             alt=""
             width={1536}
             height={864}

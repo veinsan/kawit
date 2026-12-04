@@ -36,7 +36,7 @@ const STOPS: Stop[] = [
     name: "Kebun Cibeureum",
     area: "Kertasari",
     status: "HIJAU",
-    image: "/assets/diorama-hijau-cutout.png",
+    image: "/assets/diorama-hijau-cutout.webp",
     alt: "Diorama kebun kopi terbuka dengan pondok petani",
     x: "35%",
     y: "60%",
@@ -48,7 +48,7 @@ const STOPS: Stop[] = [
     name: "Kebun Pasir Jambu",
     area: "Ibun",
     status: "KUNING",
-    image: "/assets/diorama-kuning-cutout.png",
+    image: "/assets/diorama-kuning-cutout.webp",
     alt: "Diorama kebun kopi di bawah tajuk pohon naungan yang rapat",
     x: "26%",
     y: "41%",
@@ -60,7 +60,7 @@ const STOPS: Stop[] = [
     name: "Kebun Leuweung Malabar",
     area: "Pangalengan",
     status: "BIRU",
-    image: "/assets/diorama-biru-cutout.png",
+    image: "/assets/diorama-biru-cutout.webp",
     alt: "Diorama kopi agroforestri di dalam kawasan hutan dengan patok batas",
     x: "42%",
     y: "24%",
@@ -72,7 +72,7 @@ const STOPS: Stop[] = [
     name: "Kebun Cikembang",
     area: "Kertasari",
     status: "MERAH",
-    image: "/assets/diorama-merah-cutout.png",
+    image: "/assets/diorama-merah-cutout.webp",
     alt: "Diorama lahan dengan separuh hutan dan separuh bekas tebangan",
     x: "73%",
     y: "70%",
@@ -84,7 +84,7 @@ const STOPS: Stop[] = [
     name: "Lot EU-2026-01",
     area: "Gudang eksportir",
     status: null,
-    image: "/assets/diorama-lot-cutout.png",
+    image: "/assets/diorama-lot-cutout.webp",
     alt: "Diorama gudang eksportir dengan tumpukan karung kopi dan kontainer",
     x: "44%",
     y: "73%",
@@ -539,7 +539,7 @@ export function Jelajah() {
           >
             <div ref={parallax} className="parallax absolute inset-0">
               <Image
-                src="/assets/jelajah-map-cutout.png"
+                src="/assets/jelajah-map-cutout.webp"
                 alt="Peta ilustrasi 3D dataran tinggi Kabupaten Bandung: gunung, kebun kopi bernaungan, danau, dan desa"
                 fill
                 priority
