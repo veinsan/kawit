@@ -16,6 +16,7 @@ import { ArrowLeftIcon, ArrowRightIcon, CheckIcon } from "@/components/icons";
 import { STATUS_STYLES, StatusBadge, StatusIcon, type PlotStatus } from "@/components/status-badge";
 import { rubberBand, swipeTarget } from "@/lib/carousel";
 import { buttonClass } from "@/lib/ui";
+import { TryExporterButton } from "./masuk/sign-in-forms";
 
 type Stop = {
   name: string;
@@ -690,9 +691,9 @@ export function Jelajah() {
               <button type="button" onClick={() => openStop(0)} className={buttonClass("secondary", "medium", "h-11 rounded-full px-5 shadow-md")}>
                 Mulai jelajah
               </button>
-              <Link href="/masuk" className={buttonClass("primary", "medium", "h-11 gap-2 rounded-full px-5 shadow-md")}>
-                Masuk <ArrowRightIcon size={18} />
-              </Link>
+              <TryExporterButton className={buttonClass("primary", "medium", "h-11 gap-2 rounded-full px-5 shadow-md")}>
+                Coba sebagai eksportir <ArrowRightIcon size={18} />
+              </TryExporterButton>
             </div>
           )}
         </div>

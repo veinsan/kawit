@@ -33,6 +33,13 @@ test("demo exporter sees the command center, map, review queue, and lots", async
   cspClean();
 });
 
+test("one tap from the landing opens the demo exporter's dashboard with the tour", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Coba sebagai eksportir" }).click();
+  await expect(page).toHaveURL(/\/eksportir$/);
+  await expect(page.getByText("Tur demo, sekitar 3 menit")).toBeVisible();
+});
+
 test("the demo tour switches to the farmer view and back without signing out", async ({ page }) => {
   const cspClean = await watchCsp(page);
   await page.goto("/masuk");

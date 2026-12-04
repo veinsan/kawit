@@ -134,3 +134,21 @@ export function DemoButtons({ layout = "list", tone = "light" }: { layout?: "lis
     </form>
   );
 }
+
+// One tap from the landing to the demo exporter's dashboard, where the tour starts.
+export function TryExporterButton({ className, children }: { className: string; children: React.ReactNode }) {
+  const [state, action, pending] = useActionState(signInDemo, null);
+  return (
+    <form action={action} aria-busy={pending} className="contents">
+      <input type="hidden" name="role" value="exporter" />
+      <button disabled={pending} className={className}>
+        {pending ? "Membuka demo..." : children}
+      </button>
+      {state?.error && (
+        <p role="alert" className="basis-full text-right text-body-2-regular text-text-white">
+          {state.error}
+        </p>
+      )}
+    </form>
+  );
+}
