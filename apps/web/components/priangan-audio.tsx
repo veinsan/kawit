@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 
 // Sundanese Pelog Degung scale (da-mi-na-ti-la) in bright highland D tuning
 const DEGUNG = [
@@ -200,9 +200,22 @@ function playKendang(ctx: AudioContext, dest: AudioNode, noiseBuf: AudioBuffer, 
   src.stop(now + 0.09);
 }
 
+// The visitor's choice, kept on this device; AUDIO_EVENT tells this tab it changed.
+const AUDIO_KEY = "kawit-audio";
+const AUDIO_EVENT = "kawit:audio-preference";
+
+function subscribePreference(onChange: () => void) {
+  window.addEventListener("storage", onChange);
+  window.addEventListener(AUDIO_EVENT, onChange);
+  return () => {
+    window.removeEventListener("storage", onChange);
+    window.removeEventListener(AUDIO_EVENT, onChange);
+  };
+}
+
 export function PrianganAudio() {
-  // Default ON as requested; automatically unlocks on first user interaction if browser blocks autoplay
-  const [enabled, setEnabled] = useState(true);
+  // Off until the visitor turns it on: sound that starts by itself startles people and covers a narrated demo.
+  const enabled = useSyncExternalStore(subscribePreference, () => localStorage.getItem(AUDIO_KEY) === "on", () => false);
   const [unlocked, setUnlocked] = useState(false);
   const ctxRef = useRef<AudioContext | null>(null);
   const masterRef = useRef<GainNode | null>(null);
@@ -211,7 +224,7 @@ export function PrianganAudio() {
   const timerRef = useRef<number | null>(null);
   const stepRef = useRef({ pattern: 0, beat: 0 });
   const activeRef = useRef(false);
-  const enabledRef = useRef(true);
+  const enabledRef = useRef(false);
 
   const stopTimer = useCallback(() => {
     if (timerRef.current !== null) {
@@ -417,16 +430,21 @@ export function PrianganAudio() {
     };
   }, [stopTimer]);
 
+  // The stored choice drives the engine; a browser may still hold the sound until a gesture.
+  useEffect(() => {
+    enabledRef.current = enabled;
+    if (enabled) void startEngine();
+    else if (activeRef.current) suspendAudio();
+  }, [enabled, startEngine, suspendAudio]);
+
   const toggle = () => {
-    if (enabledRef.current && activeRef.current) {
-      enabledRef.current = false;
-      setEnabled(false);
-      suspendAudio();
-    } else {
-      enabledRef.current = true;
-      setEnabled(true);
+    // On but still blocked by the browser: this click is the gesture that unlocks it.
+    if (enabled && !activeRef.current) {
       void startEngine();
+      return;
     }
+    localStorage.setItem(AUDIO_KEY, enabled ? "off" : "on");
+    window.dispatchEvent(new Event(AUDIO_EVENT));
   };
 
   const isPlaying = enabled && unlocked;

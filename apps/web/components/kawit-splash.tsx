@@ -26,6 +26,14 @@ export function KawitSplash() {
   if (phase === "gone") return null;
 
   return (
+    <>
+    {/* Once per browser session: hidden before the first paint when this tab has already seen it. */}
+    <script
+      dangerouslySetInnerHTML={{
+        __html:
+          "try{if(sessionStorage.getItem('kawit-splash-seen'))document.documentElement.dataset.splashSeen='1';else sessionStorage.setItem('kawit-splash-seen','1')}catch(e){}",
+      }}
+    />
     <div
       role="status"
       aria-label="Memuat Kawit"
@@ -33,7 +41,7 @@ export function KawitSplash() {
         window.dispatchEvent(new Event("kawit:start-audio"));
         setPhase("fade");
       }}
-      className={`fixed inset-0 z-50 flex cursor-pointer items-center justify-center overflow-hidden bg-gradient-to-b from-accent-950 via-accent-900 to-accent-950 transition-[opacity,transform] duration-500 ease-[var(--ease-out-expo)] print:hidden ${
+      className={`fixed inset-0 z-50 flex cursor-pointer [[data-splash-seen]_&]:hidden items-center justify-center overflow-hidden bg-gradient-to-b from-accent-950 via-accent-900 to-accent-950 transition-[opacity,transform] duration-500 ease-[var(--ease-out-expo)] print:hidden ${
         phase === "fade" ? "pointer-events-none scale-[1.02] opacity-0" : "opacity-100"
       }`}
     >
@@ -96,5 +104,6 @@ export function KawitSplash() {
         </div>
       </div>
     </div>
+    </>
   );
 }

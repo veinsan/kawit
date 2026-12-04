@@ -520,8 +520,8 @@ export function Jelajah() {
             <h1 id="hero-title" className="animate-rise text-center text-balance text-display-4-semibold text-text-white md:text-display-2-semibold">
               Setiap biji punya asal-usulnya.
             </h1>
-            <p className="animate-rise mt-1.5 max-w-[54ch] text-center text-balance text-headline-regular text-text-white/75 [--i:1]">
-              Pilih kebun di dataran tinggi Kabupaten Bandung untuk melihat bagaimana Kawit membuktikan lot kopi Eropa bebas deforestasi.
+            <p className="animate-rise mt-1.5 max-w-[64ch] text-center text-balance text-headline-regular text-text-white/75 [--i:1]">
+              Mulai 30 Desember 2026, importir besar dan menengah di Uni Eropa hanya boleh membeli kopi dari kebun yang terbukti tidak membuka hutan setelah 2020. Kawit membantu eksportir kopi kecil di Kabupaten Bandung membuktikannya, kebun demi kebun.
             </p>
           </div>
 

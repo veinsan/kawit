@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
+import { KawitSplash } from "@/components/kawit-splash";
 import { KawungDivider, KawungMark } from "@/components/kawung-ornament";
+import { PrianganAudio } from "@/components/priangan-audio";
 import { Logo } from "@/components/logo";
-import { StatusIcon } from "@/components/status-badge";
+import { StatusBadge, StatusIcon, type PlotStatus } from "@/components/status-badge";
 import { pageMetadata } from "@/lib/site";
 import { Jelajah } from "./jelajah";
 import { DemoButtons } from "./masuk/sign-in-forms";
@@ -19,14 +21,14 @@ const FACTS = [
   { value: "30 Des 2026", text: "EUDR berlaku untuk importir besar dan menengah di Uni Eropa.", source: "S1" },
   { value: "US$747 jt", text: "Nilai ekspor kopi Indonesia ke Uni Eropa pada 2025.", source: "S8" },
   { value: "23%", text: "Kebun kopi Perhutani di Jawa yang berada di kawasan hutan.", source: "S7" },
-  { value: "18%", text: "Galat komisi kelas hutan peta JRC GFC2020; dokumentasinya mengakui kopi bernaungan terbaca hutan.", source: "S5" },
+  { value: "18%", text: "Area yang ditandai hutan oleh peta JRC GFC2020 tetapi ternyata bukan hutan. Dokumentasinya mengakui kopi naungan ikut terbaca hutan.", source: "S5" },
 ];
 
 const STEPS = [
-  { title: "Petakan kebun", text: "Impor dari spreadsheet atau gambar di peta. Titik untuk kebun sampai 4 ha, poligon di atasnya, enam desimal.", image: "/assets/step-map.webp" },
-  { title: "Cek satelit", text: "Setiap kebun dicek terhadap hutan 2020, kehilangan tutupan pohon 2021 sampai 2025, dan kawasan hutan, dalam hitungan detik.", image: "/assets/step-satellite.webp" },
-  { title: "Review dengan bukti", text: "Kebun yang ditandai diminta bukti ke petani lewat aplikasi dan WhatsApp. Reviewer memutuskan, semua tercatat di log audit.", image: "/assets/step-evidence.webp" },
-  { title: "Lot dan dossier", text: "Lot Eropa menolak setoran dari kebun yang belum lolos. Satu klik menghasilkan GeoJSON format TRACES dan dossier siap cetak.", image: "/assets/step-dossier.webp" },
+  { title: "Petakan kebun", text: "Impor dari spreadsheet atau gambar di peta. Kebun sampai 4 ha cukup satu titik, kebun yang lebih luas digambar batasnya.", image: "/assets/step-map.webp" },
+  { title: "Cek satelit", text: "Setiap kebun dicocokkan dengan peta hutan 2020, hilangnya tutupan pohon 2021 sampai 2025, dan kawasan hutan negara, dalam kurang dari satu detik.", image: "/assets/step-satellite.webp" },
+  { title: "Review dengan bukti", text: "Kebun yang ditandai diminta bukti ke petani lewat aplikasi dan WhatsApp. Reviewer memutuskan, dan setiap keputusan tercatat.", image: "/assets/step-evidence.webp" },
+  { title: "Lot dan dossier", text: "Lot Eropa menolak setoran dari kebun yang belum lolos. Satu klik menyusun berkas bukti untuk importir, dalam format sistem TRACES milik Uni Eropa.", image: "/assets/step-dossier.webp" },
 ];
 
 const BIRU_EVIDENCE = [
@@ -43,9 +45,29 @@ const SOURCES: Record<string, { label: string; href: string }> = {
   S8: { label: "Kontan, ekspor komoditas EUDR 2025", href: "https://industri.kontan.co.id/news/jelang-penerapan-eudr-traaceability-sawit-pekebun-swadaya-jadi-kendala" },
 };
 
+// Plain meanings for the words a judge meets on every screen.
+const TERMS: { term: string; text: string; status?: true }[] = [
+  { term: "EUDR", text: "Aturan Uni Eropa tentang produk bebas deforestasi (Regulasi 2023/1115). Kopi hanya boleh dijual di sana kalau kebunnya tidak membuka hutan setelah 31 Desember 2020." },
+  { term: "Kopi naungan atau agroforestri", text: "Kopi yang ditanam di bawah pohon pelindung. Dari satelit tampak seperti hutan, padahal Komisi Eropa menganggapnya lahan pertanian." },
+  { term: "Kawasan hutan dan LMDH", text: "Lahan hutan negara, di Jawa banyak dikelola Perhutani. Petani boleh berkebun di sana lewat kerja sama Lembaga Masyarakat Desa Hutan (LMDH) atau izin perhutanan sosial." },
+  { term: "Status kebun", text: "Hasil cek satelit, selalu dalam empat warna. Semua status selain HIJAU diperiksa manusia sebelum setorannya boleh masuk lot Eropa.", status: true },
+  { term: "Lot", text: "Kumpulan setoran kopi yang dikirim bersama, misalnya satu kontainer. Lot Eropa hanya menerima setoran dari kebun yang sudah lolos." },
+  { term: "Dossier dan TRACES", text: "Dossier adalah berkas bukti satu lot untuk importir. TRACES adalah sistem Komisi Eropa tempat importir melapor; Kawit menyiapkan file kebun dalam formatnya." },
+];
+
+const STATUS_MEANING: { status: PlotStatus; text: string }[] = [
+  { status: "HIJAU", text: "tidak ada tanda hutan" },
+  { status: "KUNING", text: "peta membaca pohon, sering naungan" },
+  { status: "MERAH", text: "tutupan pohon hilang setelah 2020" },
+  { status: "BIRU", text: "di kawasan hutan negara" },
+];
+
 export default function Home() {
   return (
     <div className="flex flex-1 flex-col">
+      {/* Splash and music belong to the landing only, never to the working screens. */}
+      <KawitSplash />
+      <PrianganAudio />
       <header className="fixed inset-x-0 top-0 z-40 px-3 pt-2.5 sm:px-4 sm:pt-4">
         <nav
           aria-label="Navigasi utama"
@@ -67,6 +89,12 @@ export default function Home() {
               className="hidden rounded-full px-3.5 py-2 text-body-medium text-text-white/80 outline-none transition-[background-color,color] duration-150 hover:bg-white/12 hover:text-text-white focus-visible:ring-2 focus-visible:ring-accent-gold md:inline-flex"
             >
               Jalur BIRU
+            </a>
+            <a
+              href="#istilah"
+              className="hidden rounded-full px-3.5 py-2 text-body-medium text-text-white/80 outline-none transition-[background-color,color] duration-150 hover:bg-white/12 hover:text-text-white focus-visible:ring-2 focus-visible:ring-accent-gold md:inline-flex"
+            >
+              Istilah
             </a>
             <Link
               href="/metodologi"
@@ -99,6 +127,12 @@ export default function Home() {
                 >
                   Jalur BIRU
                 </a>
+                <a
+                  href="#istilah"
+                  className="flex min-h-11 items-center rounded-xl px-3.5 text-body-medium text-text-white/90 transition-colors hover:bg-white/12 hover:text-text-white"
+                >
+                  Istilah
+                </a>
                 <Link
                   href="/metodologi"
                   className="flex min-h-11 items-center rounded-xl px-3.5 text-body-medium text-text-white/90 transition-colors hover:bg-white/12 hover:text-text-white"
@@ -121,8 +155,9 @@ export default function Home() {
                 Peta hutan global tidak bisa membedakan kopi naungan dari hutan.
               </h2>
               <p className="text-text-secondary">
-                Komisi Eropa menyatakan agroforestri bukan hutan. Tanpa alur bukti, eksportir kecil tidak bisa memisahkan alarm palsu
-                dari pembukaan lahan nyata, dan berisiko mengeluarkan petani yang sah dari lot Eropa.
+                Banyak kopi Jawa tumbuh di bawah pohon pelindung, sebagian di lahan hutan negara. Dari satelit, kebun seperti ini tampak seperti
+                hutan, padahal Komisi Eropa menganggap agroforestri sebagai lahan pertanian. Tanpa alur bukti, eksportir kecil tidak bisa memisahkan
+                alarm palsu dari pembukaan hutan sungguhan, dan berisiko mencoret petani yang sah dari lot Eropa.
               </p>
             </div>
             <dl data-parallax="18" className="card kawung-pattern reveal grid grid-cols-1 overflow-hidden sm:grid-cols-2">
@@ -275,6 +310,33 @@ export default function Home() {
                 <p className="max-w-[48ch] text-text-secondary">{b.text}</p>
               </article>
             ))}
+          </div>
+        </section>
+
+        <section id="istilah" aria-labelledby="istilah-title" className="scroll-mt-24 px-4 pb-12 sm:px-6 sm:pb-18">
+          <div className="mx-auto flex w-full max-w-[1120px] flex-col gap-6">
+            <h2 id="istilah-title" className="reveal text-display-4-semibold">
+              Istilah yang akan kamu temui
+            </h2>
+            <dl className="reveal grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              {TERMS.map((t) => (
+                <div key={t.term} className="card flex flex-col gap-2 p-5">
+                  <dt className="text-title-3-semibold">{t.term}</dt>
+                  <dd className="text-body-2-regular text-text-secondary">{t.text}</dd>
+                  {t.status && (
+                    <dd>
+                      <ul className="flex flex-col gap-1.5 text-body-2-regular">
+                        {STATUS_MEANING.map((m) => (
+                          <li key={m.status} className="flex items-center gap-2">
+                            <StatusBadge status={m.status} /> {m.text}
+                          </li>
+                        ))}
+                      </ul>
+                    </dd>
+                  )}
+                </div>
+              ))}
+            </dl>
           </div>
         </section>
 
