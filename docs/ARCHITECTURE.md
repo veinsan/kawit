@@ -57,7 +57,7 @@ All tables have row level security. Money is integer rupiah. Weight is integer g
 | Table | Columns |
 | --- | --- |
 | `profiles` | `id` (auth user), `role` (`exporter`, `farmer`), `exporter_id`, `farmer_id`, `display_name` |
-| `exporters` | `id`, `name`, `is_demo` |
+| `exporters` | `id`, `name`, `is_demo`, `city`, `contact_email` (business contact shown to buyers, migration `20261207000001`) |
 | `farmer_groups` | `id`, `exporter_id`, `name`, `village`, `kecamatan` |
 | `farmers` | `id`, `group_id`, `created_by_exporter`, `user_id` (nullable), `name`, `doc_status` (`shm`, `stdb`, `lmdh`, `ps_permit`, `none`), `is_demo` |
 | `farmer_private` | `farmer_id`, `phone` |
@@ -68,7 +68,7 @@ All tables have row level security. Money is integer rupiah. Weight is integer g
 | `evidence_requests` | `id`, `plot_id`, `exporter_id`, `message`, `status` (`terkirim`, `dijawab`, `selesai`), `created_at`, `answered_at` |
 | `evidence` | `id`, `request_id`, `plot_id`, `kind` (`photo`, `gps`, `document`), `storage_path`, `lat`, `lon`, `accuracy_m`, `created_at` |
 | `deliveries` | `id`, `exporter_id`, `farmer_id`, `plot_id` (nullable), `weight_g`, `price_per_kg_rp`, `delivered_on` |
-| `lots` | `id`, `exporter_id`, `code`, `market` (`eu`, `reguler`), `status`, `public_slug`, `harvest_season` |
+| `lots` | `id`, `exporter_id`, `code`, `market` (`eu`, `reguler`), `status`, `public_slug`, `harvest_season`, `variety`, `process`, `altitude_min_m`, `altitude_max_m` (the coffee profile on the origin page, migration `20261207000001`) |
 | `lot_items` | `id`, `lot_id`, `delivery_id` |
 | `dossiers` | `id`, `lot_id`, `snapshot` (jsonb), `geojson_path`, `created_at` |
 | `ai_texts` | `id`, `kind` (`plot_summary`, `farmer_message`), `source_id`, `text`, `is_fallback`, `created_at` |
@@ -200,7 +200,7 @@ Approved by the user on 2026-12-02 as the team's guidance for adding a model (CL
 | `POST /lots/{id}/dossier` | Builds the snapshot and GeoJSON for an EU lot, stores both, returns the dossier |
 | `POST /ai/plot-summary/{check_id}` | Returns `{text, is_fallback}`: the reviewer summary for a check the caller can read under RLS, or the template. AI texts are cached in `ai_texts` |
 | `POST /ai/farmer-message/{request_id}` | Returns `{text, is_fallback}`: a plain message for the farmer about a request the caller can read (exporter or farmer), or the checklist template |
-| `GET /public/lots/{public_slug}` | No sign-in. Lot code, exporter, villages and kecamatan, plot counts (verified, HIJAU, passed review), deliveries, kg, first and last delivery, latest dossier date. No names, phones, coordinates, or geometry; pytest checks the response against every farmer name and phone in the lot |
+| `GET /public/lots/{public_slug}` | No sign-in. Lot code, exporter with its city and business e-mail, the coffee profile (variety, process, altitude), villages and kecamatan, plot counts (verified, HIJAU, passed review), deliveries, kg, first and last delivery, latest dossier date. No names, phones, coordinates, or geometry; pytest checks the response against every farmer name and phone in the lot |
 | `GET /public/methodology` | No sign-in. Thresholds, the hand-computed engine cases re-run live, `ref_meta` sources and data version, status counts of all plots, data limits, and `benchmark/results.json` (copied into the image) |
 
 Protection. Every API response carries `X-Content-Type-Options: nosniff`, `Referrer-Policy: no-referrer`, HSTS, and `frame-ancestors 'none'`; the CSP stops there because `/docs` loads Swagger UI from its CDN. The AI routes allow 30 calls a minute per user, and CSV import and dossier 10 each (`app/limits.py`, 429 beyond that). The counts live in each replica's memory, so two replicas allow up to twice the limit. The web app sends a Content Security Policy (scripts from itself, with inline scripts because Next.js streams them; connections only to Supabase, the API, and Sentry; no framing), HSTS, `nosniff`, a referrer policy, and a permissions policy that allows only camera and geolocation (`apps/web/next.config.ts`).
