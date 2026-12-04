@@ -398,7 +398,7 @@ BoardUI's Button (`components/base/buttons/button.tsx`); Next links and file lab
 
 ### Navigation
 - **Exporter rail:** white rows at 75% on the dark rail with no fill at rest, a white 10% tray on hover, 15% on press. The selected row is white at 12% with a white hairline and a 12% top highlight; focus is an `accent-300` ring.
-- **Landing nav:** a fixed liquid-glass pill, max 1120 px, logo left, nav-row links and one primary Masuk right.
+- **Landing nav:** a fixed liquid-glass pill, max 1120 px, logo left, nav-row links, the audio icon button, and one Masuk button right. In the exporter rail and the farmer header the logo links back to the landing.
 - **Farmer bottom bar:** a white bar with a hairline and a soft neutral shadow, four equal columns, 60 px items with 24 px icons over a semibold label; active is `accent-700` with white text. The top bar is a white pill with the logo and Keluar.
 
 ### Icons
@@ -426,7 +426,7 @@ The review workspace reads as three steps: a row of three tiles under the header
 On `/masuk`: a liquid-glass card at 24 px corners with a clay object, the role and a short note; hover lifts 2 to 4 px and brightens toward white, press darkens.
 
 ### Landing Tour (`app/(public)/jelajah.tsx`)
-- **Map view:** headline, lead, Masuk and Mulai jelajah, then the diorama map (`jelajah-map.webp`) feathered into the ground by a radial mask, captioned "Ilustrasi · Data contoh". Five glass pins: four plots and the lot. The map drifts up to 16 px with the pointer (`.parallax`, transform only).
+- **Map view:** headline, lead, then the two actions under the lead ("Coba sebagai eksportir" light, "Lihat kebun contoh" outline), so they never cover a pin, then the diorama map (`jelajah-map.webp`) feathered into the ground by a radial mask, captioned "Ilustrasi · Data contoh". Five glass pins: four plots and the lot. The map drifts up to 16 px with the pointer (`.parallax`, transform only).
 - **Plot slides:** a carousel of five slides (four plots, then Lot EU-2026-01). Each slide pairs a diorama with the plot name in capitals, its area and "Data contoh", a status badge, and two rows: what the satellite reads, what Kawit does. The KUNING slide carries the satellite lens labelled "Ilustrasi". The lot slide lists each plot's outcome and the demo calls to action.
 - **Lot card:** the strong-glass progress card bottom-left counts plots visited and fills one status-colored segment per plot; it opens the lot slide.
 - **Controls:** back to the map, previous/next, dots, arrow keys, Escape, and drag or swipe. Rules in `lib/carousel.ts`: a drag over 22% of the width or a flick over 0.45 px/ms moves one slide; past either end the slide follows with rubber-band resistance; release settles on the spring curve.
@@ -441,7 +441,7 @@ On `/masuk`: a liquid-glass card at 24 px corners with a clay object, the role a
 - **Clouds and dive:** on load two blurred cloud banks part over the map; they rest hidden, so a page without animation is never covered. Opening a pin zooms toward it; leaving zooms back out (`map-return`).
 - **Unveil** (1400 ms) and **Reveal** (scroll-driven rise where `view()` exists) for public imagery and sections.
 - **Accordions:** `<details>` opens to its real height through `interpolate-size: allow-keywords`.
-- **Splash and sound:** the splash and the angklung and gamelan audio belong to the landing only. The splash shows once per browser session; the audio is off until the visitor turns it on, and the choice is remembered on the device.
+- **Splash and sound:** the splash and the angklung and gamelan audio belong to the landing only, and the audio toggle is a 40 px icon button in the landing nav, never floating over content. The splash shows once per browser session; the audio is off until the visitor turns it on, and the choice is remembered on the device.
 - Only opacity, transform, translate, and filter animate. Under reduced motion every animation becomes a 180 ms fade with no delay and transitions shorten to 120 ms.
 
 ### Assets
