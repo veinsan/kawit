@@ -342,7 +342,7 @@ All sizes are BoardUI composite utilities (`styles/typography.css`) that set siz
 Spacing is Tailwind's 4 px scale (`gap-2`, `p-4`, `py-18`), with `gap` preferred over per-child margins.
 - **Public pages:** content in a 1120 px column with 16 px side padding; section rhythm 72 px vertical (`py-18`), 40 px between blocks. The landing tour is full-bleed. Map pins sit on the diorama by percentage; on phones they show only their status icon.
 - **`/masuk`:** two columns from `lg` (landscape statement and role cards); the statement panel hides on smaller screens.
-- **Exporter screens:** a floating glass rail (`rail`, 256 px) inset 16 px from the viewport and full height, beside the content area. Below `lg` the rail becomes a sticky top bar with horizontally scrolling nav. The map side panel (`panel`, 400 px) floats 8 px inside the map's right edge.
+- **Exporter screens:** a flat dark rail (`rail`, 256 px, `neutral-950`, white hairlines, no ornament) inset 16 px from the viewport and full height, beside the content area. Below `lg` the rail becomes a sticky top bar with horizontally scrolling nav. The map side panel (`panel`, 400 px) floats 8 px inside the map's right edge.
 - **Farmer view:** one column, max 480 px, 16 px page padding, 24 px between blocks. A floating strong-glass bottom bar holds exactly four items (Kebunku, Setoran, Izin Data, Pesan) with 60 px targets; the page reserves 120 px at the bottom for it. Designed and tested at 360 px.
 - **Public origin page (`/l/[slug]`):** a single column, max width 480 px.
 - **Dossier print page:** A4 portrait with 15 mm margins; the photographic ground is removed and status colors print exactly.
@@ -394,7 +394,7 @@ BoardUI's Button (`components/base/buttons/button.tsx`); Next links and file lab
 - **Hover:** a 2 px inset `neutral-300` ring. **Focus:** the ring steps to `neutral-400`. **Disabled:** 60% opacity. Client forms use BoardUI's Input, Select, and Textarea.
 
 ### Navigation
-- **Exporter rail:** nav rows (`navRowClass`) in `text-body-medium` secondary text with no fill at rest, a `neutral-200` tray on hover, one step darker on press. The selected row (`navRowActiveClass`) is white with primary text and the nav-selected ring.
+- **Exporter rail:** white rows at 75% on the dark rail with no fill at rest, a white 10% tray on hover, 15% on press. The selected row is white at 12% with a white hairline and a 12% top highlight; focus is an `accent-300` ring.
 - **Landing nav:** a fixed liquid-glass pill, max 1120 px, logo left, nav-row links and one primary Masuk right.
 - **Farmer bottom bar:** strong glass, four equal columns, 60 px items with 24 px icons over a semibold label; active is `accent-700` with white text.
 
@@ -405,7 +405,10 @@ Kubai line icons (24 px grid, stroke 2, outline, `currentColor`), generated into
 A glass pin on the diorama: a 36 px liquid-glass disc with the status icon (a dot for the lot) and, from `md`, a strong-glass pill with the plot name and status. Pins condense onto the map in sequence; hover lifts the disc to 110%, press darkens it. Every pinned sample is labelled "Data contoh".
 
 ### Demo Tour (`app/(exporter)/eksportir/demo-tour.tsx`)
-A white card under the dashboard header, shown only to the demo exporter: a `<details>` that starts open until every tracked step is done, a count and one evergreen segment per tracked step in the summary, and a grid of step tiles (number or check in a 24 px disc, title, one sentence, one small button). The next step's tile takes the `accent-50` fill, an `accent-500` border, and the primary button "Mulai langkah ini"; the others are secondary "Buka". Steps are ticked from data, never from clicks (`lib/demo-tour.ts`). The farmer step's button switches role through `components/demo-switch.tsx`. In the farmer view the demo farmer sees one strip at the top of the page with the tour's farmer step and "Kembali ke eksportir"; it is the one exception to the four-actions rule, demo accounts only.
+A white card under the dashboard header, shown only to the demo exporter, in two parts: on the left the current step ("langkah N dari 7", its title, one sentence, and the one primary button), on the right all seven steps as compact rows in two columns (number or check in a 24 px disc, title), each row opening its step. The current row takes the `accent-50` fill; done rows turn secondary with an `accent-500` check. Steps are ticked from data, never from clicks (`lib/demo-tour.ts`). The farmer step's button switches role through `components/demo-switch.tsx`. In the farmer view the demo farmer sees one strip at the top of the page with the tour's farmer step and "Kembali ke eksportir"; it is the one exception to the four-actions rule, demo accounts only.
+
+### Dashboard
+Plain page header (title, exporter name, "Data contoh" in tertiary text, secondary and primary button). Figures: one wide card for "Kg siap Eropa" with the ready EU lot codes as mono tags, the signature of the lot stencilled on a sack, beside three compact number cards; no pattern, no icons, no hover lift. The plot map is the one colourful moment: full bleed inside its card, 480 px, zoomed until the imagery fills the width, with one stacked bar of the four status shares and the counts under it. The task queue sits beside it as a list (plot, farmer, badge), counts in mono.
 
 ### Review Steps
 The review workspace reads as three steps: a row of three tiles under the header (Periksa hasil cek, Minta bukti, Putuskan; the current one in `accent-50` with an `accent-500` border, a check in an `accent-500` disc when done) and the same numbered headings on the sections. The left column is step 1 (imagery, summary, check values, legal basis); the right column is step 2 above step 3, so the request comes before the decision. Check values list loss per year only for years with loss.
