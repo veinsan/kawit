@@ -46,13 +46,15 @@ const SOURCES: Record<string, { label: string; href: string }> = {
 };
 
 // Plain meanings for the words a judge meets on every screen.
-const TERMS: { term: string; text: string; status?: true }[] = [
-  { term: "EUDR", text: "Aturan Uni Eropa tentang produk bebas deforestasi (Regulation (EU) 2023/1115). Kopi hanya boleh dijual di sana kalau kebunnya tidak membuka hutan setelah 31 Desember 2020." },
-  { term: "Kopi naungan atau agroforestri", text: "Kopi yang ditanam di bawah pohon pelindung. Dari satelit tampak seperti hutan, padahal Komisi Eropa menganggapnya lahan pertanian." },
-  { term: "Kawasan hutan dan LMDH", text: "Lahan hutan negara, di Jawa banyak dikelola Perhutani. Petani boleh berkebun di sana lewat kerja sama Lembaga Masyarakat Desa Hutan (LMDH) atau izin perhutanan sosial." },
-  { term: "Status kebun", text: "Hasil cek satelit, selalu dengan warna, nama, dan ikon. Selain Lolos cek, setiap status diperiksa reviewer sebelum setorannya boleh masuk lot Eropa.", status: true },
-  { term: "Lot", text: "Kumpulan setoran kopi yang dikirim bersama, misalnya satu kontainer. Lot Eropa hanya menerima setoran dari kebun yang sudah lolos." },
-  { term: "Dossier dan TRACES", text: "Dossier adalah kumpulan bukti untuk satu lot yang diserahkan ke importir. TRACES adalah sistem Komisi Eropa tempat importir melapor, dan Kawit menyiapkan file kebunnya dalam format sistem itu." },
+// Six-column grid: three cards, then two wider ones, then the status legend across the full width, so every
+// row has cards of one height.
+const TERMS: { term: string; text: string; span: string; status?: true }[] = [
+  { term: "EUDR", span: "lg:col-span-2", text: "Aturan Uni Eropa tentang produk bebas deforestasi (Regulation (EU) 2023/1115). Kopi hanya boleh dijual di sana kalau kebunnya tidak membuka hutan setelah 31 Desember 2020." },
+  { term: "Kopi naungan atau agroforestri", span: "lg:col-span-2", text: "Kopi yang ditanam di bawah pohon pelindung. Dari satelit tampak seperti hutan, padahal Komisi Eropa menganggapnya lahan pertanian." },
+  { term: "Kawasan hutan dan LMDH", span: "lg:col-span-2", text: "Lahan hutan negara, di Jawa banyak dikelola Perhutani. Petani boleh berkebun di sana lewat kerja sama Lembaga Masyarakat Desa Hutan (LMDH) atau izin perhutanan sosial." },
+  { term: "Lot", span: "lg:col-span-3", text: "Kumpulan setoran kopi yang dikirim bersama, misalnya satu kontainer. Lot Eropa hanya menerima setoran dari kebun yang sudah lolos." },
+  { term: "Dossier dan TRACES", span: "sm:col-span-2 lg:col-span-3", text: "Dossier adalah kumpulan bukti untuk satu lot yang diserahkan ke importir. TRACES adalah sistem Komisi Eropa tempat importir melapor, dan Kawit menyiapkan file kebunnya dalam format sistem itu." },
+  { term: "Status kebun", span: "sm:col-span-2 lg:col-span-6", text: "Hasil cek satelit, selalu dengan warna, nama, dan ikon. Selain Lolos cek, setiap status diperiksa reviewer sebelum setorannya boleh masuk lot Eropa.", status: true },
 ];
 
 const STATUS_MEANING: { status: PlotStatus; text: string }[] = [
@@ -317,16 +319,16 @@ export default function Home() {
             <h2 id="istilah-title" className="reveal text-display-4-semibold">
               Istilah yang sering muncul di Kawit
             </h2>
-            <dl className="reveal grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            <dl className="reveal grid gap-3 sm:grid-cols-2 lg:grid-cols-6">
               {TERMS.map((t) => (
-                <div key={t.term} className="card flex flex-col gap-2 p-5">
+                <div key={t.term} className={`card flex flex-col gap-2 p-5 ${t.span}`}>
                   <dt className="text-title-3-semibold">{t.term}</dt>
-                  <dd className="text-body-2-regular text-text-secondary">{t.text}</dd>
+                  <dd className="max-w-[72ch] text-body-2-regular text-text-secondary">{t.text}</dd>
                   {t.status && (
-                    <dd>
-                      <ul className="flex flex-col gap-1.5 text-body-2-regular">
+                    <dd className="mt-2">
+                      <ul className="grid gap-3 text-body-2-regular sm:grid-cols-2 lg:grid-cols-4">
                         {STATUS_MEANING.map((m) => (
-                          <li key={m.status} className="flex items-center gap-2">
+                          <li key={m.status} className="flex flex-col items-start gap-1.5">
                             <StatusBadge status={m.status} /> {m.text}
                           </li>
                         ))}

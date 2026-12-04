@@ -314,9 +314,10 @@ function Slide({ stop, i, current }: { stop: Stop; i: number; current: boolean }
           </dl>
           {!stop.status && (
             <div className="slide-parallax-card-2 flex flex-col gap-4">
-              <ul className="flex flex-col gap-2">
+              {/* One shared grid (subgrid rows), so the badge column fits the widest label and names line up. */}
+              <ul className="grid gap-y-2 sm:grid-cols-[max-content_max-content_1fr] sm:gap-x-3">
                 {PLOTS.map((p) => (
-                  <li key={p.name} className="grid grid-cols-[auto_1fr] items-center gap-x-2.5 gap-y-0.5 text-body-2-regular sm:grid-cols-[88px_1fr_auto]">
+                  <li key={p.name} className="grid grid-cols-[auto_1fr] items-center gap-x-2.5 gap-y-0.5 text-body-2-regular sm:col-span-3 sm:grid-cols-subgrid">
                     <span className="justify-self-start">{p.status && <StatusBadge status={p.status} />}</span>
                     <span className="font-medium text-text-white">{p.name}</span>
                     <span className="col-span-2 pl-1 text-caption-1-regular text-text-white/70 sm:col-span-1 sm:pl-0 sm:text-right sm:text-body-2-regular">{p.outcome}</span>
@@ -691,8 +692,16 @@ export function Jelajah() {
         </div>
       )}
 
+      {/* The map is taller than the hero and is cut at its edge, which shows once the page scrolls. */}
+      {!open && (
+        <div
+          aria-hidden="true"
+          className="hero-edge-fade pointer-events-none absolute inset-x-0 bottom-0 z-[15] h-32 bg-[linear-gradient(180deg,transparent_0%,rgb(246_243_236_/_0.55)_45%,rgb(246_243_236_/_0.9)_75%,var(--color-paper)_100%)] lg:h-60"
+        />
+      )}
+
       <div
-        className={`z-20 flex-wrap items-center justify-center gap-3 px-4 pb-6 lg:pointer-events-none lg:absolute lg:inset-x-0 lg:bottom-6 lg:block lg:px-4 lg:pb-0 ${
+        className={`relative z-20 flex-wrap items-center justify-center gap-3 px-4 pb-6 lg:pointer-events-none lg:absolute lg:inset-x-0 lg:bottom-6 lg:block lg:px-4 lg:pb-0 ${
           open ? "hidden lg:block" : "flex"
         }`}
       >

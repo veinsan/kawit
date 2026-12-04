@@ -368,6 +368,11 @@ html[data-scrolled="true"] .kawung-nav {
   will-change: transform, opacity, filter;
 }
 
+/* Fades the map's cut edge into the paper once the page scrolls; at rest the lowest pins stay crisp. */
+.hero-edge-fade {
+  opacity: clamp(0, calc(var(--scroll-hero, 0) * 6), 1);
+}
+
 /* Detail slide multi-layer parallax: responds to both inertial scroll (--scroll-hero) and cursor (--px/--py). */
 .slide-parallax-visual {
   transform: perspective(1200px)
@@ -619,7 +624,8 @@ details[open]::details-content {
   .slide-parallax-card-2,
   .slide-parallax-controls,
   .slide-diorama-3d,
-  .slide-lens-3d {
+  .slide-lens-3d,
+  .hero-edge-fade {
     transform: none;
     opacity: 1;
     filter: none;
