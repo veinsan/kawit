@@ -404,6 +404,12 @@ Kubai line icons (24 px grid, stroke 2, outline, `currentColor`), generated into
 ### Plot Reading (signature)
 A glass pin on the diorama: a 36 px liquid-glass disc with the status icon (a dot for the lot) and, from `md`, a strong-glass pill with the plot name and status. Pins condense onto the map in sequence; hover lifts the disc to 110%, press darkens it. Every pinned sample is labelled "Data contoh".
 
+### Demo Tour (`app/(exporter)/eksportir/demo-tour.tsx`)
+A white card under the dashboard header, shown only to the demo exporter: a `<details>` that starts open until every tracked step is done, a count and one evergreen segment per tracked step in the summary, and a grid of step tiles (number or check in a 24 px disc, title, one sentence, one small button). The next step's tile takes the `accent-50` fill, an `accent-500` border, and the primary button "Mulai langkah ini"; the others are secondary "Buka". Steps are ticked from data, never from clicks (`lib/demo-tour.ts`). The farmer step's button switches role through `components/demo-switch.tsx`. In the farmer view the demo farmer sees one strip at the top of the page with the tour's farmer step and "Kembali ke eksportir"; it is the one exception to the four-actions rule, demo accounts only.
+
+### Review Steps
+The review workspace reads as three steps: a row of three tiles under the header (Periksa hasil cek, Minta bukti, Putuskan; the current one in `accent-50` with an `accent-500` border, a check in an `accent-500` disc when done) and the same numbered headings on the sections. The left column is step 1 (imagery, summary, check values, legal basis); the right column is step 2 above step 3, so the request comes before the decision. Check values list loss per year only for years with loss.
+
 ### Demo Role Card
 On `/masuk`: a liquid-glass card at 24 px corners with a clay object, the role and a short note; hover lifts 2 to 4 px and brightens toward white, press darkens.
 
@@ -423,6 +429,7 @@ On `/masuk`: a liquid-glass card at 24 px corners with a clay object, the role a
 - **Clouds and dive:** on load two blurred cloud banks part over the map; they rest hidden, so a page without animation is never covered. Opening a pin zooms toward it; leaving zooms back out (`map-return`).
 - **Unveil** (1400 ms) and **Reveal** (scroll-driven rise where `view()` exists) for public imagery and sections.
 - **Accordions:** `<details>` opens to its real height through `interpolate-size: allow-keywords`.
+- **Splash and sound:** the splash and the angklung and gamelan audio belong to the landing only. The splash shows once per browser session; the audio is off until the visitor turns it on, and the choice is remembered on the device.
 - Only opacity, transform, translate, and filter animate. Under reduced motion every animation becomes a 180 ms fade with no delay and transitions shorten to 120 ms.
 
 ### Assets
@@ -442,7 +449,8 @@ Soft clay 3D objects, the dioramas, and the highland landscape are Figma AI rast
 
 ### Don't:
 - **Don't** use red, yellow, green, or blue outside the status system on exporter screens.
-- **Don't** put more than four actions on a farmer screen.
+- **Don't** put more than four actions on a farmer screen (the demo-only tour strip is the one exception).
+- **Don't** play sound or show a splash on working screens.
 - **Don't** show farmer names or exact coordinates on the public origin page.
 - **Don't** let aksara carry text a user must read.
 - **Don't** put tables or forms directly on glass.
