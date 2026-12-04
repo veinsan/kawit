@@ -269,7 +269,7 @@ The palette and fonts still await the Frontend Lead's confirmation. The landing 
 - BoardUI components and semantic tokens, re-tinted through the evergreen accent ramp and the green-tinted neutral ramp.
 - Allo, one variable family for every role; its optical-size axis tightens headlines on its own.
 - One warm paper ground (`paper`) behind every surface, like a field ledger; white cards sit on it.
-- Newsreader, a serif, for page titles and public headlines; Allo for everything a user works with.
+- Allo for every text on every screen, headlines included; no second family.
 - White working cards (24 px corners, 1 px hairline, 1 px contact shadow); glass only over imagery and for the floating shell.
 - Kubai line icons whose small hover motion plays when the surrounding control is hovered or focused.
 - Status is always color, label, and icon, and status hues mean status only.
@@ -313,7 +313,6 @@ Evergreen and green-tinted neutrals on misty pale green, with sage, mist, and sk
 
 ## Typography
 
-**Display font:** Newsreader (SIL OFL), loaded through `next/font/google`, for every `h1` and every `text-display-*` headline at weight 500 with -0.01em tracking (an unlayered rule in `app/globals.css`). It makes a working screen read as a page.
 **Font:** Allo by Josh Puckett (SIL OFL), Friendly cut, self-hosted variable font (wght 100 to 900, opsz 9 to 32, Latin subset), with ui-sans-serif and system-ui as fallbacks. `font-optical-sizing: auto` lets the opsz axis tighten large sizes.
 **Aksara Font:** Noto Sans Sundanese, decorative only.
 
@@ -426,7 +425,7 @@ The review workspace reads as three steps: a row of three tiles under the header
 On `/masuk`: a liquid-glass card at 24 px corners with a clay object, the role and a short note; hover lifts 2 to 4 px and brightens toward white, press darkens.
 
 ### Landing Tour (`app/(public)/jelajah.tsx`)
-- **Map view:** headline, lead, then the two actions under the lead ("Coba sebagai eksportir" light, "Lihat kebun contoh" outline), so they never cover a pin, then the diorama map (`jelajah-map.webp`) feathered into the ground by a radial mask, captioned "Ilustrasi · Data contoh". Five glass pins: four plots and the lot. The map drifts up to 16 px with the pointer (`.parallax`, transform only).
+- **Map view:** headline, lead, then the two actions under the lead ("Coba sebagai eksportir" light, "Lihat kebun contoh" outline), so they never cover a pin, then the diorama map (`jelajah-map.webp`) feathered into the ground by a radial mask, captioned as an illustration with sample data. Five glass pins: four plots and the lot. The map drifts up to 16 px with the pointer (`.parallax`, transform only).
 - **Plot slides:** a carousel of five slides (four plots, then Lot EU-2026-01). Each slide pairs a diorama with the plot name in capitals, its area and "Data contoh", a status badge, and two rows: what the satellite reads, what Kawit does. The KUNING slide carries the satellite lens labelled "Ilustrasi". The lot slide lists each plot's outcome and the demo calls to action.
 - **Lot card:** the strong-glass progress card bottom-left counts plots visited and fills one status-colored segment per plot; it opens the lot slide.
 - **Controls:** back to the map, previous/next, dots, arrow keys, Escape, and drag or swipe. Rules in `lib/carousel.ts`: a drag over 22% of the width or a flick over 0.45 px/ms moves one slide; past either end the slide follows with rubber-band resistance; release settles on the spring curve.
@@ -468,3 +467,7 @@ Soft clay 3D objects, the dioramas, and the highland landscape are Figma AI rast
 - **Don't** put tables or forms directly on glass.
 - **Don't** use raw palette classes or hex literals in screens.
 - **Don't** add uppercase tracked labels above headings.
+
+## Separators
+
+UI text never uses the middle dot (·) or a bullet as a separator. Join parts with a comma, put a qualifier such as Data contoh in parentheses, or start a new sentence. Browser tab titles use "Page | Kawit".
