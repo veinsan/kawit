@@ -1,7 +1,7 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { HOME, type Role } from "@/lib/roles";
+import { HOME, roleForPath, type Role } from "@/lib/roles";
 import { createClient } from "@/lib/supabase/server";
 
 export type SignInState = { error: string } | null;
@@ -35,6 +35,22 @@ export async function signInDemo(_: SignInState, formData: FormData): Promise<Si
   const password = process.env.DEMO_PASSWORD;
   if (!password) return { error: "Akun demo belum disiapkan di server." };
   return signIn(DEMO_EMAIL[role], password);
+}
+
+// Demo only: move between the demo exporter and the demo farmer without the sign-in page, so a
+// judge can follow the story across both views. A real account never gets here.
+export async function switchDemoRole(formData: FormData) {
+  const role = formData.get("role");
+  const next = String(formData.get("next") ?? "");
+  const password = process.env.DEMO_PASSWORD;
+  if ((role !== "exporter" && role !== "farmer") || !password) redirect("/masuk");
+  const supabase = await createClient();
+  const { data } = await supabase.auth.getUser();
+  if (!Object.values(DEMO_EMAIL).includes(data.user?.email ?? "")) redirect("/masuk");
+  const { error } = await supabase.auth.signInWithPassword({ email: DEMO_EMAIL[role], password });
+  if (error) redirect("/masuk");
+  // Only a path inside the new role's own section, so the form cannot send the browser elsewhere.
+  redirect(roleForPath(next) === role && !next.includes("//") ? next : HOME[role]);
 }
 
 export async function signOut() {

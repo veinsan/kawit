@@ -1,5 +1,9 @@
+import { Suspense } from "react";
 import { signOut } from "@/app/(public)/masuk/actions";
-import { ConsentIcon, DeliveryIcon, LogoutIcon, MessageIcon, PlotIcon } from "@/components/icons";
+import { DemoSwitch } from "@/components/demo-switch";
+import { ArrowRightIcon, ConsentIcon, DeliveryIcon, LogoutIcon, MessageIcon, PlotIcon } from "@/components/icons";
+import { DEMO_BIRU_PLOT } from "@/lib/demo-tour";
+import { farmerProfile, farmerRequests } from "./petani/data";
 import { Logo } from "@/components/logo";
 import { Nav, type NavItem } from "@/components/nav";
 import { buttonClass } from "@/lib/ui";
@@ -11,6 +15,30 @@ const NAV: NavItem[] = [
   { href: "/petani/izin", label: "Izin Data", icon: <ConsentIcon size={24} /> },
   { href: "/petani/pesan", label: "Pesan", icon: <MessageIcon size={24} /> },
 ];
+
+// Demo only: where the farmer step of the demo tour happens, and the way back to the exporter.
+async function DemoStrip() {
+  const farmer = await farmerProfile();
+  if (!farmer?.isDemo) return null;
+  const requests = await farmerRequests();
+  const open = requests.some((r) => r.plotId === DEMO_BIRU_PLOT && r.status === "terkirim");
+  const answered = requests.some((r) => r.plotId === DEMO_BIRU_PLOT && r.status !== "terkirim");
+  const text = open
+    ? "Buka Pesan, lalu kirim foto dari kebun untuk permintaan eksportir. Setelah terkirim, kembali ke eksportir untuk memutuskan."
+    : answered
+      ? "Foto sudah terkirim. Kembali ke eksportir: fotonya sudah muncul di halaman review."
+      : "Belum ada permintaan bukti. Kembali ke eksportir dan kirim permintaan untuk Kebun Leuweung Malabar dulu.";
+  return (
+    <aside aria-label="Tur demo" className="flex flex-col gap-2 rounded-2xl border border-accent-500/40 bg-accent-50 p-3 text-body-2-regular">
+      <p>
+        <span className="font-semibold">Tur demo.</span> {text}
+      </p>
+      <DemoSwitch role="exporter" next={`/eksportir/review/${DEMO_BIRU_PLOT}`} className={buttonClass("secondary", "small", "w-fit")}>
+        Kembali ke eksportir <ArrowRightIcon size={14} />
+      </DemoSwitch>
+    </aside>
+  );
+}
 
 export default function FarmerLayout({ children }: LayoutProps<"/">) {
   return (
@@ -25,7 +53,12 @@ export default function FarmerLayout({ children }: LayoutProps<"/">) {
           </form>
         </div>
       </header>
-      <main id="konten-utama" className="settle flex flex-1 flex-col gap-6 p-4 pb-[120px] text-title-3-regular">{children}</main>
+      <main id="konten-utama" className="settle flex flex-1 flex-col gap-6 p-4 pb-[120px] text-title-3-regular">
+        <Suspense fallback={null}>
+          <DemoStrip />
+        </Suspense>
+        {children}
+      </main>
       <Nav
         items={NAV}
         label="Navigasi petani"

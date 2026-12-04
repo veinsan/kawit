@@ -1,4 +1,5 @@
 import { cache } from "react";
+import { DEMO_BIRU_PLOT, DEMO_EU_LOT_CODE, DEMO_MERAH_PLOT, type TourFacts } from "@/lib/demo-tour";
 import { createClient } from "@/lib/supabase/server";
 
 // Shape of public.exporter_kpis() (migration 20261203000001). Weight in grams.
@@ -30,7 +31,28 @@ export async function exporterProfile(): Promise<{ name: string; isDemo: boolean
   return data ? { name: data.name, isDemo: data.is_demo } : null;
 }
 
-export type BlockedLot = { lot_id: string; code: string; ineligible: number; deliveries: number };
+// What the demo story has left in the data so far (lib/demo-tour.ts), read under the exporter's RLS.
+export async function tourFacts(): Promise<TourFacts> {
+  const supabase = await createClient();
+  const [requests, evidence, verified, merah, lot] = await Promise.all([
+    supabase.from("evidence_requests").select("id", { count: "exact", head: true }).eq("plot_id", DEMO_BIRU_PLOT),
+    supabase.from("evidence").select("id", { count: "exact", head: true }).eq("plot_id", DEMO_BIRU_PLOT),
+    supabase.from("plot_verification").select("verified").eq("plot_id", DEMO_BIRU_PLOT).maybeSingle<{ verified: boolean }>(),
+    supabase.from("deliveries").select("lot_items(lots(market))").eq("plot_id", DEMO_MERAH_PLOT)
+      .returns<{ lot_items: { lots: { market: string } | null } | null }[]>(),
+    supabase.from("lots").select("id, dossiers(id)").eq("code", DEMO_EU_LOT_CODE).maybeSingle<{ id: string; dossiers: { id: string }[] }>(),
+  ]);
+  return {
+    requested: (requests.count ?? 0) > 0,
+    answered: (evidence.count ?? 0) > 0,
+    decided: verified.data?.verified ?? false,
+    merahMoved: (merah.data ?? []).some((d) => d.lot_items?.lots?.market === "reguler"),
+    dossier: (lot.data?.dossiers.length ?? 0) > 0,
+    euLotId: lot.data?.id ?? null,
+  };
+}
+
+export type BlockedLot ={ lot_id: string; code: string; ineligible: number; deliveries: number };
 
 export async function blockedLots(): Promise<BlockedLot[]> {
   const supabase = await createClient();

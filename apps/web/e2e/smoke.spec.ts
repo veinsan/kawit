@@ -33,6 +33,21 @@ test("demo exporter sees the command center, map, review queue, and lots", async
   cspClean();
 });
 
+test("the demo tour switches to the farmer view and back without signing out", async ({ page }) => {
+  const cspClean = await watchCsp(page);
+  await page.goto("/masuk");
+  await page.getByRole("button", { name: "Masuk sebagai Eksportir" }).click();
+  await expect(page).toHaveURL(/\/eksportir$/);
+  await expect(page.getByText("Tur demo, sekitar 3 menit")).toBeVisible();
+  await page.getByRole("button", { name: "Masuk sebagai petani" }).click();
+  await expect(page).toHaveURL(/\/petani\/pesan$/);
+  await expect(page.getByRole("heading", { name: "Pesan" })).toBeVisible();
+  await page.getByRole("button", { name: "Kembali ke eksportir" }).click();
+  await expect(page).toHaveURL(/\/eksportir\/review\/d0000000-0000-0000-0000-0000000000c2$/);
+  await expect(page.getByRole("heading", { name: "Kebun Leuweung Malabar" })).toBeVisible();
+  cspClean();
+});
+
 test("demo farmer sees plot cards on a phone", async ({ page }) => {
   const cspClean = await watchCsp(page);
   await page.setViewportSize({ width: 360, height: 800 });

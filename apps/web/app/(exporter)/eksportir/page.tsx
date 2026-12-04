@@ -7,6 +7,7 @@ import { formatKg } from "@/lib/format";
 import { referenceUrls } from "@/lib/reference";
 import { buttonClass } from "@/lib/ui";
 import { blockedLots, exporterProfile, farmersWithoutConsent, kpis } from "./data";
+import { DemoTour } from "./demo-tour";
 import { MiniMap } from "./mini-map";
 import { plotFeatures } from "./peta/data";
 import { reviewQueue } from "./review/data";
@@ -204,6 +205,9 @@ export default function DasborPage() {
     <section className="flex flex-col gap-6">
       <Suspense fallback={<h1 className="text-title-1-semibold">Dasbor</h1>}>
         <Header />
+      </Suspense>
+      <Suspense fallback={null}>
+        <DemoTour />
       </Suspense>
       <Suspense fallback={<p className="text-text-secondary">Menghitung KPI...</p>}>
         <KpiCards />
