@@ -22,11 +22,13 @@ test("demo exporter sees the command center, map, review queue, and lots", async
   await expect(page.getByText("Kebun terpetakan")).toBeVisible();
   await expect(page.getByText("Antrean tugas")).toBeVisible();
 
-  await page.getByRole("link", { name: "Peta Risiko", exact: true }).click();
+  // The command center also links to the map, so go through the rail.
+  const nav = page.getByRole("navigation", { name: "Navigasi eksportir" });
+  await nav.getByRole("link", { name: "Peta Risiko", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Peta Risiko" })).toBeVisible();
-  await page.getByRole("link", { name: "Review", exact: true }).click();
+  await nav.getByRole("link", { name: "Review", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Review" })).toBeVisible();
-  await page.getByRole("link", { name: "Lot", exact: true }).click();
+  await nav.getByRole("link", { name: "Lot", exact: true }).click();
   await expect(page.getByText("Alur setoran musim ini")).toBeVisible();
   cspClean();
 });

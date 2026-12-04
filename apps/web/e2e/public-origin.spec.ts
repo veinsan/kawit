@@ -13,7 +13,9 @@ test("public origin page shows the lot without names, phones, or coordinates", a
   // Everything the browser received, including the streamed payload, not only the visible text.
   const html = await page.content();
   for (const name of ["Ade Gunawan", "Ade Hermawan", "Pak Asep"]) expect(html).not.toContain(name);
-  expect(html).not.toMatch(/-?1?\d{1,2}\.\d{5,}/); // six-decimal coordinates
+  // SVG path data (icons, in the markup and in the streamed payload) is drawing geometry, not a location.
+  const withoutPaths = html.replace(/ d="[^"]*"/g, "").replace(/\\"d\\":\\"[^"\\]*\\"/g, "");
+  expect(withoutPaths).not.toMatch(/-?1?\d{1,2}\.\d{5,}/); // six-decimal coordinates
   expect(html).not.toMatch(/\b62\d{8,}\b/); // Indonesian phone numbers
   expect(html).not.toMatch(/"(geom|lat|lon|coordinates)"/);
 
