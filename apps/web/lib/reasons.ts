@@ -4,5 +4,5 @@ export const REASON_TEXT: Record<string, string> = {
   forest_2020_present: "Peta hutan 2020 (JRC) menandai hutan di kebun, sering karena pohon naungan.",
   in_forest_estate: "Kebun berada di kawasan hutan negara.",
   loss_above_threshold: "Kehilangan tutupan pohon setelah 2020 di atas ambang.",
-  loss_below_threshold: "Ada kehilangan tutupan pohon kecil setelah 2020, di bawah ambang.",
+  loss_below_threshold: "Ada sedikit tutupan pohon yang hilang setelah 2020, masih di bawah ambang.",
 };

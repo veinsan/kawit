@@ -11,7 +11,7 @@ export async function createLot(_: FormState, formData: FormData): Promise<FormS
   const code = String(formData.get("code") ?? "").trim().toUpperCase();
   const market = String(formData.get("market") ?? "");
   const season = String(formData.get("harvest_season") ?? "").trim();
-  if (!/^[A-Z0-9-]{3,30}$/.test(code)) return { error: "Kode lot 3 sampai 30 huruf, angka, atau tanda hubung." };
+  if (!/^[A-Z0-9-]{3,30}$/.test(code)) return { error: "Kode lot harus 3 sampai 30 karakter, berisi huruf, angka, atau tanda hubung." };
   if (market !== "eu" && market !== "reguler") return { error: "Pilih pasar lot." };
 
   const supabase = await createClient();

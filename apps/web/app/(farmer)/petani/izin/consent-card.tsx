@@ -34,7 +34,7 @@ export function ConsentCard({ exporter }: { exporter: { id: string; name: string
       {exporter.active && confirming && (
         <div className="flex flex-col gap-2">
           <p>
-            Eksportir ini tidak bisa lagi melihat kebun, nomor HP, dan foto Bapak atau Ibu. Kopi dari kebun ini tidak bisa masuk
+            Kalau izin dicabut, eksportir ini tidak bisa lagi melihat kebun, nomor HP, dan foto Bapak atau Ibu. Kopi dari kebun ini juga tidak bisa masuk
             lot Eropa eksportir ini.
           </p>
           <button type="button" disabled={pending} onClick={() => run(revokeConsent)} className={button("danger")}>

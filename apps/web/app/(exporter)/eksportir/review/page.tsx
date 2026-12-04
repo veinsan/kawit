@@ -71,7 +71,7 @@ async function Queue({ searchParams }: { searchParams: Promise<Record<string, st
           Perlu keputusan <span className="tabular-nums text-text-secondary">({open.length})</span>
         </h2>
         <ListFilter path="/eksportir/review" query={query} counts={counts} total={all.filter(isOpen).length} placeholder="Cari kebun, petani, kelompok" />
-        <QueueTable imagery={imagery} positions={positions} items={open} empty={filtered ? "Tidak ada kebun yang cocok dengan saringan ini." : "Semua kebun yang ditandai sudah diputuskan."} />
+        <QueueTable imagery={imagery} positions={positions} items={open} empty={filtered ? "Tidak ada kebun yang cocok dengan filter ini." : "Semua kebun yang ditandai sudah diputuskan."} />
       </section>
       <details className="card p-4">
         <summary className="cursor-pointer text-title-3-semibold">
@@ -91,7 +91,7 @@ export default function ReviewPage({ searchParams }: PageProps<"/eksportir/revie
       <div className="flex flex-col gap-1">
         <h1 className="text-title-1-semibold">Review</h1>
         <p className="text-text-secondary">
-          Kebun berstatus KUNING, MERAH, atau BIRU perlu keputusan manusia sebelum setorannya boleh masuk lot Eropa.
+          Kebun berstatus KUNING, MERAH, atau BIRU perlu keputusan reviewer sebelum setorannya boleh masuk lot Eropa.
         </p>
       </div>
       <Suspense fallback={<Loading label="Memuat antrean..." kind="list" />}>

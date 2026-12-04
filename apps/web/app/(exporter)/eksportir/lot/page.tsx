@@ -73,8 +73,8 @@ export default function LotPage() {
       <div className="flex flex-col gap-1">
         <h1 className="text-title-1-semibold">Lot</h1>
         <p className="text-text-secondary">
-          Lot Eropa hanya menerima setoran dari kebun terverifikasi: HIJAU, atau lolos review. Setoran lain masuk lot
-          reguler.
+          Lot Eropa hanya menerima setoran dari kebun terverifikasi, yaitu yang berstatus HIJAU atau sudah lolos review. Setoran
+          lain masuk lot reguler.
         </p>
       </div>
       <Suspense fallback={<Loading label="Memuat lot..." kind="table" />}>

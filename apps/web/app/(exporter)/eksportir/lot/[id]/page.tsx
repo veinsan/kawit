@@ -67,7 +67,7 @@ async function Builder({ params }: { params: Promise<{ id: string }> }) {
         <p className="text-text-secondary">
           Musim {lot.harvestSeason ?? "–"}, {lot.deliveries} setoran, {formatKg(lot.grams)}.{" "}
           {lot.market === "eu"
-            ? "Database menolak setoran dari kebun yang belum terverifikasi atau petani tanpa izin aktif."
+            ? "Lot ini otomatis menolak setoran dari kebun yang belum terverifikasi atau dari petani tanpa izin aktif."
             : "Lot reguler menerima semua setoran."}
         </p>
       </div>
@@ -85,7 +85,7 @@ async function Builder({ params }: { params: Promise<{ id: string }> }) {
         </section>
       )}
       <LotBuilder lot={{ id: lot.id, market: lot.market }} rows={rows} regularLots={lots.filter((l) => l.market === "reguler")} />
-      <p className="text-body-2-regular text-text-secondary">Kawit menyiapkan bukti. Keputusan kepatuhan EUDR ada di operator UE.</p>
+      <p className="text-body-2-regular text-text-secondary">Kawit menyiapkan bukti, sedangkan keputusan kepatuhan EUDR ada di tangan operator UE.</p>
     </>
   );
 }

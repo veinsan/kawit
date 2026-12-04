@@ -109,7 +109,7 @@ export function PlotSidePanel({ plotId, onClose }: { plotId: string; onClose: ()
             >
               Ubah kebun
             </Link>
-            <p className="text-body-2-regular text-text-secondary">Kawit menyiapkan bukti. Keputusan kepatuhan EUDR ada di operator UE.</p>
+            <p className="text-body-2-regular text-text-secondary">Kawit menyiapkan bukti, sedangkan keputusan kepatuhan EUDR ada di tangan operator UE.</p>
           </div>
         </>
       )}

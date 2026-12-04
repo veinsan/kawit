@@ -21,7 +21,7 @@ async function EditPlot({ params }: { params: Promise<{ id: string }> }) {
         <p className="flex items-center gap-2 text-text-secondary">
           {plot.farmers?.name}, status saat ini {status ? <StatusBadge status={status} /> : "belum dicek"}
         </p>
-        <p className="text-body-2-regular text-text-secondary">Mengubah bentuk membuat cek baru. Keputusan review atas bentuk lama tidak berlaku lagi.</p>
+        <p className="text-body-2-regular text-text-secondary">Kalau bentuk kebun diubah, Kawit menjalankan cek baru, dan keputusan review untuk bentuk lama tidak berlaku lagi.</p>
       </div>
       <PlotEditor
         plotId={plot.id}

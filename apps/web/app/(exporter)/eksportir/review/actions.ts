@@ -17,7 +17,7 @@ export async function recordDecision(_: DecisionState, formData: FormData): Prom
   const decision = String(formData.get("decision") ?? "");
   const reason = String(formData.get("reason") ?? "").trim();
   if (!DECISIONS.some((d) => d.value === decision)) return { error: "Pilih salah satu keputusan." };
-  if (reason.length < 10) return { error: "Tulis alasan keputusan, minimal 10 huruf." };
+  if (reason.length < 10) return { error: "Tulis alasan keputusan, minimal 10 karakter." };
 
   const supabase = await createClient();
   const [{ data: claims }, { data: exporterId }] = await Promise.all([
@@ -35,7 +35,7 @@ export async function recordDecision(_: DecisionState, formData: FormData): Prom
     decision,
     reason,
   });
-  if (error) return { error: "Keputusan gagal disimpan. Muat ulang halaman, mungkin kebun sudah dicek ulang." };
+  if (error) return { error: "Keputusan gagal disimpan. Muat ulang halaman, karena kebun ini mungkin sudah dicek ulang." };
   // Answered requests are settled by the decision; open ones stay open for the farmer.
   await supabase.from("evidence_requests").update({ status: "selesai" }).eq("plot_id", plotId).eq("status", "dijawab");
   refresh();
@@ -50,7 +50,7 @@ export type RequestState = { error?: string; ok?: string; whatsapp?: string } | 
 export async function requestEvidence(_: RequestState, formData: FormData): Promise<RequestState> {
   const plotId = String(formData.get("plot_id") ?? "");
   const message = String(formData.get("message") ?? "").trim();
-  if (message.length < 10) return { error: "Tulis permintaan bukti, minimal 10 huruf." };
+  if (message.length < 10) return { error: "Tulis permintaan bukti, minimal 10 karakter." };
   if (message.length > 1000) return { error: "Permintaan terlalu panjang, maksimal 1.000 huruf." };
 
   const supabase = await createClient();

@@ -79,7 +79,7 @@ export default function ExporterLayout({ children }: LayoutProps<"/">) {
               <LogoutIcon /> Keluar
             </button>
           </form>
-          <p className="px-1 text-body-2-regular text-text-white/55">Kawit menyiapkan bukti. Keputusan kepatuhan EUDR ada di operator UE.</p>
+          <p className="px-1 text-body-2-regular text-text-white/55">Kawit menyiapkan bukti, sedangkan keputusan kepatuhan EUDR ada di tangan operator UE.</p>
         </div>
       </aside>
       <main id="konten-utama" className="settle min-w-0 flex-1 p-4 lg:py-6 lg:pr-6 lg:pl-2 print:p-0">{children}</main>

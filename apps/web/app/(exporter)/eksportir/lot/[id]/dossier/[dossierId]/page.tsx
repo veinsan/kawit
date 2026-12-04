@@ -203,7 +203,7 @@ async function Dossier({ params }: { params: Promise<{ id: string; dossierId: st
         )}
 
         <footer className="border-t border-separator-border pt-2 text-text-secondary">
-          Kawit menyiapkan bukti. Keputusan kepatuhan EUDR ada di operator UE. Dossier {d.id}.
+          Kawit menyiapkan bukti, sedangkan keputusan kepatuhan EUDR ada di tangan operator UE. Dossier {d.id}.
         </footer>
       </article>
     </>

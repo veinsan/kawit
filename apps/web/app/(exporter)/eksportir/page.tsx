@@ -259,7 +259,7 @@ export default function DasborPage() {
           </Suspense>
         </div>
       </div>
-      <p className="text-body-2-regular text-text-tertiary">Kawit menyiapkan bukti. Keputusan kepatuhan EUDR ada di operator UE.</p>
+      <p className="text-body-2-regular text-text-tertiary">Kawit menyiapkan bukti, sedangkan keputusan kepatuhan EUDR ada di tangan operator UE.</p>
     </section>
   );
 }

@@ -153,7 +153,7 @@ export function FieldUpdate({ farmerId, plotId, requestId }: { farmerId: string;
       </button>
       {!photo && !position && (
         <p id="kirim-hint" className="text-body-2-regular text-text-secondary">
-          Ambil lokasi atau foto kebun terlebih dahulu untuk mengaktifkan tombol kirim.
+          Ambil lokasi atau foto kebun dulu, baru tombol Kirim bisa ditekan.
         </p>
       )}
       {error && (

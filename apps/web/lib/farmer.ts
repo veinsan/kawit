@@ -3,8 +3,8 @@ import type { PlotStatus } from "@/components/status-badge";
 // One plain sentence per plot for the farmer view (docs/PRD.md US-12). Short words only.
 const SENTENCE: Record<PlotStatus, string> = {
   HIJAU: "Kebun aman. Kopi dari kebun ini boleh masuk lot Eropa.",
-  KUNING: "Peta satelit melihat banyak pohon di kebun ini. Kirim foto di bawah pohon naungan supaya bisa diperiksa.",
-  MERAH: "Ada pohon yang hilang setelah tahun 2020. Petugas perlu memeriksa kebun ini.",
+  KUNING: "Dari satelit, kebun ini terlihat banyak pohon. Kirim foto dari bawah pohon naungan supaya bisa diperiksa.",
+  MERAH: "Ada pohon yang hilang di kebun ini setelah tahun 2020. Petugas eksportir perlu memeriksanya langsung.",
   BIRU: "Kebun ini ada di kawasan hutan negara. Kirim bukti kerja sama LMDH dan foto kebun.",
 };
 

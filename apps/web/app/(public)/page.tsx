@@ -412,7 +412,7 @@ export default function Home() {
             </p>
           </div>
           <p>
-            Kawit menyiapkan bukti. Keputusan kepatuhan EUDR ada di operator UE.{" "}
+            Kawit menyiapkan bukti, sedangkan keputusan kepatuhan EUDR ada di tangan operator UE.{" "}
             <Link href="/metodologi" className="font-semibold text-accent-700 underline">
               Metodologi dan batasan data
             </Link>

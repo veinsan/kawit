@@ -130,8 +130,8 @@ async function Origin({ params }: { params: Promise<{ slug: string }> }) {
       </section>
 
       <p className="text-body-2-regular text-text-secondary">
-        Nama petani dan titik kebun tidak ditampilkan di halaman ini untuk melindungi data petani. Kawit menyiapkan bukti.
-        Keputusan kepatuhan EUDR ada di operator UE.{" "}
+        Nama petani dan titik kebun sengaja tidak ditampilkan untuk melindungi data petani. Kawit menyiapkan bukti, sedangkan
+        keputusan kepatuhan EUDR ada di tangan operator UE.{" "}
         <Link href="/metodologi" className="font-semibold text-accent-700 underline">
           Cara Kawit memeriksa kebun
         </Link>
