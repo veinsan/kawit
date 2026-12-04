@@ -8,6 +8,7 @@ import { deliveries, lotList } from "../data";
 import { dossierList } from "../dossier";
 import { DossierButton } from "./dossier-button";
 import { LotBuilder } from "./lot-builder";
+import { Loading } from "@/components/skeleton";
 
 async function Dossiers({ lotId, empty }: { lotId: string; empty: boolean }) {
   const list = await dossierList(lotId);
@@ -92,7 +93,7 @@ async function Builder({ params }: { params: Promise<{ id: string }> }) {
 export default function LotDetailPage({ params }: PageProps<"/eksportir/lot/[id]">) {
   return (
     <section className="flex flex-col gap-6">
-      <Suspense fallback={<p className="text-text-secondary">Memuat lot...</p>}>
+      <Suspense fallback={<Loading label="Memuat lot..." kind="table" />}>
         <Builder params={params} />
       </Suspense>
     </section>

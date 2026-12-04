@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import { referenceUrls } from "@/lib/reference";
 import { plotFeatures } from "./data";
 import { RiskMap } from "./risk-map";
+import { Loading } from "@/components/skeleton";
 
 async function LoadedMap() {
   const [references, plots] = await Promise.all([referenceUrls(), plotFeatures()]);
@@ -15,7 +16,7 @@ export default function PetaPage() {
         <h1 className="text-title-1-semibold">Peta Risiko</h1>
         <p className="text-text-secondary">Klik kebun untuk melihat status, alasan, dan riwayat ceknya. Geser tahun untuk melihat kapan tutupan pohon hilang.</p>
       </div>
-      <Suspense fallback={<p className="text-text-secondary">Memuat peta...</p>}>
+      <Suspense fallback={<Loading label="Memuat peta..." kind="map" />}>
         <LoadedMap />
       </Suspense>
     </section>

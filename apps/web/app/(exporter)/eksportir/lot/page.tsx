@@ -5,6 +5,7 @@ import { lotFlow } from "@/lib/lot-flow";
 import { deliveries, farmerPlots, lotList } from "./data";
 import { DeliveryForm, LotForm } from "./forms";
 import { LotFlow } from "./lot-flow";
+import { Loading } from "@/components/skeleton";
 
 const card = "card p-4";
 
@@ -76,7 +77,7 @@ export default function LotPage() {
           reguler.
         </p>
       </div>
-      <Suspense fallback={<p className="text-text-secondary">Memuat lot...</p>}>
+      <Suspense fallback={<Loading label="Memuat lot..." kind="table" />}>
         <Lots />
       </Suspense>
     </section>

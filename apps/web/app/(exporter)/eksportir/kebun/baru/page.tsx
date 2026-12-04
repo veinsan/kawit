@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import { referenceUrls } from "@/lib/reference";
 import { consentedFarmers } from "../data";
 import { PlotEditor } from "../plot-editor";
+import { Loading } from "@/components/skeleton";
 
 async function NewPlotEditor() {
   const [farmers, references] = await Promise.all([consentedFarmers(), referenceUrls()]);
@@ -18,7 +19,7 @@ export default function NewPlotPage() {
           bisa dipilih.
         </p>
       </div>
-      <Suspense fallback={<p className="text-text-secondary">Memuat peta...</p>}>
+      <Suspense fallback={<Loading label="Memuat peta..." kind="map" />}>
         <NewPlotEditor />
       </Suspense>
     </section>

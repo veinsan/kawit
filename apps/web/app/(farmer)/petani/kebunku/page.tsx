@@ -10,38 +10,22 @@ async function Plots() {
   const [profile, plots] = await Promise.all([farmerProfile(), farmerPlots()]);
   return (
     <>
-      <header className="relative isolate flex flex-col gap-1.5 overflow-hidden rounded-3xl border border-accent-gold/30 bg-gradient-to-br from-accent-900 via-accent-800 to-accent-700 p-6 text-text-white shadow-[0_20px_50px_-24px_rgba(4,20,15,0.5)]">
-        <svg
-          aria-hidden="true"
-          viewBox="0 0 440 160"
-          fill="none"
-          preserveAspectRatio="xMidYMid slice"
-          className="pointer-events-none absolute inset-0 -z-10 size-full opacity-35"
-        >
-          <path d="M-20 120C90 75 210 105 460 45" stroke="#8FB5A0" strokeWidth="1" opacity="0.4" />
-          <path d="M-20 150C110 105 230 135 460 80" stroke="#B8892B" strokeWidth="1" opacity="0.34" />
-        </svg>
-        <span
-          aria-hidden="true"
-          className="pointer-events-none absolute right-4 -bottom-4 -z-10 font-[family-name:var(--font-aksara)] text-[84px] leading-none text-accent-gold/[0.09] select-none"
-        >
-          ᮊᮝᮤᮒ᮪
-        </span>
+      <header className="flex flex-col gap-1.5 pt-2">
         <div className="flex flex-wrap items-center gap-2">
-          <h1 className="text-title-1-bold text-text-white">Kebunku</h1>
+          <h1 className="text-display-4-semibold">Kebunku</h1>
           {profile?.isDemo && (
-            <span className="rounded-full border border-accent-gold/45 bg-white/10 px-2.5 py-0.5 text-caption-1-semibold text-accent-200">
+            <span className="text-body-2-regular text-text-tertiary">
               Data contoh
             </span>
           )}
         </div>
-        <p className="text-text-white/80">Halo, {profile?.name}</p>
+        <p className="text-text-secondary">Halo, {profile?.name}</p>
       </header>
       {plots.length === 0 && <p>Belum ada kebun. Minta eksportir mencatat kebun Bapak dan Ibu.</p>}
       {plots.map((plot) => {
         const style = plot.status ? STATUS_STYLES[plot.status] : null;
         return (
-          <article key={plot.id} className="card kawung-pattern flex flex-col gap-4 p-6">
+          <article key={plot.id} className="card flex flex-col gap-4 p-6">
             <div className="flex items-center gap-4">
               {plot.status && style && (
                 <span className={`flex size-16 shrink-0 items-center justify-center rounded-full border ${style.border} ${style.soft} ${style.text}`}>

@@ -4,6 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import { deleteFarmer, deleteGroup, recordPaperConsent, updateFarmer } from "./actions";
 import { FarmerForm, GroupForm, ImportForm } from "./forms";
 import { DOC_LABEL } from "./labels";
+import { Loading } from "@/components/skeleton";
 
 type Group = {
   id: string;
@@ -156,7 +157,7 @@ export default function PetaniPage() {
       <section className={card}>
         <ImportForm />
       </section>
-      <Suspense fallback={<p className="text-text-secondary">Memuat petani...</p>}>
+      <Suspense fallback={<Loading label="Memuat petani..." kind="table" />}>
         <Directory />
       </Suspense>
     </section>

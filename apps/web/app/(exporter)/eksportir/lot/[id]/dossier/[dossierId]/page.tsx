@@ -10,6 +10,7 @@ import { formatDate, formatHa, formatKg } from "@/lib/format";
 import { REASON_TEXT } from "@/lib/reasons";
 import { dossier } from "../../../dossier";
 import { PrintButton } from "./print-button";
+import { Loading } from "@/components/skeleton";
 
 // Thresholds are stored as decimal strings such as "0.10".
 const pct = (share: string | undefined) => (share === undefined ? "–" : `${Math.round(Number(share) * 100)}%`);
@@ -212,7 +213,7 @@ async function Dossier({ params }: { params: Promise<{ id: string; dossierId: st
 export default function DossierPage({ params }: PageProps<"/eksportir/lot/[id]/dossier/[dossierId]">) {
   return (
     <section className="flex flex-col gap-6 print:gap-0">
-      <Suspense fallback={<p className="text-text-secondary">Memuat dossier...</p>}>
+      <Suspense fallback={<Loading label="Memuat dossier..." kind="card" />}>
         <Dossier params={params} />
       </Suspense>
     </section>

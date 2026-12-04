@@ -1,13 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
-import { KawungDivider } from "@/components/kawung-ornament";
 import { Logo } from "@/components/logo";
 import { StatusBadge, type PlotStatus } from "@/components/status-badge";
 import { formatHa } from "@/lib/format";
 import { pageMetadata } from "@/lib/site";
 import { AiEvaluation, type AiEvaluationData } from "./ai-evaluation";
 import { buttonClass } from "@/lib/ui";
+import { Loading } from "@/components/skeleton";
 
 export const metadata: Metadata = pageMetadata(
   "Metodologi · Kawit",
@@ -54,7 +54,7 @@ async function Content() {
 
   return (
     <>
-      <section data-parallax="12" className={card} aria-labelledby="aturan">
+      <section className={card} aria-labelledby="aturan">
         <h2 id="aturan" className="text-title-3-semibold">
           Cara status dihitung
         </h2>
@@ -86,7 +86,7 @@ async function Content() {
         </p>
       </section>
 
-      <section data-parallax="16" className={card} aria-labelledby="evaluasi">
+      <section className={card} aria-labelledby="evaluasi">
         <h2 id="evaluasi" className="text-title-3-semibold">
           Angka evaluasi
         </h2>
@@ -157,7 +157,7 @@ async function Content() {
       </section>
 
       {m.ai_evaluation && (
-        <section data-parallax="18" className={card} aria-labelledby="evaluasi-ai">
+        <section className={card} aria-labelledby="evaluasi-ai">
           <h2 id="evaluasi-ai" className="text-title-3-semibold">
             Evaluasi AI
           </h2>
@@ -165,7 +165,7 @@ async function Content() {
         </section>
       )}
 
-      <section data-parallax="14" className={card} aria-labelledby="sumber">
+      <section className={card} aria-labelledby="sumber">
         <h2 id="sumber" className="text-title-3-semibold">
           Sumber data
         </h2>
@@ -185,7 +185,7 @@ async function Content() {
         </p>
       </section>
 
-      <section data-parallax="16" className={card} aria-labelledby="batasan">
+      <section className={card} aria-labelledby="batasan">
         <h2 id="batasan" className="text-title-3-semibold">
           Batasan data
         </h2>
@@ -202,25 +202,24 @@ async function Content() {
 export default function MetodologiPage() {
   return (
     <div className="mx-auto flex w-full max-w-[880px] flex-col gap-6 px-4 py-6">
-      <header className="kawung-nav sticky top-3 z-30 flex items-center justify-between gap-4 rounded-full border border-accent-gold/40 bg-accent-950/90 py-1.5 pr-1.5 pl-5 text-text-white backdrop-blur-xl">
+      <header className="sticky top-3 z-30 flex items-center justify-between gap-4 rounded-full border border-separator-border bg-background-primary-default/90 py-1.5 pr-1.5 pl-5 backdrop-blur-md">
         <Link href="/" aria-label="Beranda Kawit">
-          <Logo tone="dark" />
+          <Logo />
         </Link>
-        <Link href="/masuk" className={buttonClass("secondary", "medium", "rounded-full px-5 font-semibold text-accent-900")}>
+        <Link href="/masuk" className={buttonClass("primary", "medium", "rounded-full px-5")}>
           Masuk
         </Link>
       </header>
       <main id="konten-utama" className="flex flex-col gap-6">
-        <div data-parallax="-12" className="flex flex-col gap-1">
+        <div className="flex flex-col gap-1">
           <h1 className="text-display-4-semibold">Metodologi</h1>
           <p className="text-text-secondary">
             Cara Kawit menghitung status kebun, data yang dipakai, apa yang tidak bisa dibuktikan data itu, dan angka evaluasinya.
           </p>
         </div>
-        <Suspense fallback={<p className="text-text-secondary">Memuat metodologi...</p>}>
+        <Suspense fallback={<Loading label="Memuat metodologi..." kind="card" />}>
           <Content />
         </Suspense>
-        <KawungDivider className="pt-2" />
       </main>
     </div>
   );

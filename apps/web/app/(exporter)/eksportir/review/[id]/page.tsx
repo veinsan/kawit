@@ -22,6 +22,7 @@ import { DecisionForm } from "./decision-form";
 import { LegalBasis } from "./legal-basis";
 import { CoffeeSignal } from "./coffee-signal";
 import { RequestForm } from "./request-form";
+import { Loading } from "@/components/skeleton";
 
 function dateTime(iso: string): string {
   return new Date(iso).toLocaleString("id-ID", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Asia/Jakarta" });
@@ -141,7 +142,7 @@ async function Workspace({ params }: { params: Promise<{ id: string }> }) {
                   <h3 id="ringkasan" className="text-title-3-semibold">
                     Ringkasan untuk reviewer
                   </h3>
-                  <Suspense fallback={<p className="text-body-2-regular text-text-secondary">Menyusun ringkasan...</p>}>
+                  <Suspense fallback={<Loading label="Menyusun ringkasan..." kind="lines" />}>
                     <AiSummary checkId={latest.id} />
                   </Suspense>
                 </section>
@@ -169,7 +170,7 @@ async function Workspace({ params }: { params: Promise<{ id: string }> }) {
               <h3 id="dasar-aturan" className="text-title-3-semibold">
                 Dasar aturan
               </h3>
-              <Suspense fallback={<p className="text-body-2-regular text-text-secondary">Memuat dasar aturan...</p>}>
+              <Suspense fallback={<Loading label="Memuat dasar aturan..." kind="lines" />}>
                 <LegalBasis reasonCodes={latest.reasonCodes} />
               </Suspense>
             </section>
@@ -299,7 +300,7 @@ async function Workspace({ params }: { params: Promise<{ id: string }> }) {
 export default function ReviewWorkspacePage({ params }: PageProps<"/eksportir/review/[id]">) {
   return (
     <section className="flex flex-col gap-6">
-      <Suspense fallback={<p className="text-text-secondary">Memuat kebun...</p>}>
+      <Suspense fallback={<Loading label="Memuat kebun..." kind="map" />}>
         <Workspace params={params} />
       </Suspense>
     </section>

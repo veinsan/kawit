@@ -7,6 +7,7 @@ import { referenceUrls } from "@/lib/reference";
 import { plotDetail } from "../data";
 import { PlotEditor } from "../plot-editor";
 import { buttonClass } from "@/lib/ui";
+import { Loading } from "@/components/skeleton";
 
 async function EditPlot({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -47,7 +48,7 @@ async function EditPlot({ params }: { params: Promise<{ id: string }> }) {
 export default function EditPlotPage({ params }: PageProps<"/eksportir/kebun/[id]">) {
   return (
     <section className="flex flex-col gap-6">
-      <Suspense fallback={<p className="text-text-secondary">Memuat kebun...</p>}>
+      <Suspense fallback={<Loading label="Memuat kebun..." kind="map" />}>
         <EditPlot params={params} />
       </Suspense>
     </section>

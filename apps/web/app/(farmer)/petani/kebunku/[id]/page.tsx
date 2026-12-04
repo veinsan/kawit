@@ -5,6 +5,7 @@ import { Suspense } from "react";
 import { createClient } from "@/lib/supabase/server";
 import { farmerPlots, farmerProfile } from "../../data";
 import { FieldUpdate } from "./field-update";
+import { Loading } from "@/components/skeleton";
 
 async function Field({ params, searchParams }: PageProps<"/petani/kebunku/[id]">) {
   const [{ id }, query] = await Promise.all([params, searchParams]);
@@ -49,7 +50,7 @@ async function Field({ params, searchParams }: PageProps<"/petani/kebunku/[id]">
 export default function FieldUpdatePage(props: PageProps<"/petani/kebunku/[id]">) {
   return (
     <section className="flex flex-col gap-6">
-      <Suspense fallback={<p className="text-text-secondary">Memuat kebun...</p>}>
+      <Suspense fallback={<Loading label="Memuat kebun..." kind="card" />}>
         <Field {...props} />
       </Suspense>
     </section>
