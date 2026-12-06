@@ -670,3 +670,14 @@ body {
     background-color: var(--color-surface);
   }
 }
+
+/* Landing hero strip: the list is doubled, so moving it by half loops without a seam. */
+@keyframes marquee {
+  to { transform: translateX(-50%); }
+}
+
+/* Landing headings take the reference's tight tracking (docs/design-dna/primero.json: -0.025em at display sizes). */
+.landing h1,
+.landing h2 {
+  letter-spacing: -0.025em;
+}

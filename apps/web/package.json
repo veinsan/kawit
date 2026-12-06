@@ -13,10 +13,12 @@
     "test:e2e": "playwright test"
   },
   "dependencies": {
+    "@gsap/react": "^2.1.2",
     "@remixicon/react": "^4.9.0",
     "@sentry/nextjs": "^11.21.0",
     "@supabase/ssr": "^0.12.7",
     "@supabase/supabase-js": "^2.119.2",
+    "gsap": "^3.15.1",
     "maplibre-gl": "^6.20.0",
     "motion": "^12.43.0",
     "next": "16.4.6",
@@ -27,7 +29,8 @@
     "recharts": "^3.11.3",
     "tailwind-merge": "^3.7.2",
     "terra-draw": "^1.40.0",
-    "terra-draw-maplibre-gl-adapter": "^1.5.0"
+    "terra-draw-maplibre-gl-adapter": "^1.5.0",
+    "three": "^0.187.0"
   },
   "devDependencies": {
     "@playwright/test": "^1.65.1",
@@ -36,6 +39,7 @@
     "@types/qrcode": "^1.5.6",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "@types/three": "^0.187.0",
     "eslint": "^9",
     "eslint-config-next": "16.4.6",
     "tailwindcss": "4.3.3",

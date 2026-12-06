@@ -2,14 +2,22 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { KawitSplash } from "@/components/kawit-splash";
-import { KawungDivider, KawungMark } from "@/components/kawung-ornament";
+import { KawungDivider } from "@/components/kawung-ornament";
 import { PrianganAudio } from "@/components/priangan-audio";
 import { Logo } from "@/components/logo";
-import { StatusBadge, StatusIcon, type PlotStatus } from "@/components/status-badge";
+import { DotFingerprintLog, DotImage } from "@/components/dot-art";
+import { DotNumber } from "@/components/dot-number";
+import { ExportGlobe } from "@/components/export-globe";
+import { Magnetic } from "@/components/magnetic";
+import { SatelliteTerrain } from "@/components/satellite-terrain";
+import { StatusBadge, StatusIcon } from "@/components/status-badge";
 import { pageMetadata } from "@/lib/site";
-import { Jelajah } from "./jelajah";
-import { DemoButtons } from "./masuk/sign-in-forms";
-import { buttonClass } from "@/lib/ui";
+import { ArrowRightIcon, CheckIcon } from "@/components/icons";
+import { HeroStage } from "./hero-scene";
+import { Istilah } from "./istilah";
+import { LandingMotion } from "./landing-motion";
+import { Langkah } from "./langkah";
+import { DemoButtons, TryExporterButton } from "./masuk/sign-in-forms";
 
 export const metadata: Metadata = pageMetadata(
   "Kawit | Bukti kebun bebas deforestasi untuk lot kopi Eropa",
@@ -17,25 +25,52 @@ export const metadata: Metadata = pageMetadata(
 );
 
 // Every figure carries its source ID from docs/BUSINESS.md; the links are in the footer.
+// The executive summary in figures; every one carries its source ID from docs/BUSINESS.md.
+const FIGURES = [
+  { value: 13.5, decimals: 1, prefix: "Rp", suffix: " triliun", text: "Nilai ekspor kopi Indonesia ke Uni Eropa sepanjang 2025 (US$747 juta).", source: "S8" },
+  { value: 8556, decimals: 0, prefix: "", suffix: " ton", text: "Arabika dari Kabupaten Bandung pada 2025, lebih dari dua kali daerah terbesar kedua di Jawa Barat.", source: "S12" },
+  { value: 126.68, decimals: 2, prefix: "", suffix: " ribu ton", text: "Kopi Indonesia yang dikirim ke Belgia, Jerman, dan Italia pada 2025.", source: "S9" },
+  { value: 1, decimals: 0, prefix: "<", suffix: "%", text: "Petani kecil independen yang sudah memenuhi syarat ketertelusuran dan legalitas EUDR.", source: "S10" },
+];
+
+// Who Kawit is for: the three people on the chain, each drawn in dots from the role illustrations.
+const ROLES = [
+  {
+    name: "Eksportir",
+    image: "/assets/role-exporter.webp",
+    text: "Memetakan kebun pemasok, meninjau hasil cek satelit, lalu menyusun lot Eropa dan dossier untuk importir.",
+  },
+  {
+    name: "Petani",
+    image: "/assets/role-farmer.webp",
+    text: "Melihat status kebunnya dari HP, mengirim foto bukti saat diminta, dan memberi atau mencabut izin berbagi data.",
+  },
+  {
+    name: "Pembeli di Eropa",
+    image: "/assets/role-buyer.webp",
+    text: "Memindai QR di karung untuk melihat desa asal, jumlah kebun, dan status verifikasi, tanpa nama petani atau titik kebun.",
+  },
+];
+
 const FACTS = [
   { value: "30 Des 2026", text: "EUDR mulai berlaku untuk importir besar dan menengah di Uni Eropa.", source: "S1" },
-  { value: "US$747 juta", text: "Nilai ekspor kopi Indonesia ke Uni Eropa sepanjang 2025.", source: "S8" },
   { value: "23%", text: "Porsi kebun kopi Perhutani di Jawa yang berada di kawasan hutan.", source: "S7" },
   { value: "18%", text: "Area yang ditandai hutan oleh peta JRC GFC2020, padahal bukan hutan. Dokumentasi peta itu sendiri menyebut kopi naungan ikut terbaca sebagai hutan.", source: "S5" },
 ];
 
-const STEPS = [
-  { title: "Petakan kebun", text: "Impor dari spreadsheet yang sudah Anda punya, atau gambar langsung di peta. Kebun sampai 4 ha cukup satu titik; yang lebih luas digambar batasnya.", image: "/assets/step-map.webp" },
-  { title: "Cek satelit", text: "Kebun dicocokkan dengan peta hutan 2020, tutupan pohon yang hilang pada 2021 sampai 2025, dan batas kawasan hutan. Hasilnya keluar kurang dari satu detik setelah disimpan.", image: "/assets/step-satellite.webp" },
-  { title: "Review dengan bukti", text: "Untuk kebun yang ditandai, minta bukti ke petani lewat aplikasi atau WhatsApp. Reviewer yang memutuskan, dan keputusannya masuk audit log.", image: "/assets/step-evidence.webp" },
-  { title: "Lot dan dossier", text: "Lot Eropa otomatis menolak setoran dari kebun yang belum lolos. Dossier untuk importir, termasuk file GeoJSON format TRACES, dibuat sekali klik.", image: "/assets/step-dossier.webp" },
+// Card grounds for the fact row: one brand field, one deep field, then quiet paper cards.
+const FACT_TONE = [
+  "bg-accent-700 text-text-white",
+  "bg-accent-950 text-text-white",
+  "bg-background-primary-default text-text-primary",
+  "bg-background-primary-default text-text-primary",
 ];
 
 const BIRU_EVIDENCE = [
-  "Perjanjian kerja sama LMDH atau izin perhutanan sosial",
-  "Foto sistem agroforestri dari kebun, dengan lokasi GPS",
-  "Pernyataan bahwa tidak ada tegakan yang dibuka setelah 2020",
-  "Keputusan reviewer, yang tercatat di audit log dan ikut masuk dossier",
+  { title: "Dokumen lahan", text: "Perjanjian kerja sama LMDH atau izin perhutanan sosial." },
+  { title: "Foto dari kebun", text: "Foto sistem agroforestri dengan lokasi GPS." },
+  { title: "Pernyataan", text: "Tidak ada tegakan yang dibuka setelah 2020." },
+  { title: "Keputusan reviewer", text: "Tercatat di audit log dan ikut masuk dossier." },
 ];
 
 const SOURCES: Record<string, { label: string; href: string }> = {
@@ -43,104 +78,95 @@ const SOURCES: Record<string, { label: string; href: string }> = {
   S5: { label: "JRC, akurasi GFC2020; dokumentasi GFC2020", href: "https://publications.jrc.ec.europa.eu/repository/handle/JRC141231" },
   S7: { label: "Bisnis.com, kopi Perhutani di kawasan hutan", href: "https://ekonomi.bisnis.com/read/20250703/12/1890199/ri-minta-uni-eropa-kecualikan-kopi-dan-kakao-dari-eudr-ini-alasannya" },
   S8: { label: "Kontan, ekspor komoditas EUDR 2025", href: "https://industri.kontan.co.id/news/jelang-penerapan-eudr-traaceability-sawit-pekebun-swadaya-jadi-kendala" },
+  S9: { label: "GoodStats, volume ekspor kopi Indonesia 2025", href: "https://goodstats.id/article/volume-ekspor-kopi-indonesia-2025-tembus-508-juta-ton-jadi-yang-tertinggi-dalam-1-dekade-terakhir-Wlef4" },
+  S10: { label: "ERIA TradePAG, kesiapan EUDR petani kecil (2026)", href: "https://www.eria.org/uploads/1781508057-policy-brief-tradepag-navigating-the-european-union-deforestation-regulation-eudr-challenges-and-opportunities-for-indonesias-trade-bah" },
+  S12: { label: "GoodStats, daerah penghasil arabika terbesar di Jawa Barat 2025", href: "https://goodstats.id/article/10-daerah-penghasil-kopi-arabika-terbesar-di-jawa-barat-V56X1" },
 };
 
-// Plain meanings for the words a judge meets on every screen.
-// Six-column grid: three cards, then two wider ones, then the status legend across the full width, so every
-// row has cards of one height.
-const TERMS: { term: string; text: string; span: string; status?: true }[] = [
-  { term: "EUDR", span: "lg:col-span-2", text: "Aturan Uni Eropa tentang produk bebas deforestasi (Regulation (EU) 2023/1115). Kopi hanya boleh dijual di sana kalau kebunnya tidak membuka hutan setelah 31 Desember 2020." },
-  { term: "Kopi naungan atau agroforestri", span: "lg:col-span-2", text: "Kopi yang ditanam di bawah pohon pelindung. Dari satelit tampak seperti hutan, padahal Komisi Eropa menganggapnya lahan pertanian." },
-  { term: "Kawasan hutan dan LMDH", span: "lg:col-span-2", text: "Lahan hutan negara, di Jawa banyak dikelola Perhutani. Petani boleh berkebun di sana lewat kerja sama Lembaga Masyarakat Desa Hutan (LMDH) atau izin perhutanan sosial." },
-  { term: "Lot", span: "lg:col-span-3", text: "Kumpulan setoran kopi yang dikirim bersama, misalnya satu kontainer. Lot Eropa hanya menerima setoran dari kebun yang sudah lolos." },
-  { term: "Dossier dan TRACES", span: "sm:col-span-2 lg:col-span-3", text: "Dossier adalah kumpulan bukti untuk satu lot yang diserahkan ke importir. TRACES adalah sistem Komisi Eropa tempat importir melapor, dan Kawit menyiapkan file kebunnya dalam format sistem itu." },
-  { term: "Status kebun", span: "sm:col-span-2 lg:col-span-6", text: "Hasil cek satelit, selalu dengan warna, nama, dan ikon. Selain Lolos cek, setiap status diperiksa reviewer sebelum setorannya boleh masuk lot Eropa.", status: true },
+// Named in the hero strip; every one is used by the checks or the dossier (docs/ARCHITECTURE.md).
+const DATA_SOURCES = ["JRC Global Forest Cover 2020", "UMD Global Forest Change", "Sentinel-2 cloudless", "Regulation (EU) 2023/1115", "GeoJSON untuk TRACES"];
+
+// Lit word by word over the sky after the hero; strong parts carry the weight.
+const PROMISE = [
+  { text: "Mulai 30 Desember 2026, Eropa hanya membeli kopi dari kebun yang terbukti tidak membuka hutan." },
+  { text: "Kawit membantu" },
+  { text: "eksportir kopi kecil", strong: true },
+  { text: "membuktikan" },
+  { text: "setiap kebun pemasoknya,", strong: true },
+  { text: "termasuk" },
+  { text: "kopi naungan di lahan Perhutani.", strong: true },
 ];
 
-const STATUS_MEANING: { status: PlotStatus; text: string }[] = [
-  { status: "HIJAU", text: "Tidak ada tanda hutan di kebun." },
-  { status: "KUNING", text: "Peta membaca pohon, sering karena kopi naungan." },
-  { status: "MERAH", text: "Tutupan pohon hilang setelah 2020." },
-  { status: "BIRU", text: "Kebun berada di kawasan hutan negara." },
+const NAV = [
+  { href: "#cara-kerja", label: "Cara kerja" },
+  { href: "#biru", label: "Kawasan hutan" },
+  { href: "#istilah", label: "Istilah" },
+  { href: "/metodologi", label: "Metodologi" },
 ];
+
+const navLink =
+  "rounded-full px-3.5 py-2 text-body-medium text-text-white/85 outline-none transition-colors duration-150 hover:bg-white/12 hover:text-text-white focus-visible:ring-2 focus-visible:ring-accent-gold";
+
+// White pill with a dark arrow tile: the one action style on dark and photographic grounds.
+const pillAction =
+  "group inline-flex h-12 items-center gap-3 rounded-[14px] bg-background-primary-default py-1.5 pr-1.5 pl-5 text-body-semibold text-text-primary shadow-md outline-none transition-[background-color,transform] duration-150 hover:bg-accent-50 active:scale-[0.98] focus-visible:ring-2 focus-visible:ring-accent-gold disabled:opacity-70";
+
+function ArrowTile() {
+  return (
+    <span aria-hidden="true" className="flex size-9 items-center justify-center rounded-[10px] bg-accent-950 text-text-white">
+      <span className="-rotate-45 transition-transform duration-200 group-hover:translate-x-0.5">
+        <ArrowRightIcon size={16} />
+      </span>
+    </span>
+  );
+}
 
 export default function Home() {
   return (
-    <div className="flex flex-1 flex-col">
+    // The evergreen ground frames the page; the paper sheet rises over it and the footer returns to it.
+    <div className="landing flex flex-1 flex-col bg-accent-800">
+      <LandingMotion />
       {/* Splash and music belong to the landing only, never to the working screens. */}
       <KawitSplash />
-      <header className="fixed inset-x-0 top-0 z-40 px-3 pt-2.5 sm:px-4 sm:pt-4">
-        <nav
-          aria-label="Navigasi utama"
-          className="kawung-nav mx-auto flex w-full max-w-[1120px] items-center justify-between gap-2 rounded-full border border-accent-gold/40 bg-accent-950/90 py-1.5 pr-1.5 pl-4 text-text-white backdrop-blur-xl sm:gap-4 sm:pl-5"
-        >
-          <Link href="/" aria-label="Kawit, beranda">
+      <header className="absolute inset-x-0 top-0 z-40 px-4 pt-4 sm:px-8 sm:pt-5">
+        <nav aria-label="Navigasi utama" className="mx-auto flex w-full max-w-[1320px] items-center justify-between gap-3 text-text-white">
+          <Link href="/" aria-label="Kawit, beranda" className="rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-accent-gold">
             <Logo tone="dark" />
           </Link>
           <div className="flex items-center gap-1">
-            <KawungMark size={14} className="mr-1 hidden opacity-75 md:inline-block" />
-            <a
-              href="#cara-kerja"
-              className="hidden rounded-full px-3.5 py-2 text-body-medium text-text-white/80 outline-none transition-[background-color,color] duration-150 hover:bg-white/12 hover:text-text-white focus-visible:ring-2 focus-visible:ring-accent-gold md:inline-flex"
-            >
-              Cara kerja
-            </a>
-            <a
-              href="#biru"
-              className="hidden rounded-full px-3.5 py-2 text-body-medium text-text-white/80 outline-none transition-[background-color,color] duration-150 hover:bg-white/12 hover:text-text-white focus-visible:ring-2 focus-visible:ring-accent-gold md:inline-flex"
-            >
-              Kawasan hutan
-            </a>
-            <a
-              href="#istilah"
-              className="hidden rounded-full px-3.5 py-2 text-body-medium text-text-white/80 outline-none transition-[background-color,color] duration-150 hover:bg-white/12 hover:text-text-white focus-visible:ring-2 focus-visible:ring-accent-gold md:inline-flex"
-            >
-              Istilah
-            </a>
-            <Link
-              href="/metodologi"
-              className="hidden rounded-full px-3.5 py-2 text-body-medium text-text-white/80 outline-none transition-[background-color,color] duration-150 hover:bg-white/12 hover:text-text-white focus-visible:ring-2 focus-visible:ring-accent-gold sm:inline-flex"
-            >
-              Metodologi
-            </Link>
+            {NAV.map((n) =>
+              n.href.startsWith("/") ? (
+                <Link key={n.href} href={n.href} className={`hidden md:inline-flex ${navLink}`}>
+                  {n.label}
+                </Link>
+              ) : (
+                <a key={n.href} href={n.href} className={`hidden md:inline-flex ${navLink}`}>
+                  {n.label}
+                </a>
+              ),
+            )}
+            <span className="mx-1 hidden h-5 w-px bg-white/25 md:block" aria-hidden="true" />
             <PrianganAudio />
-            <Link href="/masuk" className={buttonClass("secondary", "medium", "rounded-full px-5 font-semibold text-accent-900")}>
+            <Magnetic strength={0.25} className="ml-1">
+            <Link href="/masuk" className="inline-flex h-10 items-center rounded-full bg-background-primary-default px-5 text-body-semibold text-text-primary outline-none transition-colors duration-150 hover:bg-accent-50 focus-visible:ring-2 focus-visible:ring-accent-gold">
               Masuk
             </Link>
+            </Magnetic>
             <details className="relative md:hidden">
               <summary
                 aria-label="Buka menu navigasi"
-                className="flex h-10 w-10 cursor-pointer list-none items-center justify-center rounded-full border border-white/15 bg-white/10 text-text-white outline-none transition-colors duration-150 hover:bg-white/20 focus-visible:ring-2 focus-visible:ring-accent-gold [&::-webkit-details-marker]:hidden"
+                className="flex size-10 cursor-pointer list-none items-center justify-center rounded-full border border-white/20 bg-white/10 text-text-white outline-none transition-colors duration-150 hover:bg-white/20 focus-visible:ring-2 focus-visible:ring-accent-gold [&::-webkit-details-marker]:hidden"
               >
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
                   <path d="M4 7h16M4 12h16M4 17h16" />
                 </svg>
               </summary>
-              <div className="absolute right-0 mt-2.5 flex w-52 flex-col gap-1 rounded-2xl border border-accent-gold/45 bg-accent-950/95 p-2 text-text-white shadow-[0_20px_48px_-14px_rgba(4,20,15,0.75)] backdrop-blur-xl">
-                <a
-                  href="#cara-kerja"
-                  className="flex min-h-11 items-center rounded-xl px-3.5 text-body-medium text-text-white/90 transition-colors hover:bg-white/12 hover:text-text-white"
-                >
-                  Cara kerja
-                </a>
-                <a
-                  href="#biru"
-                  className="flex min-h-11 items-center rounded-xl px-3.5 text-body-medium text-text-white/90 transition-colors hover:bg-white/12 hover:text-text-white"
-                >
-                  Kawasan hutan
-                </a>
-                <a
-                  href="#istilah"
-                  className="flex min-h-11 items-center rounded-xl px-3.5 text-body-medium text-text-white/90 transition-colors hover:bg-white/12 hover:text-text-white"
-                >
-                  Istilah
-                </a>
-                <Link
-                  href="/metodologi"
-                  className="flex min-h-11 items-center rounded-xl px-3.5 text-body-medium text-text-white/90 transition-colors hover:bg-white/12 hover:text-text-white"
-                >
-                  Metodologi
-                </Link>
+              <div className="absolute right-0 mt-2.5 flex w-52 flex-col gap-1 rounded-2xl bg-accent-950/95 p-2 text-text-white shadow-[0_20px_48px_-14px_rgba(4,20,15,0.75)] backdrop-blur-xl">
+                {NAV.map((n) => (
+                  <a key={n.href} href={n.href} className="flex min-h-11 items-center rounded-xl px-3.5 text-body-medium text-text-white/90 transition-colors hover:bg-white/12 hover:text-text-white">
+                    {n.label}
+                  </a>
+                ))}
               </div>
             </details>
           </div>
@@ -148,132 +174,54 @@ export default function Home() {
       </header>
 
       <main id="konten-utama" className="flex flex-col">
-        <Jelajah />
+        {/* One highland photograph stays pinned behind the hero and the promise until the paper sheet slides over it. */}
+        <div className="relative isolate">
+          <HeroStage promise={PROMISE} />
 
-        <section aria-labelledby="mengapa" className="relative px-4 sm:px-6">
-          <div className="mx-auto grid w-full max-w-[1120px] gap-8 py-12 sm:gap-10 sm:py-18 lg:grid-cols-[2fr_3fr] lg:items-start">
-            <div data-parallax="-16" className="reveal flex flex-col gap-4">
-              <h2 id="mengapa" className="text-display-4-semibold">
-                Peta hutan global tidak bisa membedakan kopi naungan dari hutan.
-              </h2>
-              <p className="text-text-secondary">
-                Banyak kopi di Jawa tumbuh di bawah pohon pelindung, sebagian di lahan hutan negara. Dari satelit, kebun seperti ini mirip hutan,
-                padahal Komisi Eropa menggolongkan agroforestri sebagai lahan pertanian. Kalau tidak ada cara mengumpulkan bukti, eksportir kecil
-                sulit membedakan alarm palsu dari pembukaan hutan sungguhan, lalu memilih aman dengan mencoret petani yang sebenarnya sah.
-              </p>
-            </div>
-            <dl data-parallax="18" className="card kawung-pattern reveal grid grid-cols-1 overflow-hidden sm:grid-cols-2">
-              {FACTS.map((f, i) => (
-                <div
-                  key={f.value}
-                  className={`flex flex-col gap-1.5 bg-background-primary-default/85 p-6 transition-colors duration-200 hover:bg-accent-50/55 ${i % 2 === 1 ? "sm:border-l" : ""} ${i > 1 ? "border-t" : i === 1 ? "max-sm:border-t" : ""} border-separator-border`}
-                >
-                  <dt className="text-title-1-semibold tabular-nums text-accent-700">{f.value}</dt>
-                  <dd className="text-body-2-regular text-text-secondary">
-                    {f.text}{" "}
-                    <a href={`#sumber-${f.source}`} className="font-semibold text-accent-700 underline">
-                      {f.source}
-                    </a>
-                  </dd>
-                </div>
-              ))}
-            </dl>
-          </div>
-        </section>
-
-        <section id="cara-kerja" aria-labelledby="cara-kerja-title" className="scroll-mt-24 px-4 sm:px-6">
-          <div className="mx-auto flex w-full max-w-[1120px] flex-col gap-8 pb-12 sm:gap-10 sm:pb-18">
-            <h2 id="cara-kerja-title" data-parallax="-14" className="reveal max-w-[22ch] text-display-4-semibold">
-              Dari titik kebun sampai dossier untuk importir
-            </h2>
-            <ol className="relative grid gap-8 sm:grid-cols-2 sm:gap-10 lg:grid-cols-4 lg:gap-6">
-              {/* The track joining the steps on wide screens. */}
-              <span aria-hidden="true" className="absolute top-[88px] right-[12%] left-[12%] hidden h-px bg-gradient-to-r from-transparent via-accent-gold/55 to-transparent lg:block" />
-              {STEPS.map((step, i) => (
-                <li key={step.title} data-parallax={String(10 + i * 7)} className="group reveal relative flex flex-col gap-2.5">
-                  <div className="liquid glass relative flex size-[144px] items-center justify-center rounded-full border border-border transition-[transform,border-color,box-shadow] duration-300 ease-[var(--ease-out-expo)] group-hover:-translate-y-1.5 group-hover:border-accent-gold/55 group-hover:shadow-[0_18px_36px_-18px_rgba(15,59,46,0.28)] sm:size-[176px]">
-                    <Image src={step.image} alt="" width={150} height={150} className="size-[122px] rounded-full transition-transform duration-300 ease-[var(--ease-out-expo)] group-hover:scale-[1.04] sm:size-[150px]" />
-                    <span aria-hidden="true" className="absolute top-2 right-2 flex size-8 items-center justify-center rounded-full border border-accent-gold/55 bg-accent-700 text-body-2-semibold text-text-white tabular-nums shadow-xs">
-                      {i + 1}
-                    </span>
-                  </div>
-                  <h3 className="text-title-3-semibold">{step.title}</h3>
-                  <p className="text-body-2-regular text-text-secondary">{step.text}</p>
-                </li>
-              ))}
-            </ol>
-          </div>
-        </section>
-
-        <section id="biru" aria-labelledby="biru-title" className="scroll-mt-24 px-4 sm:px-6">
-          <div className="relative isolate mx-auto grid w-full max-w-[1120px] gap-8 overflow-hidden rounded-3xl border border-accent-gold/30 bg-gradient-to-br from-[#0A2540] via-[#123A63] to-[#1A4E82] p-5 text-text-white shadow-[0_28px_70px_-28px_rgba(10,37,64,0.55)] sm:gap-10 sm:p-10 lg:grid-cols-[0.88fr_1.12fr] lg:items-center lg:gap-12 lg:p-12">
-            {/* Crisp vector topographic contours & warm Kawung-gold wash matching #demo */}
-            <svg
-              aria-hidden="true"
-              viewBox="0 0 1120 560"
-              fill="none"
-              preserveAspectRatio="xMidYMid slice"
-              data-parallax="24"
-              className="pointer-events-none absolute -inset-6 -z-10 size-[calc(100%+48px)] opacity-35"
+        {/* Hero: the highland itself, with the line centred in its sky and the data Kawit checks against along its foot. */}
+        <section
+          aria-labelledby="hero-title"
+          className="relative flex min-h-[680px] flex-col px-4 [filter:blur(calc(var(--fly,0)*40px))] [opacity:calc(1-var(--fly,0)*6)] sm:px-6 lg:h-[100dvh]"
+        >
+          <div className="mx-auto flex w-full max-w-[1080px] flex-1 flex-col items-center justify-center pt-24 pb-[16vh] text-center">
+            {/* Larger than the display-1 step on purpose: the hero line is the page's one oversized word. */}
+            <h1
+              id="hero-title"
+              className="animate-rise text-balance text-display-3-regular text-text-white md:text-display-1-regular lg:text-[4.5rem] lg:leading-[1.08] lg:tracking-[-0.02em]"
             >
-              <defs>
-                <radialGradient id="biru-glow" cx="24%" cy="45%" r="55%">
-                  <stop offset="0%" stopColor="#5CA4EA" stopOpacity="0.4" />
-                  <stop offset="60%" stopColor="#1F5FAD" stopOpacity="0.12" />
-                  <stop offset="100%" stopColor="#0A2540" stopOpacity="0" />
-                </radialGradient>
-                <radialGradient id="biru-gold" cx="90%" cy="15%" r="45%">
-                  <stop offset="0%" stopColor="#B8892B" stopOpacity="0.28" />
-                  <stop offset="100%" stopColor="#B8892B" stopOpacity="0" />
-                </radialGradient>
-              </defs>
-              <rect width="1120" height="560" fill="url(#biru-glow)" />
-              <rect width="1120" height="560" fill="url(#biru-gold)" />
-              <path d="M-40 420C150 330 310 380 510 310C710 240 870 285 1160 170" stroke="#93C5FD" strokeWidth="1" opacity="0.34" />
-              <path d="M-40 465C170 380 340 420 540 350C740 280 900 320 1160 215" stroke="#93C5FD" strokeWidth="1" opacity="0.24" />
-              <path d="M-40 505C190 425 360 455 565 390C765 325 920 355 1160 265" stroke="#B8892B" strokeWidth="1" opacity="0.28" />
-            </svg>
-
-            {/* Subtle Sundanese aksara watermark */}
-            <span
-              aria-hidden="true"
-              data-parallax="-20"
-              className="pointer-events-none absolute -top-6 right-8 -z-10 font-[family-name:var(--font-aksara)] text-[130px] leading-none text-accent-gold/[0.08] select-none sm:text-[170px]"
-            >
-              ᮘᮤᮛᮥ
-            </span>
-
-            <div data-parallax="26" className="relative mx-auto aspect-square w-full max-w-[240px] sm:max-w-[340px] lg:max-w-[380px]">
-              <div aria-hidden="true" className="absolute inset-[10%] rounded-full bg-white/18 blur-3xl" />
-              <Image src="/assets/biru.webp" alt="" width={480} height={480} className="relative size-full drop-shadow-[0_24px_38px_rgba(4,16,32,0.45)]" />
+              Setiap biji kopi punya asal-usulnya.
+            </h1>
+            <p className="animate-rise mt-6 max-w-[58ch] text-balance text-body-regular text-text-white/90 sm:text-headline-regular [--i:1]">
+              Kawit memetakan kebun pemasok, mengeceknya dengan citra satelit, dan menyiapkan dossier EUDR untuk eksportir kopi kecil di
+              Kabupaten Bandung.
+            </p>
+            <div className="animate-rise mt-9 flex flex-wrap items-center justify-center gap-x-6 gap-y-3 [--i:2]">
+              <Magnetic>
+                <TryExporterButton className={pillAction}>
+                  Coba sebagai eksportir <ArrowTile />
+                </TryExporterButton>
+              </Magnetic>
+              <Magnetic strength={0.25}>
+              <a
+                href="#cara-kerja"
+                className="inline-flex h-12 items-center gap-2 rounded-lg px-1 text-body-medium text-text-white outline-none transition-opacity duration-150 hover:opacity-80 focus-visible:ring-2 focus-visible:ring-accent-gold"
+              >
+                Lihat cara kerja
+                <span aria-hidden="true" className="rotate-90">
+                  <ArrowRightIcon size={16} />
+                </span>
+              </a>
+              </Magnetic>
             </div>
+          </div>
 
-            <div data-parallax="-12" className="flex flex-col gap-5">
-              <h2 id="biru-title" className="text-display-4-semibold text-text-white md:text-display-3-semibold">
-                                <span className="inline-flex items-baseline gap-1.5 rounded-xl border border-white/20 bg-white/12 px-2.5 py-0.5 text-status-biru-soft backdrop-blur-sm">
-                  <span className="self-center">
-                    <StatusIcon status="BIRU" size={26} />
-                  </span>
-                  Kawasan hutan
-                </span>{" "}
-                tidak otomatis ditolak
-              </h2>
-              <p className="max-w-[52ch] text-headline-regular text-text-white/78">
-                Kebun di lahan Perhutani mendapat status Kawasan hutan, dan eksportir meminta bukti yang memang berlaku untuk lahan
-                hutan negara. Kalau buktinya lengkap, kopi agroforestri yang sah tetap bisa masuk lot Eropa.
-              </p>
-              <ul className="flex flex-col gap-2.5">
-                {BIRU_EVIDENCE.map((item) => (
-                  <li
-                    key={item}
-                    className="flex items-start gap-3 rounded-2xl border border-white/14 bg-white/[0.08] px-4 py-3 text-text-white/92 backdrop-blur-md transition-[transform,background-color,border-color] duration-250 ease-[var(--ease-out-expo)] hover:translate-x-1 hover:border-accent-gold/60 hover:bg-white/[0.14]"
-                  >
-                    <span className="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full bg-accent-gold/25 text-accent-gold ring-1 ring-accent-gold/55">
-                      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                        <path d="M20 6 9 17l-5-5" />
-                      </svg>
-                    </span>
-                    <span>{item}</span>
+          <div className="mx-auto flex w-full max-w-[1320px] flex-col items-center gap-5 pb-8">
+            <p className="text-center text-body-2-regular text-text-white/85">Dicek dengan data dan standar yang dipakai Uni Eropa</p>
+            <div className="w-full overflow-hidden [mask-image:linear-gradient(90deg,transparent,black_12%,black_88%,transparent)]">
+              <ul className="flex w-max [animation:marquee_38s_linear_infinite] motion-reduce:animate-none">
+                {[...DATA_SOURCES, ...DATA_SOURCES].map((d, i) => (
+                  <li key={`${d}-${i}`} aria-hidden={i >= DATA_SOURCES.length || undefined} className="shrink-0 pr-14 text-title-3-semibold whitespace-nowrap text-text-white/80">
+                    {d}
                   </li>
                 ))}
               </ul>
@@ -281,154 +229,304 @@ export default function Home() {
           </div>
         </section>
 
-        <section aria-label="Untuk petani dan eksportir" className="px-4 py-12 sm:px-6 sm:py-18">
-          <div className="card kawung-pattern reveal mx-auto grid w-full max-w-[1120px] overflow-hidden md:grid-cols-2">
-            {[
-              {
-                title: "Petani tetap memegang datanya",
-                text: "Tampilan petani gratis dan hanya berisi empat menu: status kebun, setoran, izin data, dan pesan. Izin untuk tiap eksportir bisa dicabut kapan saja, dan halaman pembeli tidak pernah menampilkan nama petani atau titik kebun.",
-                image: "/assets/consent.webp",
-              },
-              {
-                title: "Eksportir membayar saat dossier dibuat",
-                text: "Pemetaan dan cek kebun tidak dipungut biaya. Biaya baru muncul saat dossier lot Eropa dibuat, dan eksportir bisa meneruskannya ke pembeli sebagai biaya ketertelusuran. Angka harganya masih hipotesis yang akan diuji setelah lomba.",
-                image: "/assets/dossier-fee.webp",
-              },
-            ].map((b, i) => (
-              <article
-                key={b.title}
-                className={`group flex flex-col gap-4 bg-background-primary-default/85 p-7 transition-colors duration-250 hover:bg-background-primary-default sm:p-10 ${i === 1 ? "border-separator-border max-md:border-t md:border-l" : ""}`}
-              >
-                <Image
-                  src={b.image}
-                  alt=""
-                  width={160}
-                  height={160}
-                  data-parallax={i === 0 ? "18" : "24"}
-                  className="size-40 transition-transform duration-300 ease-[var(--ease-out-expo)] group-hover:-translate-y-1.5 group-hover:scale-[1.03]"
-                />
-                <h2 className="text-title-1-semibold">{b.title}</h2>
-                <p className="max-w-[48ch] text-text-secondary">{b.text}</p>
-              </article>
-            ))}
-          </div>
+        {/* Scroll room for the flight and the promise, which the pinned stage draws; the sheet then covers it. */}
+        <section id="janji" aria-label="Apa yang dilakukan Kawit" className="h-[180vh]">
+          <p className="sr-only">{PROMISE.map((p) => p.text).join(" ")}</p>
         </section>
 
-        <section id="istilah" aria-labelledby="istilah-title" className="scroll-mt-24 px-4 pb-12 sm:px-6 sm:pb-18">
-          <div className="mx-auto flex w-full max-w-[1120px] flex-col gap-6">
-            <h2 id="istilah-title" className="reveal text-display-4-semibold">
-              Istilah yang sering muncul di Kawit
-            </h2>
-            <dl className="reveal grid gap-3 sm:grid-cols-2 lg:grid-cols-6">
-              {TERMS.map((t) => (
-                <div key={t.term} className={`card flex flex-col gap-2 p-5 ${t.span}`}>
-                  <dt className="text-title-3-semibold">{t.term}</dt>
-                  <dd className="max-w-[72ch] text-body-2-regular text-text-secondary">{t.text}</dd>
-                  {t.status && (
-                    <dd className="mt-2">
-                      <ul className="grid gap-3 text-body-2-regular sm:grid-cols-2 lg:grid-cols-4">
-                        {STATUS_MEANING.map((m) => (
-                          <li key={m.status} className="flex flex-col items-start gap-1.5">
-                            <StatusBadge status={m.status} />
-                            <span className="text-text-secondary">{m.text}</span>
-                          </li>
-                        ))}
-                      </ul>
-                    </dd>
-                  )}
+        {/* The paper sheet: everything a visitor reads and tries sits on it, sliding up over the pinned photo. */}
+        <div className="relative z-10 mx-2 rounded-[24px] bg-background px-4 sm:mx-4 sm:rounded-[32px] sm:px-8 lg:px-14">
+          <div className="mx-auto w-full max-w-[1200px]">
+            {/* What Kawit is for, before how it works: the three people who use it. */}
+            <section id="untuk-siapa" aria-labelledby="untuk-siapa-title" className="scroll-mt-8 pt-20 sm:pt-28">
+              <div className="grid gap-6 lg:grid-cols-[6fr_5fr] lg:items-end lg:gap-16">
+                <h2 id="untuk-siapa-title" data-split className="max-w-[18ch] text-balance text-display-4-regular text-text-primary md:text-display-2-regular">
+                  Satu sistem untuk tiga orang di rantai kopi.
+                </h2>
+                <p className="max-w-[50ch] text-body-regular text-text-secondary sm:text-headline-regular">
+                  Kawit membantu eksportir kopi kecil membuktikan ke pembeli di Eropa bahwa setiap kebun pemasoknya bebas deforestasi.
+                  Petani ikut memegang datanya, dan pembeli bisa memeriksa asal kopinya sendiri.
+                </p>
+              </div>
+              <ul data-reveal className="mt-12 grid gap-3 md:grid-cols-3">
+                {ROLES.map((role) => (
+                  <li key={role.name} className="flex flex-col gap-4 rounded-[18px] bg-background-primary-default p-6 sm:p-8">
+                    <DotImage src={role.image} pitch={3.5} className="aspect-square w-full max-w-[260px] self-center" />
+                    <h3 className="text-title-1-semibold text-text-primary">{role.name}</h3>
+                    <p className="text-body-regular text-text-secondary">{role.text}</p>
+                  </li>
+                ))}
+              </ul>
+            </section>
+
+            <Langkah />
+
+            {/* The deforestation line itself: a plot's trace beside a felled tree, drawn in dots. */}
+            <section aria-labelledby="hutan-title" className="pt-20 sm:pt-28">
+              <div className="grid items-center gap-10 lg:grid-cols-[6fr_5fr] lg:gap-16">
+                <DotFingerprintLog pitch={10} size={0.24} className="aspect-[17/10] w-full" />
+                <div className="flex flex-col gap-6">
+                  <h2 id="hutan-title" data-split className="max-w-[18ch] text-balance text-display-4-regular text-text-primary md:text-display-2-regular">
+                    Kopi dari kebun yang membuka hutan setelah 2020 tidak boleh masuk Eropa.
+                  </h2>
+                  <p className="max-w-[52ch] text-body-regular text-text-secondary sm:text-headline-regular">
+                    EUDR memakai 31 Desember 2020 sebagai garis batas{" "}
+                    <a href="#sumber-S1" className="font-semibold text-accent-700 underline underline-offset-2">
+                      S1
+                    </a>
+                    . Kawit mencocokkan jejak setiap kebun, yaitu titik dan batasnya, dengan citra satelit sebelum dan sesudah tanggal itu.
+                    Kebun yang membuka hutan tertahan di lot reguler, dan kebun yang sah tetap bisa masuk lot Eropa.
+                  </p>
                 </div>
-              ))}
-            </dl>
+              </div>
+            </section>
+
+            <section aria-labelledby="mengapa" className="py-20 sm:py-28">
+              <div className="grid items-center gap-10 lg:grid-cols-[5fr_6fr] lg:gap-16">
+              <div>
+              <h2 id="mengapa" data-split className="max-w-[22ch] text-balance text-display-4-regular text-text-primary md:text-display-2-regular">
+                Peta hutan global tidak bisa membedakan kopi naungan dari hutan.
+              </h2>
+              <p className="mt-6 max-w-[62ch] text-body-regular text-text-secondary sm:text-headline-regular">
+                Banyak kopi di Jawa tumbuh di bawah pohon pelindung, sebagian di lahan hutan negara. Dari satelit, kebun seperti ini mirip hutan,
+                padahal Komisi Eropa menggolongkan agroforestri sebagai lahan pertanian. Tanpa cara mengumpulkan bukti, eksportir kecil memilih
+                aman dengan mencoret petani yang sebenarnya sah.
+              </p>
+              </div>
+              <figure className="flex flex-col gap-3">
+                <SatelliteTerrain className="relative aspect-[4/3] w-full overflow-hidden rounded-[30px] bg-accent-950" />
+                <figcaption className="flex flex-col gap-3 text-body-2-regular text-text-secondary">
+                  Ilustrasi: satelit menyapu medan, dan setiap kebun yang dilewati mendapat statusnya.
+                  {/* Status is never colour alone: the legend gives each colour its name and icon. */}
+                  <span className="flex flex-wrap gap-2">
+                    {(["HIJAU", "KUNING", "BIRU", "MERAH"] as const).map((s) => (
+                      <StatusBadge key={s} status={s} />
+                    ))}
+                  </span>
+                </figcaption>
+              </figure>
+              </div>
+              <dl data-reveal className="mt-12 grid gap-3 sm:grid-cols-3">
+                {FACTS.map((f, i) => (
+                  <div key={f.value} className={`flex min-h-[220px] flex-col justify-between gap-6 rounded-[18px] p-6 shadow-card ${FACT_TONE[i]}`}>
+                    <dt className="text-display-4-regular tabular-nums">{f.value}</dt>
+                    <dd className={`text-body-2-regular ${i < 2 ? "text-text-white/80" : "text-text-secondary"}`}>
+                      {f.text}{" "}
+                      <a href={`#sumber-${f.source}`} className={`font-semibold underline underline-offset-2 ${i < 2 ? "text-text-white" : "text-accent-700"}`}>
+                        {f.source}
+                      </a>
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+            </section>
           </div>
-        </section>
 
-        <section id="demo" aria-labelledby="demo-title" className="scroll-mt-24 px-4 pb-12 sm:px-6 sm:pb-18">
-          <div className="relative isolate mx-auto grid w-full max-w-[1120px] gap-8 overflow-hidden rounded-3xl border border-accent-gold/30 bg-gradient-to-br from-accent-900 via-accent-800 to-accent-700 p-5 text-text-white shadow-[0_28px_70px_-28px_rgba(4,20,15,0.55)] sm:gap-10 sm:p-10 lg:grid-cols-[1.05fr_0.95fr] lg:items-center lg:gap-12 lg:p-12">
-            {/* Crisp vector highland topographic contours & warm sunlight wash (razor-sharp at any DPI) */}
-            <svg
-              aria-hidden="true"
-              viewBox="0 0 1120 520"
-              fill="none"
-              preserveAspectRatio="xMidYMid slice"
-              data-parallax="26"
-              className="pointer-events-none absolute -inset-6 -z-10 size-[calc(100%+48px)] opacity-35"
+          {/* The export route as a dotted globe: land is dots, sea is empty, one flight from Bandung to Europe. */}
+          <section
+            id="ekspor"
+            aria-labelledby="ekspor-title"
+            className="mx-auto flex w-full max-w-[1320px] scroll-mt-8 flex-col items-center overflow-hidden rounded-[30px] bg-accent-950 px-5 pt-16 text-center sm:px-12 sm:pt-24"
+          >
+            <h2 id="ekspor-title" data-split className="max-w-[18ch] text-balance text-display-4-regular text-text-white md:text-display-2-regular">
+              Dari kebun di Bandung ke cangkir di Eropa.
+            </h2>
+            <p className="mt-5 max-w-[56ch] text-balance text-body-regular text-text-white/75 sm:text-headline-regular">
+              Kopi Java Preanger dari Kabupaten Bandung dikirim ke importir di Uni Eropa. Kawit memastikan setiap karung berangkat bersama
+              buktinya: titik kebun, hasil cek satelit, dan dossier yang dibaca importir saat lot tiba.
+            </p>
+            <Magnetic strength={0.25} className="mt-8">
+              <Link
+                href="/l/contoh"
+                className="inline-flex h-12 items-center rounded-full border border-white/30 px-5 text-body-medium text-text-white outline-none transition-colors duration-150 hover:bg-white/10 focus-visible:ring-2 focus-visible:ring-accent-gold"
+              >
+                Lihat halaman pembeli
+              </Link>
+            </Magnetic>
+            {/* The globe runs past both sides and the panel's bottom edge: only its top cap is seen. */}
+            <figure className="relative mt-12 -mx-5 w-[calc(100%+2.5rem)] sm:-mx-12 sm:w-[calc(100%+6rem)]">
+              <ExportGlobe fromLabel="Kabupaten Bandung" toLabel="Eropa" className="relative h-[300px] w-full sm:h-[440px] lg:h-[560px]" />
+              <figcaption className="absolute bottom-5 left-1/2 -translate-x-1/2 whitespace-nowrap text-body-2-regular text-text-white/60">
+                Ilustrasi rute ekspor. Titik menandai daratan.
+              </figcaption>
+            </figure>
+          </section>
+
+          <div className="mx-auto w-full max-w-[1200px]">
+            {/* The case for Bandung in four figures; each counts up as dots, then settles into text. */}
+            <section id="angka" aria-labelledby="angka-title" className="scroll-mt-8 pt-20 pb-4 sm:pt-28">
+              <div className="grid gap-6 lg:grid-cols-[5fr_6fr] lg:items-end lg:gap-16">
+                <h2 id="angka-title" data-split className="max-w-[16ch] text-balance text-display-4-regular text-text-primary md:text-display-2-regular">
+                  Kenapa mulai dari Kabupaten Bandung.
+                </h2>
+                <p className="max-w-[52ch] text-body-regular text-text-secondary sm:text-headline-regular">
+                  Pasar Eropanya besar, arabikanya tumbuh di sini, dan hampir semua petaninya belum siap untuk aturan yang berlaku akhir
+                  Desember 2026. Banyak kebunnya ada di lahan Perhutani, kasus yang paling sering salah dibaca satelit.
+                </p>
+              </div>
+              <dl className="mt-14 grid border-t border-separator-border sm:grid-cols-2">
+                {FIGURES.map((f, i) => (
+                  <div
+                    key={f.source}
+                    className={`flex flex-col gap-3 border-b border-separator-border py-8 sm:py-10 ${i % 2 === 0 ? "sm:pr-10" : "sm:border-l sm:pl-10"}`}
+                  >
+                    <dt className="order-2 max-w-[40ch] text-body-regular text-text-secondary">
+                      {f.text}{" "}
+                      <a href={`#sumber-${f.source}`} className="font-semibold text-accent-700 underline underline-offset-2">
+                        {f.source}
+                      </a>
+                    </dt>
+                    <dd className="order-1">
+                      <DotNumber
+                        value={f.value}
+                        decimals={f.decimals}
+                        prefix={f.prefix}
+                        suffix={f.suffix}
+                        className="text-display-3-semibold tabular-nums text-text-primary md:text-display-1-semibold lg:text-[4.5rem] lg:leading-[1.05]"
+                      />
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+            </section>
+
+            <Istilah />
+
+            <section
+              id="biru"
+              aria-labelledby="biru-title"
+              className="relative isolate scroll-mt-8 overflow-hidden rounded-[30px] bg-gradient-to-br from-[#0A2540] via-[#0F3157] to-[#123A63] p-7 text-text-white sm:p-12 lg:p-16"
             >
-              <defs>
-                <radialGradient id="demo-glow" cx="18%" cy="15%" r="65%">
-                  <stop offset="0%" stopColor="#3F8F6C" stopOpacity="0.45" />
-                  <stop offset="55%" stopColor="#1F5E49" stopOpacity="0.12" />
-                  <stop offset="100%" stopColor="#04140F" stopOpacity="0" />
-                </radialGradient>
-                <radialGradient id="demo-gold" cx="88%" cy="85%" r="48%">
-                  <stop offset="0%" stopColor="#B8892B" stopOpacity="0.28" />
-                  <stop offset="100%" stopColor="#B8892B" stopOpacity="0" />
-                </radialGradient>
-              </defs>
-              <rect width="1120" height="520" fill="url(#demo-glow)" />
-              <rect width="1120" height="520" fill="url(#demo-gold)" />
-              <path d="M-40 390C140 310 280 350 470 290C660 230 820 265 1160 155" stroke="#8FB5A0" strokeWidth="1" opacity="0.38" />
-              <path d="M-40 430C160 350 310 385 500 325C690 265 860 300 1160 195" stroke="#8FB5A0" strokeWidth="1" opacity="0.28" />
-              <path d="M-40 470C180 395 340 420 530 360C720 300 890 335 1160 240" stroke="#B8892B" strokeWidth="1" opacity="0.26" />
-              <path d="M-40 345C120 270 260 305 445 250C630 195 790 225 1160 115" stroke="#8FB5A0" strokeWidth="0.9" opacity="0.2" />
-            </svg>
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute -top-6 right-8 -z-10 font-[family-name:var(--font-aksara)] text-[170px] leading-none text-accent-gold/[0.07] select-none"
+              >
+                ᮘᮤᮛᮥ
+              </span>
+              <div className="grid gap-12 lg:grid-cols-[1fr_1fr] lg:gap-16">
+                <div className="flex flex-col items-start gap-6">
+                  <span className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1.5 text-body-2-semibold text-status-biru-soft">
+                    <StatusIcon status="BIRU" size={18} /> Kawasan hutan
+                  </span>
+                  <h2 id="biru-title" className="max-w-[16ch] text-balance text-display-4-regular text-text-white md:text-display-2-regular">
+                    Kebun di kawasan hutan tidak otomatis ditolak.
+                  </h2>
+                  <p className="max-w-[46ch] text-body-regular text-text-white/80">
+                    Kebun di lahan Perhutani mendapat status Kawasan hutan, dan eksportir meminta bukti yang memang berlaku untuk lahan hutan
+                    negara. Kalau buktinya lengkap, kopi agroforestri yang sah tetap bisa masuk lot Eropa.
+                  </p>
+                  <Image src="/assets/biru.webp" alt="" width={240} height={240} className="mt-2 size-40 drop-shadow-[0_24px_38px_rgba(4,16,32,0.45)] sm:size-48" />
+                </div>
+                <ul data-reveal className="grid content-start gap-x-8 gap-y-10 border-t border-white/15 pt-10 sm:grid-cols-2 lg:border-t-0 lg:pt-2">
+                  {BIRU_EVIDENCE.map((item) => (
+                    <li key={item.title} className="flex flex-col gap-3">
+                      <span aria-hidden="true" className="flex size-9 items-center justify-center rounded-full bg-white/10 text-status-biru-soft ring-1 ring-white/20">
+                        <CheckIcon size={16} />
+                      </span>
+                      <p className="text-title-3-semibold text-text-white">{item.title}</p>
+                      <p className="text-body-2-regular text-text-white/75">{item.text}</p>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </section>
 
-            {/* Subtle Sundanese aksara watermark drifting in background parallax */}
-            <span
-              aria-hidden="true"
-              data-parallax="-22"
-              className="pointer-events-none absolute -bottom-8 left-6 -z-10 font-[family-name:var(--font-aksara)] text-[140px] leading-none text-accent-gold/[0.08] select-none sm:text-[180px]"
-            >
-              ᮊᮝᮤᮒ᮪
-            </span>
+            <section aria-labelledby="peran-title" className="py-20 sm:py-28">
+              <h2 id="peran-title" data-split className="max-w-[20ch] text-balance text-display-4-regular text-text-primary md:text-display-2-regular">
+                Petani memegang datanya, eksportir membayar saat dossier dibuat.
+              </h2>
+              <div data-reveal className="mt-12 grid gap-3 md:grid-cols-2">
+                <article className="flex flex-col gap-5 rounded-[18px] bg-accent-700 p-7 text-text-white sm:p-10">
+                  <Image src="/assets/consent.webp" alt="" width={160} height={160} className="size-28 sm:size-32" />
+                  <h3 className="text-title-1-semibold text-text-white">Untuk petani, gratis</h3>
+                  <p className="max-w-[46ch] text-body-regular text-text-white/80">
+                    Tampilan petani hanya berisi empat menu: status kebun, setoran, izin data, dan pesan. Izin untuk tiap eksportir bisa dicabut
+                    kapan saja, dan halaman pembeli tidak pernah menampilkan nama petani atau titik kebun.
+                  </p>
+                </article>
+                <article className="flex flex-col gap-5 rounded-[18px] bg-background-primary-default p-7 shadow-card sm:p-10">
+                  <Image src="/assets/dossier-fee.webp" alt="" width={160} height={160} className="size-28 sm:size-32" />
+                  <h3 className="text-title-1-semibold text-text-primary">Untuk eksportir, bayar per dossier</h3>
+                  <p className="max-w-[46ch] text-body-regular text-text-secondary">
+                    Pemetaan dan cek kebun tidak dipungut biaya. Biaya baru muncul saat dossier lot Eropa dibuat, dan bisa diteruskan ke pembeli
+                    sebagai biaya ketertelusuran. Angka harganya masih hipotesis yang akan diuji setelah lomba.
+                  </p>
+                </article>
+              </div>
+            </section>
+          </div>
+        </div>
+        </div>
+      </main>
 
-            <div data-parallax="-12" className="reveal flex flex-col gap-5">
-              <h2 id="demo-title" className="text-display-4-semibold text-text-white md:text-display-3-semibold">
+      {/* The close sits back on the evergreen ground, like the band under the hero. */}
+      <footer id="demo" className="scroll-mt-8 px-4 pt-24 pb-10 text-text-white sm:px-8 sm:pt-32">
+        <div className="mx-auto flex w-full max-w-[1200px] flex-col gap-16">
+          <div className="grid gap-10 lg:grid-cols-[1fr_1fr] lg:gap-16">
+            <div className="flex flex-col gap-5">
+              <h2 id="demo-title" data-split className="max-w-[14ch] text-balance text-display-4-regular text-text-white md:text-display-2-regular">
                 Coba alur lengkapnya dalam tiga menit.
               </h2>
-              <p className="max-w-[46ch] text-headline-regular text-text-white/75">
-                Anda tidak perlu mendaftar. Masuk sebagai eksportir untuk me-review kebun dan membuat dossier, sebagai petani untuk
-                mengirim bukti, atau buka halaman yang dilihat pembeli saat memindai QR di karung.
+              <p className="max-w-[46ch] text-body-regular text-text-white/75">
+                Anda tidak perlu mendaftar. Masuk sebagai eksportir untuk me-review kebun dan membuat dossier, sebagai petani untuk mengirim bukti,
+                atau buka halaman yang dilihat pembeli saat memindai QR di karung.
               </p>
-              <p className="mt-1 border-t border-white/12 pt-4 text-body-2-regular text-text-white/70">
+              <p className="max-w-[46ch] text-body-2-regular text-text-white/65">
                 Semua nama dan kebun di demo ini adalah data contoh, dan datanya kembali seperti semula setiap kali demo di-reset.
               </p>
             </div>
+            <DemoButtons tone="dark" />
+          </div>
 
-            <div data-parallax="14" className="reveal">
-              <DemoButtons tone="dark" />
+          <div className="grid gap-10 border-t border-white/15 pt-10 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_2fr]">
+            <div className="flex flex-col gap-3">
+              <p className="text-body-2-regular text-text-white/60">Halaman</p>
+              <ul className="flex flex-col gap-2 text-body-2-regular">
+                {NAV.map((n) => (
+                  <li key={n.href}>
+                    <a href={n.href} className="text-text-white/85 hover:text-text-white hover:underline">
+                      {n.label}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <div className="flex flex-col gap-3">
+              <p className="text-body-2-regular text-text-white/60">Batasan</p>
+              <p className="text-body-2-regular text-text-white/85">
+                Kawit menyiapkan bukti, sedangkan keputusan kepatuhan EUDR ada di tangan operator UE.{" "}
+                <Link href="/metodologi" className="font-semibold text-text-white underline underline-offset-2">
+                  Metodologi dan batasan data
+                </Link>
+              </p>
+            </div>
+            <div className="flex flex-col gap-3">
+              <p className="text-body-2-regular text-text-white/60">Sumber</p>
+              <ul className="flex flex-col gap-2 text-body-2-regular">
+                {Object.entries(SOURCES).map(([id, s]) => (
+                  <li key={id} id={`sumber-${id}`} className="scroll-mt-8 text-text-white/85">
+                    {id}:{" "}
+                    <a href={s.href} className="underline underline-offset-2 hover:text-text-white" rel="noopener" target="_blank">
+                      {s.label}
+                    </a>
+                  </li>
+                ))}
+              </ul>
             </div>
           </div>
-        </section>
-      </main>
 
-      <footer className="px-4 pb-10 sm:px-6 sm:pb-12">
-        <div className="mx-auto flex w-full max-w-[1120px] flex-col gap-5 text-body-2-regular text-text-secondary">
-          <KawungDivider />
-          <div className="flex flex-wrap items-center justify-between gap-4 pt-1">
-            <Logo />
-            <p className="flex items-center gap-2 italic">
-              <span aria-hidden="true" className="font-[family-name:var(--font-aksara)] not-italic text-accent-gold/75">
-                ᮊᮝᮤᮒ᮪
-              </span>
-              Unggal siki aya kawitna. Kawit, Techcomfest 2027.
-            </p>
+          <div className="flex flex-col gap-4">
+            <KawungDivider />
+            <div className="flex flex-wrap items-center justify-between gap-4">
+              <Logo tone="dark" />
+              <p className="flex items-center gap-2 text-body-2-regular text-text-white/70 italic">
+                <span aria-hidden="true" className="font-[family-name:var(--font-aksara)] text-accent-gold/80 not-italic">
+                  ᮊᮝᮤᮒ᮪
+                </span>
+                Unggal siki aya kawitna. Kawit, Techcomfest 2027.
+              </p>
+            </div>
           </div>
-          <p>
-            Kawit menyiapkan bukti, sedangkan keputusan kepatuhan EUDR ada di tangan operator UE.{" "}
-            <Link href="/metodologi" className="font-semibold text-accent-700 underline">
-              Metodologi dan batasan data
-            </Link>
-          </p>
-          <ul className="flex flex-col gap-1">
-            {Object.entries(SOURCES).map(([id, s]) => (
-              <li key={id} id={`sumber-${id}`}>
-                {id}:{" "}
-                <a href={s.href} className="underline" rel="noopener" target="_blank">
-                  {s.label}
-                </a>
-              </li>
-            ))}
-          </ul>
         </div>
       </footer>
     </div>

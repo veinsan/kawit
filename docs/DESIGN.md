@@ -363,7 +363,7 @@ A hybrid. The ground is one flat paper tone (`paper`, set unlayered on `html` an
 ### Named Rules
 **The Glass Over Imagery Rule.** Glass appears only where a surface floats over a photograph, a diorama, or the map. Tables, forms, and numbers sit in white cards.
 
-**The Paper Ground Rule.** Every screen sits on the same paper tone. Screens do not add their own backgrounds, gradients, or photographs behind content; the landing hero is the one immersive scene.
+**The Paper Ground Rule.** Every screen sits on the same paper tone. Screens do not add their own backgrounds, gradients, or photographs behind content; the landing hero is the one immersive scene. Exception since 6 Dec 2026: the landing's sliding sheet uses the cooler `background` mist, after the reference measured in `docs/design-dna/primero.json`.
 
 ## Shapes
 

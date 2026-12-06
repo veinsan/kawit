@@ -1,0 +1,216 @@
+{
+  "meta": {
+    "name": "Primero landing (reference)",
+    "description": "Design DNA of primero.com, extracted with the design-dna skill on 6 Dec 2026 as the reference for the Kawit landing redesign. Colours are measured (scripts/measure-colors.mjs) from two frames of the team's screen recording; type, radius and motion values are computed styles read from the live page. Kawit keeps its own typeface (Allo), brand ramp and assets; this file records the reference, not Kawit's tokens.",
+    "source_references": [
+      "https://primero.com/?lang=en (computed styles, 1440x900)",
+      "Screen Recording 2026-12-05 02.07.37, frame at 2.4 s (hero) and 10.5 s (paper sheet)"
+    ],
+    "created_at": "2026-12-06"
+  },
+  "design_system": {
+    "color": {
+      "palette_type": "committed: one saturated sky field plus a cool neutral sheet",
+      "primary": { "hex": "#0158bd", "role": "full-bleed sky behind hero and promise" },
+      "secondary": { "hex": "#11230b", "role": "dark olive of the hills, the only other large field" },
+      "accent": { "hex": "#b7923e", "role": "golden light on the hill crests; never a UI colour" },
+      "neutral": {
+        "scale": ["#f3f6fb", "#f0f1f3", "#b8bbc1", "#787d82", "#343d35", "#0b1220", "#071016"],
+        "usage": "#f0f1f3 is the sheet, #0b1220 the ink for text on it, ink at 55% opacity for secondary text, #f3f6fb the text on the sky"
+      },
+      "semantic": { "success": "not shown", "warning": "not shown", "error": "not shown", "info": "#0c62c1" },
+      "surface": { "background": "#0158bd", "card": "#f0f1f3", "elevated": "#ffffff" },
+      "contrast_strategy": "white text on the saturated sky, near-black ink on the cool grey sheet, secondary copy by opacity rather than a second grey",
+      "measurement": {
+        "hero": { "k": 8, "sampling": { "method": "deterministic_stratified", "max_pixels": 160000, "sampled_pixels": 160000 } },
+        "sheet": { "k": 8, "sampling": { "method": "deterministic_stratified", "max_pixels": 160000, "sampled_pixels": 160000 } }
+      },
+      "measured_palette": {
+        "hero": [
+          { "hex": "#0158bd", "coverage": 0.4354, "role": "background" },
+          { "hex": "#11230b", "coverage": 0.2475, "role": "text" },
+          { "hex": "#323d19", "coverage": 0.1104, "role": "unassigned" },
+          { "hex": "#0153b3", "coverage": 0.1051, "role": "unassigned" },
+          { "hex": "#656530", "coverage": 0.0609, "role": "unassigned" },
+          { "hex": "#b7923e", "coverage": 0.0208, "role": "accent" },
+          { "hex": "#307ac1", "coverage": 0.015, "role": "unassigned" },
+          { "hex": "#85b0ce", "coverage": 0.0049, "role": "unassigned" }
+        ],
+        "sheet": [
+          { "hex": "#f0f1f3", "coverage": 0.9545, "role": "background" },
+          { "hex": "#0c62c1", "coverage": 0.0139, "role": "accent" },
+          { "hex": "#b8bbc1", "coverage": 0.0111, "role": "unassigned" },
+          { "hex": "#071016", "coverage": 0.01, "role": "text" },
+          { "hex": "#343d35", "coverage": 0.0041, "role": "unassigned" },
+          { "hex": "#787d82", "coverage": 0.0039, "role": "unassigned" },
+          { "hex": "#c96510", "coverage": 0.0021, "role": "unassigned" },
+          { "hex": "#d4a16d", "coverage": 0.0006, "role": "unassigned" }
+        ]
+      }
+    },
+    "typography": {
+      "type_scale": {
+        "display": { "size": "55.7px", "weight": 400, "line_height": "0.94", "tracking": "-0.025em" },
+        "heading_1": { "size": "39.9px", "weight": 400, "line_height": "1.04", "tracking": "-0.025em" },
+        "heading_2": { "size": "33.8px", "weight": 400, "line_height": "1.04", "tracking": "-0.03em" },
+        "heading_3": { "size": "22px", "weight": 500, "line_height": "1.2", "tracking": "-0.015em" },
+        "body": { "size": "17px", "weight": 400, "line_height": "1.35", "tracking": "-0.01em" },
+        "body_small": { "size": "16px", "weight": 400, "line_height": "1.5", "tracking": "0" },
+        "caption": { "size": "13px", "weight": 500, "line_height": "1.4", "tracking": "0.02em" },
+        "overline": { "size": "16px", "weight": 500, "line_height": "1.5", "tracking": "0" }
+      },
+      "font_families": { "heading": "Rethink Sans", "body": "Rethink Sans", "mono": "none" },
+      "font_style_notes": "One geometric grotesque for everything. Headings at regular weight, never bold, with tight negative tracking; emphasis inside a sentence is semibold on a few phrases while the rest sits at 76% opacity."
+    },
+    "spacing": {
+      "base_unit": "8px",
+      "scale": ["8px", "16px", "24px", "32px", "48px", "64px", "96px", "160px"],
+      "content_density": "airy",
+      "section_rhythm": "one message per screen-height section; 96 to 160px between sections on the sheet"
+    },
+    "layout": {
+      "grid_system": "12 columns, content split roughly 5/7 for list plus panel",
+      "max_content_width": "1320px",
+      "columns": 12,
+      "gutter": "24px",
+      "breakpoints": ["640px", "1024px", "1440px"],
+      "alignment_tendency": "centred hero and statements, left-aligned content on the sheet"
+    },
+    "shape": {
+      "border_radius": { "small": "11px", "medium": "18px", "large": "30px", "pill": "999px" },
+      "border_usage": "almost none; surfaces separate by tone",
+      "divider_style": "single hairlines in white at 15% on dark fields only"
+    },
+    "elevation": {
+      "shadow_style": "rare, soft, large blur",
+      "levels": { "low": "none", "medium": "0 20px 40px -24px rgba(11,18,32,0.25)", "high": "0 40px 80px -30px rgba(11,18,32,0.35)" },
+      "depth_cues": "the sheet slides over a pinned scene; depth comes from scroll layering, not shadows"
+    },
+    "iconography": { "style": "minimal line", "stroke_weight": "1.5px", "size_scale": ["12px", "16px"], "preferred_set": "custom arrows only" },
+    "motion": {
+      "easing": "cubic-bezier(0.16, 1, 0.3, 1) for reveals; cubic-bezier(0.2, 0, 0, 1) for UI",
+      "duration_scale": { "micro": "150-200ms", "normal": "350ms", "macro": "600-800ms" },
+      "entrance_pattern": "rise and fade with blur, words of a statement lit one by one as you scroll",
+      "exit_pattern": "covered by the next layer rather than animated out",
+      "philosophy": "scroll is the timeline: the camera moves, text resolves, sheets slide in"
+    },
+    "components": {
+      "button_style": "white pill with a small dark square arrow tile, plus a bare text link with a down arrow",
+      "input_style": "not on the landing",
+      "card_style": "tone-filled panels, radius 18 to 30px, no border",
+      "navigation_pattern": "transparent bar over the hero, logo left, plain text links and one CTA right",
+      "modal_style": "none",
+      "list_style": "large inline lists where the active item is ink and the rest is faded",
+      "component_notes": "The product section is a sticky list beside a framed app window floating over the landscape."
+    }
+  },
+  "design_style": {
+    "aesthetic": {
+      "mood": "calm, assured, quietly ambitious",
+      "visual_metaphor": "a flight over open land into clear sky",
+      "era_influence": "contemporary, with engraved-print illustration",
+      "genre": "enterprise SaaS landing, editorial pacing",
+      "personality_traits": ["confident", "grounded", "precise"],
+      "adjectives": ["spacious", "saturated", "measured"]
+    },
+    "visual_language": {
+      "complexity": "low",
+      "ornamentation": "none beyond the illustration",
+      "whitespace_usage": "generous; one idea per screen",
+      "visual_weight_distribution": "heavy imagery top, light sheet below",
+      "focal_strategy": "one centred statement at a time",
+      "contrast_level": "high between fields, low inside them",
+      "texture_usage": "dithered, line-hatched illustration only"
+    },
+    "composition": {
+      "hierarchy_method": "size and opacity",
+      "balance_type": "symmetric hero, asymmetric sheet",
+      "flow_direction": "vertical, scroll-driven",
+      "grouping_strategy": "tone-filled panels",
+      "negative_space_role": "the sky is the negative space and the stage for copy"
+    },
+    "imagery": {
+      "photo_treatment": "none; stylised illustration",
+      "illustration_style": "engraved, contour-lined hills with stippled highlights",
+      "graphic_elements": "framed app windows",
+      "pattern_usage": "dot halftone as a transition texture",
+      "image_shape": "full bleed, or rounded 18 to 30px"
+    },
+    "interaction_feel": {
+      "feedback_style": "soft",
+      "hover_behavior": "opacity and small shifts",
+      "transition_personality": "premium, unhurried",
+      "loading_style": "frames resolve into place",
+      "microinteraction_density": "low"
+    },
+    "brand_voice_in_ui": {
+      "tone": "plain and confident",
+      "formality": "professional",
+      "cta_style": "short verb phrase",
+      "empty_state_approach": "not shown",
+      "error_tone": "not shown"
+    }
+  },
+  "visual_effects": {
+    "overview": {
+      "effect_intensity": "medium",
+      "performance_tier": "medium",
+      "fallback_strategy": "first frame as a still image",
+      "primary_technology": "canvas image sequence scrubbed by scroll"
+    },
+    "background_effects": {
+      "type": "scroll-scrubbed illustrated flight",
+      "description": "the hero landscape is a frame sequence drawn to canvas; the camera flies over the hills and tilts up to the sky as the page scrolls",
+      "technology": "canvas 2D",
+      "params": { "color_palette": ["#0158bd", "#11230b", "#b7923e"], "speed": "tied to scroll", "density": "full frame", "opacity": 1, "blend_mode": "normal" }
+    },
+    "particle_systems": {
+      "enabled": false, "type": "none", "description": "none", "technology": "none",
+      "params": { "count": 0, "shape": "none", "size_range": "none", "movement_pattern": "none", "color_behavior": "none", "interaction": "none", "spawn_area": "none" }
+    },
+    "3d_elements": {
+      "enabled": false, "type": "none", "description": "none on the landing", "technology": "none",
+      "params": { "renderer": "none", "lighting": "none", "camera": "none", "materials": "none", "geometry": "none", "post_processing": "none", "interaction_model": "none" }
+    },
+    "shader_effects": {
+      "enabled": false, "type": "none", "description": "none", "technology": "none",
+      "params": { "uniforms": "none", "vertex_manipulation": "none", "fragment_output": "none", "noise_type": "none", "distortion": "none" }
+    },
+    "scroll_effects": {
+      "parallax": { "enabled": true, "layers": 2, "depth_range": "pinned scene under a moving sheet", "speed_curve": "linear with scroll" },
+      "scroll_triggered_animations": { "enabled": true, "trigger_points": "statement enters centre; product list items cross the middle", "animation_type": "word-by-word opacity and blur", "scrub_behavior": "scrubbed" },
+      "scroll_morphing": { "enabled": false, "description": "none" }
+    },
+    "text_effects": {
+      "type": "progressive reveal",
+      "description": "statement words go from faint and blurred to solid as the page scrolls",
+      "technology": "split spans with CSS",
+      "params": { "split_strategy": "words", "animation_per_unit": "opacity and blur", "stagger": "by scroll position", "effect_style": "soft focus pull" }
+    },
+    "cursor_effects": {
+      "enabled": false, "type": "none", "description": "default cursor",
+      "params": { "shape": "none", "size": "none", "blend_mode": "none", "trail": "none", "interaction_zone": "none" }
+    },
+    "image_effects": {
+      "type": "framed screenshots",
+      "description": "app windows sit on a landscape panel and swap with the active list item",
+      "technology": "CSS",
+      "params": { "filter_pipeline": "none", "hover_transform": "none", "reveal_animation": "crossfade", "distortion_type": "none" }
+    },
+    "glassmorphism_neumorphism": {
+      "enabled": false, "style": "none",
+      "params": { "blur_radius": "0", "transparency": "0", "border_treatment": "none", "shadow_type": "none", "light_source_angle": "none" }
+    },
+    "canvas_drawings": {
+      "enabled": true, "type": "dot halftone patch and product diagrams",
+      "description": "a field of dots swells and dissolves after the statement; product panels animate node graphs",
+      "technology": "canvas 2D (12 canvases on the page)",
+      "params": { "draw_method": "per-frame redraw", "animation_loop": "requestAnimationFrame", "color_scheme": "white on sky, brand dots on panels", "responsiveness": "resizes with the viewport", "interaction": "scroll" }
+    },
+    "svg_animations": {
+      "enabled": false, "type": "none", "description": "none",
+      "params": { "animation_method": "none", "path_morphing": "none", "stroke_animation": "none", "filter_effects": "none" }
+    },
+    "composite_notes": "Kawit applies the structure, radii, weights, tracking, motion timing and the flight; it keeps Allo, its evergreen ramp after the hero and its own illustration. The halftone patch was dropped at the team's request on 5 Dec 2026."
+  }
+}

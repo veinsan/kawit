@@ -1,0 +1,4 @@
+{
+  "origin": "Land points for the export globe. Natural Earth 1:110m land polygons (ne_110m_land.geojson, public domain, github.com/nvkelso/natural-earth-vector), sampled on a 150,000-point Fibonacci sphere; points inside a land polygon kept, Antarctica (below 60 S) left out. Format: little-endian int16 pairs, latitude then longitude, in hundredths of a degree.",
+  "createdAt": "2026-12-06"
+}

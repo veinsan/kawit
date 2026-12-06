@@ -26,6 +26,8 @@ The GitHub repository is `veinsan/kawit`, which was named `buildify` before 30 N
 | Allo | Typeface (SIL OFL), self-hosted from `apps/web/app/fonts` |
 | Kubai Icons | Line icons with hover motion, generated into `apps/web/components/kubai` |
 | MapLibre GL JS and terra-draw | Maps and plot drawing |
+| GSAP (with `@gsap/react`, ScrollTrigger, SplitText) | Landing motion: scroll reveals, magnetic buttons. Added 6 Dec 2026 at the user's request |
+| three.js | Landing satellite-terrain illustration, loaded only when it nears the viewport. Added 6 Dec 2026 at the user's request |
 | Recharts | Charts and the lot flow Sankey diagram |
 | qrcode | QR images for lots |
 | supabase-js and `@supabase/ssr` | Owner data access, auth, Realtime |

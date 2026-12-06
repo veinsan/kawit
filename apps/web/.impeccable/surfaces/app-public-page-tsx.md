@@ -2,27 +2,29 @@
 version: 1
 slug: "app-public-page-tsx"
 primary_target: "app/(public)/page.tsx"
-related_targets: ["app/(public)/masuk/page.tsx","app/(exporter)/layout.tsx","app/(farmer)/layout.tsx"]
+related_targets: []
 ---
 
-# Surface brief: Kawit liquid glass redesign
+# Surface brief: Kawit landing, Primero-rhythm redesign (branch redesign/landing)
 
-Scope: landing `/` (Persuade), `/masuk` (Persuade, task-led), exporter and farmer shells and screens (Operate), `/l/[slug]` and `/metodologi` (Read). Team pinned the world on 2 Dec 2026: clean, modern, light liquid glass; full glass on landing and sign-in, thin glass on working screens, tables and forms solid. Code-first.
+Scope: landing `/` only (Persuade). `/masuk`, exporter, farmer, `/l/[slug]`, `/metodologi` keep the 2 Dec liquid-glass brief and BoardUI. Kawit tokens, Allo, aksara ornament, status system unchanged.
 
-Audience and job: judges try every role in one tap; exporters decide which plots can enter EU lots; farmers read one sentence per plot outdoors.
+Audience and job: Techcomfest judges and small exporters decide in one viewport what Kawit does, then press "Coba sebagai eksportir". Proof is the real app (screenshots of peta, review, lot, dasbor) and sourced figures S1 to S8.
+
+Kept content (user, 5 Dec 2026): facts with sources, Kawasan hutan (BIRU), glossary with four statuses, farmer and fee cards, Jelajah diorama tour (moved to section two), demo CTA, splash and audio.
 
 ## Direction contract
 
-THESIS: Glass is the satellite lens. Kawit shows real highland coffee under shade trees and lays clear glass readings on top of it, so the false alarm (shade read as forest) is visible as a reading you can question. Refuses the category default of a cream SaaS page with a dashboard screenshot.
+THESIS: Calm sequence of single-message screens over one real highland photograph: the land first, then the claim, then the working product. Refuses the dark hero with stacked decoration and the card-grid SaaS page.
 
-OWN-WORLD: Misty highland ground (pale mist #EDF2EF to sky white), evergreen ink primary, sage and leaf from the landscape, status hues only for status. Frosted white glass with a top specular edge, deep soft shadows, 14 to 28 px radii, pill controls. Funnel Display for the display voice, Plus Jakarta Sans for UI and tabular numbers. Soft clay 3D objects for steps and roles.
+OWN-WORLD: Misty shade-coffee landscape photograph as the recurring ground, evergreen ink type, paper sections, white glass only where it floats over the photo, status hues only for status, gold only as hairline ornament. Large light-weight Allo statements, generous whitespace, one rounded framed product panel.
 
-STORY: The visitor sees the hills, reads "Setiap biji punya asal-usulnya", watches four plots receive their readings, understands BIRU is a path not a rejection, and presses Masuk or a demo role.
+STORY: Visitor sees shade coffee in mist, reads "Setiap biji punya asal-usulnya", scrolls into the false-alarm claim with sourced figures, taps plots on the diorama, watches four app screens step through map, review, lot, dashboard, learns BIRU is a path, and tries the demo.
 
-FIRST VIEWPORT: Full-bleed generated highland landscape. Glass pill nav on top (logo, Cara kerja, Metodologi, Masuk). Headline and one paragraph in the misty sky at left, primary "Masuk" and secondary "Coba akun demo". Four glass reading chips pinned to plots in the lower half, one per status, plus a glass lot card at the right edge.
+FIRST VIEWPORT: Full-bleed hero-landscape photo, light glass pill nav on top. Headline display-1 in the upper-left sky with one paragraph and two actions: "Coba sebagai eksportir" (primary, solid evergreen) and "Jelajahi kebun contoh". Photo pins under the second screen so the claim scrolls over the same land.
 
-FORM: Pinned by the user's brief (light liquid glass), confirmed in the question round on 2 Dec 2026; the roll was skipped because a pinned direction beats it. seed: none (pinned by user)
+FORM: Section rhythm taken from primero.com at the user's request (sticky photo ground, statement screen, sticky list-and-framed-panel, closing CTA over the landscape); no Primero assets, copy, dither texture, or counter. seed: none (pinned) "rombak ui nya jadi seperti page ini: https://primero.com"
 
-Signature interaction: the readings condense onto the landscape on load (blur and lift into glass, staggered), and on working screens content rises in a short 240 ms settle.
+Signature interaction: the step list drives the framed panel; as each step reaches the reading line its screenshot crossfades in and the panel ground drifts, reduced motion swaps instantly.
 
 FINISH: unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, DESIGN.md, and every shipping raster carrying its provenance
