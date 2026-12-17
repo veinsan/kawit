@@ -6,7 +6,7 @@ import { useEffect, useRef } from "react";
 
 type Part = { text: string; strong?: boolean };
 
-// The AI flight over the coffee hills, cut into stills (public/assets/hero-frames, provenance in hero-frames.json).
+// The AI flight over the Bandung arabica hills, cut into 1600x900 stills (public/assets/hero-frames, provenance in hero-frames.json).
 const FRAME_COUNT = 91;
 const frameSrc = (i: number) => `/assets/hero-frames/${String(i).padStart(3, "0")}.webp`;
 // Pacing after the reference: the flight plays over the first 80% of the scroll room and stops on
