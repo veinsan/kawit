@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
 import { KawitSplash } from "@/components/kawit-splash";
 import { KawungDivider } from "@/components/kawung-ornament";
@@ -10,11 +9,12 @@ import { DotNumber } from "@/components/dot-number";
 import { ExportGlobe } from "@/components/export-globe";
 import { Magnetic } from "@/components/magnetic";
 import { SatelliteTerrain } from "@/components/satellite-terrain";
-import { StatusBadge, StatusIcon } from "@/components/status-badge";
+import { StatusBadge } from "@/components/status-badge";
 import { pageMetadata } from "@/lib/site";
-import { ArrowRightIcon, CheckIcon } from "@/components/icons";
+import { ArrowRightIcon } from "@/components/icons";
 import { HeroStage } from "./hero-scene";
 import { Istilah } from "./istilah";
+import { KawasanHutan } from "./kawasan-hutan";
 import { LandingMotion } from "./landing-motion";
 import { Langkah } from "./langkah";
 import { DemoButtons, TryExporterButton } from "./masuk/sign-in-forms";
@@ -66,22 +66,70 @@ const FACT_TONE = [
   "bg-background-primary-default text-text-primary",
 ];
 
-const BIRU_EVIDENCE = [
-  { title: "Dokumen lahan", text: "Perjanjian kerja sama LMDH atau izin perhutanan sosial." },
-  { title: "Foto dari kebun", text: "Foto sistem agroforestri dengan lokasi GPS." },
-  { title: "Pernyataan", text: "Tidak ada tegakan yang dibuka setelah 2020." },
-  { title: "Keputusan reviewer", text: "Tercatat di audit log dan ikut masuk dossier." },
-];
-
 const SOURCES: Record<string, { label: string; href: string }> = {
   S1: { label: "Regulasi (EU) 2025/2650", href: "https://eur-lex.europa.eu/eli/reg/2025/2650/oj" },
   S5: { label: "JRC, akurasi GFC2020; dokumentasi GFC2020", href: "https://publications.jrc.ec.europa.eu/repository/handle/JRC141231" },
+  S6: { label: "EU Green Forum, EUDR myth buster (agroforestri bukan hutan)", href: "https://green-forum.ec.europa.eu/deforestation-regulation-implementation/eudr-myth-buster_pt" },
   S7: { label: "Bisnis.com, kopi Perhutani di kawasan hutan", href: "https://ekonomi.bisnis.com/read/20250703/12/1890199/ri-minta-uni-eropa-kecualikan-kopi-dan-kakao-dari-eudr-ini-alasannya" },
   S8: { label: "Kontan, ekspor komoditas EUDR 2025", href: "https://industri.kontan.co.id/news/jelang-penerapan-eudr-traaceability-sawit-pekebun-swadaya-jadi-kendala" },
   S9: { label: "GoodStats, volume ekspor kopi Indonesia 2025", href: "https://goodstats.id/article/volume-ekspor-kopi-indonesia-2025-tembus-508-juta-ton-jadi-yang-tertinggi-dalam-1-dekade-terakhir-Wlef4" },
   S10: { label: "ERIA TradePAG, kesiapan EUDR petani kecil (2026)", href: "https://www.eria.org/uploads/1781508057-policy-brief-tradepag-navigating-the-european-union-deforestation-regulation-eudr-challenges-and-opportunities-for-indonesias-trade-bah" },
+  S11: { label: "JawaPos, 43.143 ha kopi Perhutani dan 75.872 petani hutan", href: "https://www.jawapos.com/ekonomi/2606030077/perhutani-perkuat-bisnis-kopi-berbasis-kelestarian-hutan-libatkan-puluhan-ribu-petani" },
   S12: { label: "GoodStats, daerah penghasil arabika terbesar di Jawa Barat 2025", href: "https://goodstats.id/article/10-daerah-penghasil-kopi-arabika-terbesar-di-jawa-barat-V56X1" },
+  S14: { label: "IISD & IIED, kesiapan dan kepemilikan data petani kecil EUDR (2026)", href: "https://www.iisd.org/publications/report/smallholders-european-union-deforestation-regulation" },
+  S15: { label: "Kontan, eksportir kopi meneruskan biaya ketertelusuran ke pembeli", href: "https://industri.kontan.co.id/news/aturan-eudr-berlaku-akhir-2027-eksportir-kopi-ri-bakal-kenakan-biaya-ke-pembeli" },
+  S28: { label: "StoneX, premi kopi patuh EUDR di Vietnam (~US$50/ton)", href: "https://www.stonex.com/en/insights/eudr-compliance-begins-to-command-a-premium-in-vietnam-s-coffee-market/" },
 };
+
+// Minimalist ecosystem and standard marks referenced by Kawit's checks and dossier output.
+const ECOSYSTEM_STANDARDS = [
+  { name: "Regulation (EU) 2023/1115", role: "Standar kepatuhan EUDR", mark: "eu" as const },
+  { name: "TRACES NT", role: "Ekspor GeoJSON resmi", mark: "traces" as const },
+  { name: "JRC GFC2020", role: "Peta tutupan hutan 2020", mark: "jrc" as const },
+  { name: "Copernicus Sentinel-2", role: "Citra satelit bebas awan", mark: "sentinel" as const },
+  { name: "Perhutani / LMDH", role: "Jalur bukti agroforestri", mark: "forest" as const },
+];
+
+function StandardEmblem({ mark }: { mark: (typeof ECOSYSTEM_STANDARDS)[number]["mark"] }) {
+  if (mark === "eu") {
+    return (
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
+        <circle cx="12" cy="12" r="8.5" strokeDasharray="2 2.4" />
+        <circle cx="12" cy="12" r="3" />
+      </svg>
+    );
+  }
+  if (mark === "traces") {
+    return (
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
+        <path d="M5 7h14M5 12h10M5 17h7" strokeLinecap="round" />
+        <circle cx="17.5" cy="15.5" r="3" />
+      </svg>
+    );
+  }
+  if (mark === "jrc") {
+    return (
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
+        <path d="M4 17l4.5-6 4 3.5L17 8l3 4" strokeLinecap="round" strokeLinejoin="round" />
+        <rect x="3.5" y="4.5" width="17" height="15" rx="2.5" />
+      </svg>
+    );
+  }
+  if (mark === "sentinel") {
+    return (
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
+        <circle cx="12" cy="12" r="2.5" />
+        <ellipse cx="12" cy="12" rx="9" ry="4" transform="rotate(-30 12 12)" />
+        <ellipse cx="12" cy="12" rx="9" ry="4" transform="rotate(30 12 12)" />
+      </svg>
+    );
+  }
+  return (
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
+      <path d="M12 4v16M12 8c-3.5 0-6 2-6 5h12c0-3-2.5-5-6-5Z" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
 
 // Named in the hero strip; every one is used by the checks or the dossier (docs/ARCHITECTURE.md).
 const DATA_SOURCES = ["JRC Global Forest Cover 2020", "UMD Global Forest Change", "Sentinel-2 cloudless", "Regulation (EU) 2023/1115", "GeoJSON untuk TRACES"];
@@ -391,67 +439,89 @@ export default function Home() {
             </section>
 
             <Istilah />
+          </div>
 
-            <section
-              id="biru"
-              aria-labelledby="biru-title"
-              className="relative isolate scroll-mt-8 overflow-hidden rounded-[30px] bg-gradient-to-br from-[#0A2540] via-[#0F3157] to-[#123A63] p-7 text-text-white sm:p-12 lg:p-16"
-            >
-              <span
-                aria-hidden="true"
-                className="pointer-events-none absolute -top-6 right-8 -z-10 font-[family-name:var(--font-aksara)] text-[170px] leading-none text-accent-gold/[0.07] select-none"
-              >
-                ᮘᮤᮛᮥ
-              </span>
-              <div className="grid gap-12 lg:grid-cols-[1fr_1fr] lg:gap-16">
-                <div className="flex flex-col items-start gap-6">
-                  <span className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1.5 text-body-2-semibold text-status-biru-soft">
-                    <StatusIcon status="BIRU" size={18} /> Kawasan hutan
-                  </span>
-                  <h2 id="biru-title" className="max-w-[16ch] text-balance text-display-4-regular text-text-white md:text-display-2-regular">
-                    Kebun di kawasan hutan tidak otomatis ditolak.
-                  </h2>
-                  <p className="max-w-[46ch] text-body-regular text-text-white/80">
-                    Kebun di lahan Perhutani mendapat status Kawasan hutan, dan eksportir meminta bukti yang memang berlaku untuk lahan hutan
-                    negara. Kalau buktinya lengkap, kopi agroforestri yang sah tetap bisa masuk lot Eropa.
-                  </p>
-                  <Image src="/assets/biru.webp" alt="" width={240} height={240} className="mt-2 size-40 drop-shadow-[0_24px_38px_rgba(4,16,32,0.45)] sm:size-48" />
-                </div>
-                <ul data-reveal className="grid content-start gap-x-8 gap-y-10 border-t border-white/15 pt-10 sm:grid-cols-2 lg:border-t-0 lg:pt-2">
-                  {BIRU_EVIDENCE.map((item) => (
-                    <li key={item.title} className="flex flex-col gap-3">
-                      <span aria-hidden="true" className="flex size-9 items-center justify-center rounded-full bg-white/10 text-status-biru-soft ring-1 ring-white/20">
-                        <CheckIcon size={16} />
+          <KawasanHutan />
+
+          <div className="mx-auto w-full max-w-[1200px]">
+            <section aria-labelledby="peran-title" className="py-20 sm:py-28">
+              <div className="grid gap-6 lg:grid-cols-[6fr_5fr] lg:items-end lg:gap-16">
+                <h2 id="peran-title" data-split className="max-w-[18ch] text-balance text-display-4-regular text-text-primary md:text-display-2-regular">
+                  Petani memegang datanya. Eksportir membayar saat dossier dibuat.
+                </h2>
+                <p className="max-w-[48ch] text-body-regular text-text-secondary sm:text-headline-regular">
+                  Tidak ada langganan bulanan atau syarat sertifikasi. Biaya hanya muncul ketika lot Eropa benar-benar siap dikirim.
+                </p>
+              </div>
+
+              <div data-reveal className="mt-12 grid gap-4 md:grid-cols-2">
+                <article className="flex flex-col justify-between gap-10 rounded-[24px] bg-background-primary-default p-8 shadow-card sm:p-11">
+                  <div className="flex flex-col gap-3">
+                    <p className="text-display-3-semibold tabular-nums text-text-primary md:text-display-1-semibold">
+                      Rp0
+                    </p>
+                    <h3 className="text-title-2-semibold text-text-primary">Untuk petani, selamanya gratis</h3>
+                  </div>
+                  <div className="flex flex-col gap-4 border-t border-separator-border pt-6">
+                    <p className="max-w-[46ch] text-body-regular text-text-secondary">
+                      Studi IIED mencatat hampir 30% petani kecil yang sudah dipetakan tidak memegang data geolokasinya sendiri{" "}
+                      <a href="#sumber-S14" className="font-semibold text-accent-700 underline underline-offset-2">
+                        S14
+                      </a>
+                      . Di Kawit, petani hanya memakai empat menu ringan di HP, memegang izin berbagi data per eksportir, dan bisa
+                      mencabutnya kapan saja.
+                    </p>
+                    <p className="text-body-2-regular text-text-tertiary">
+                      Halaman pembeli tidak pernah menampilkan nama petani, nomor telepon, atau titik koordinat kebun.
+                    </p>
+                  </div>
+                </article>
+
+                <article className="flex flex-col justify-between gap-10 rounded-[24px] bg-accent-900 p-8 text-text-white sm:p-11">
+                  <div className="flex flex-col gap-3">
+                    <p className="text-display-3-semibold tabular-nums text-text-white md:text-display-1-semibold">
+                      Rp200<span className="text-title-2-regular text-text-white/65"> / kg</span>
+                    </p>
+                    <h3 className="text-title-2-semibold text-text-white">Untuk eksportir, bayar per dossier lot Eropa</h3>
+                  </div>
+                  <div className="flex flex-col gap-4 border-t border-white/15 pt-6">
+                    <p className="max-w-[46ch] text-body-regular text-text-white/80">
+                      Pemetaan kebun dan cek satelit gratis tanpa batas. Hipotesis biaya dossier Rp200/kg (minimum Rp250.000 per lot),
+                      sekitar seperempat dari premi kopi patuh EUDR sebesar ~US$50/ton{" "}
+                      <a href="#sumber-S28" className="font-semibold text-text-white underline underline-offset-2">
+                        S28
+                      </a>
+                      , dan dapat diteruskan ke pembeli sebagai biaya ketertelusuran{" "}
+                      <a href="#sumber-S15" className="font-semibold text-text-white underline underline-offset-2">
+                        S15
+                      </a>
+                      .
+                    </p>
+                    <p className="text-body-2-regular text-text-white/60">
+                      Angka biaya masih berupa hipotesis bisnis untuk diuji bersama eksportir pasca-lomba.
+                    </p>
+                  </div>
+                </article>
+              </div>
+
+              {/* Minimalist institutional & technical standards strip */}
+              <div className="mt-14 border-t border-separator-border pt-10">
+                <p className="text-body-2-regular text-text-tertiary">
+                  Dirancang mengikuti standar data, regulasi, dan tata kelola lapangan
+                </p>
+                <ul className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-5">
+                  {ECOSYSTEM_STANDARDS.map((std) => (
+                    <li key={std.name} className="flex items-start gap-3 text-text-primary">
+                      <span className="mt-0.5 shrink-0 text-accent-700">
+                        <StandardEmblem mark={std.mark} />
                       </span>
-                      <p className="text-title-3-semibold text-text-white">{item.title}</p>
-                      <p className="text-body-2-regular text-text-white/75">{item.text}</p>
+                      <span className="flex flex-col gap-0.5">
+                        <span className="text-body-2-semibold text-text-primary">{std.name}</span>
+                        <span className="text-caption-regular text-text-secondary">{std.role}</span>
+                      </span>
                     </li>
                   ))}
                 </ul>
-              </div>
-            </section>
-
-            <section aria-labelledby="peran-title" className="py-20 sm:py-28">
-              <h2 id="peran-title" data-split className="max-w-[20ch] text-balance text-display-4-regular text-text-primary md:text-display-2-regular">
-                Petani memegang datanya, eksportir membayar saat dossier dibuat.
-              </h2>
-              <div data-reveal className="mt-12 grid gap-3 md:grid-cols-2">
-                <article className="flex flex-col gap-5 rounded-[18px] bg-accent-700 p-7 text-text-white sm:p-10">
-                  <Image src="/assets/consent.webp" alt="" width={160} height={160} className="size-28 sm:size-32" />
-                  <h3 className="text-title-1-semibold text-text-white">Untuk petani, gratis</h3>
-                  <p className="max-w-[46ch] text-body-regular text-text-white/80">
-                    Tampilan petani hanya berisi empat menu: status kebun, setoran, izin data, dan pesan. Izin untuk tiap eksportir bisa dicabut
-                    kapan saja, dan halaman pembeli tidak pernah menampilkan nama petani atau titik kebun.
-                  </p>
-                </article>
-                <article className="flex flex-col gap-5 rounded-[18px] bg-background-primary-default p-7 shadow-card sm:p-10">
-                  <Image src="/assets/dossier-fee.webp" alt="" width={160} height={160} className="size-28 sm:size-32" />
-                  <h3 className="text-title-1-semibold text-text-primary">Untuk eksportir, bayar per dossier</h3>
-                  <p className="max-w-[46ch] text-body-regular text-text-secondary">
-                    Pemetaan dan cek kebun tidak dipungut biaya. Biaya baru muncul saat dossier lot Eropa dibuat, dan bisa diteruskan ke pembeli
-                    sebagai biaya ketertelusuran. Angka harganya masih hipotesis yang akan diuji setelah lomba.
-                  </p>
-                </article>
               </div>
             </section>
           </div>
