@@ -230,16 +230,8 @@ export function KawitSplash() {
   if (phase === "gone") return null;
 
   return (
-    <>
-      {/* Once per browser session: hidden before the first paint when this tab has already seen it. */}
-      <script
-        dangerouslySetInnerHTML={{
-          __html:
-            "try{if(sessionStorage.getItem('kawit-splash-seen'))document.documentElement.dataset.splashSeen='1';else sessionStorage.setItem('kawit-splash-seen','1')}catch(e){}",
-        }}
-      />
-      <div
-        role="status"
+    <div
+      role="status"
         aria-label="Memuat Kawit"
         onClick={() => {
           window.dispatchEvent(new Event("kawit:start-audio"));
@@ -269,6 +261,5 @@ export function KawitSplash() {
           </span>
         </div>
       </div>
-    </>
   );
 }

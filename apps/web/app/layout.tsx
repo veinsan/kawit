@@ -26,6 +26,15 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     // suppressHydrationWarning: the splash script marks <html> before React hydrates (components/kawit-splash.tsx).
     <html lang="id" suppressHydrationWarning className={`${allo.variable} ${sundanese.variable} h-full antialiased`}>
+      <head>
+        {/* Once per browser session: hide KawitSplash before first paint when this tab has already seen it. */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html:
+              "try{if(sessionStorage.getItem('kawit-splash-seen'))document.documentElement.dataset.splashSeen='1';else sessionStorage.setItem('kawit-splash-seen','1')}catch(e){}",
+          }}
+        />
+      </head>
       <body className="flex min-h-full flex-col">
         <a
           href="#konten-utama"

@@ -105,14 +105,16 @@ export function Langkah() {
 
           <div className="relative hidden lg:block">
             <div className="sticky top-[14vh] h-[72vh] max-h-[680px] overflow-hidden rounded-[28px] shadow-card">
-              <Image
-                src="/assets/hero-landscape.webp"
-                alt=""
-                fill
-                sizes="(min-width: 1024px) 700px, 0px"
-                className="object-cover transition-transform duration-[1200ms] ease-[var(--ease-out-expo)] motion-reduce:transition-none"
-                style={{ transform: `scale(1.12) translateX(${(active - 1.5) * -2.2}%)` }}
-              />
+              <div className="relative size-full">
+                <Image
+                  src="/assets/hero-landscape.webp"
+                  alt=""
+                  fill
+                  sizes="(min-width: 1024px) 700px, 0px"
+                  className="object-cover transition-transform duration-[1200ms] ease-[var(--ease-out-expo)] motion-reduce:transition-none"
+                  style={{ transform: `scale(1.12) translateX(${(active - 1.5) * -2.2}%)` }}
+                />
+              </div>
               <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-b from-white/10 via-transparent to-accent-950/25" />
               <div className="absolute inset-x-[6%] top-1/2 -translate-y-1/2">
                 {STEPS.map((step, i) => (

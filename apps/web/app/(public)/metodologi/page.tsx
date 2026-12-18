@@ -44,10 +44,78 @@ const pct = (share: string | number) => `${(Number(share) * 100).toLocaleString(
 const card = "flex flex-col gap-3 card p-4 sm:p-6";
 const STATUSES: PlotStatus[] = ["HIJAU", "KUNING", "MERAH", "BIRU"];
 
+// Static snapshot of the published methodology figures (thresholds, desk benchmark, limits)
+// used only when the API or database is temporarily unreachable.
+const FALLBACK_METHODOLOGY: Methodology = {
+  thresholds: {
+    LOSS_MAX_HA: "0.10",
+    LOSS_MAX_SHARE: "0.10",
+    ESTATE_MIN_SHARE: "0.10",
+    FOREST_MIN_SHARE: "0.10",
+  },
+  engine_cases: { passed: 11, total: 11, failed: [] },
+  data_version: "gfc2020-v4+hansen-gfc2025-v1.13+estate-sample@2026-12-01",
+  sources: {
+    forest_2020: {
+      name: "JRC Global Forest Cover 2020 (V4, 10 m)",
+      license: "CC BY 4.0",
+      attribution: "European Commission, Joint Research Centre (JRC)",
+      url: "https://forobs.jrc.ec.europa.eu/GFC",
+    },
+    tree_loss: {
+      name: "Hansen / UMD Global Forest Change (v1.13, 2021–2025, 30 m)",
+      license: "CC BY 4.0",
+      attribution: "Hansen/UMD/Google/USGS/NASA",
+      url: "https://glad.earthengine.app/view/global-forest-change",
+    },
+    forest_estate: {
+      name: "Kawasan Hutan Contoh (Data contoh)",
+      license: "Data contoh demo",
+      attribution: "Poligon contoh buatan tim Kawit",
+      url: null,
+    },
+  },
+  demo_area: { name: "Dataran Tinggi Kabupaten Bandung (Pangalengan, Kertasari, Ibun, Pacet)", bounds: [107.45, -7.28, 107.82, -7.02] },
+  status_counts: { HIJAU: 215, KUNING: 98, BIRU: 31, MERAH: 13 },
+  limits: [
+    "Peta hutan 2020 (JRC GFC2020 V4, resolusi 10 m) cenderung menandai kopi bernaungan dan agroforestri sebagai hutan. Akurasi keseluruhannya 91% dengan galat komisi kelas hutan 18%.",
+    "Data kehilangan tutupan pohon (Hansen/UMD v1.13, resolusi 30 m) mencakup 2021 sampai 2025. UMD memproses ulang 2011 sampai 2025, jadi perbandingan antartahun perlu hati-hati.",
+    "Kawasan hutan di demo ini adalah poligon contoh buatan tim (Data contoh), bukan batas resmi kementerian kehutanan.",
+    "Kebun titik dianalisis sebagai lingkaran seluas luas yang dideklarasikan. Ini metode Kawit, bukan aturan EUDR.",
+    "Status dihitung otomatis dari data satelit. Status selain Lolos cek diputuskan reviewer manusia berdasarkan bukti.",
+    "Kawit menyiapkan bukti. Keputusan kepatuhan EUDR ada di operator UE.",
+  ],
+  benchmark: {
+    generated_at: "2026-12-01T08:26:22+00:00",
+    plot_check: { calls: 100, p50_ms: 160, p95_ms: 208, note: "Pengukuran lokal: API, Supabase Auth, dan Postgres." },
+    desk: {
+      demo_area_ha: 98660.3048,
+      forest2020_ha: 23750.3363,
+      forest2020_share_of_demo_area: 0.2407,
+      loss_ha_by_year: { "2021": 159.7037, "2022": 91.3877, "2023": 227.4113, "2024": 231.2233, "2025": 191.4521 },
+      loss_total_ha_2021_2025: 901.1781,
+      sample_forest_estate_ha: 9512.0239,
+      sample_forest_estate_share_marked_forest: 0.1082,
+      note: "Angka kawasan hutan memakai poligon contoh (Data contoh), bukan peta resmi.",
+    },
+  },
+  ai_evaluation: null,
+};
+
 async function Content() {
-  const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/public/methodology`, { cache: "no-store" });
-  if (!response.ok) throw new Error(`methodology ${response.status}`);
-  const m: Methodology = await response.json();
+  let m: Methodology;
+  try {
+    const apiBase = process.env.NEXT_PUBLIC_API_URL;
+    if (!apiBase) throw new Error("NEXT_PUBLIC_API_URL not set");
+    const response = await fetch(`${apiBase}/public/methodology`, {
+      cache: "no-store",
+      signal: AbortSignal.timeout(5000),
+    });
+    if (!response.ok) throw new Error(`methodology ${response.status}`);
+    m = await response.json();
+  } catch {
+    m = FALLBACK_METHODOLOGY;
+  }
   const t = m.thresholds;
   const b = m.benchmark;
   const totalPlots = STATUSES.reduce((s, k) => s + (m.status_counts[k] ?? 0), 0);

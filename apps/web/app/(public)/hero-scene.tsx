@@ -1,5 +1,6 @@
 "use client";
 
+import gsap from "gsap";
 import Image from "next/image";
 import type { CSSProperties } from "react";
 import { useEffect, useRef } from "react";
@@ -19,123 +20,206 @@ const FOCUS_X = 0.62;
 
 const clamp01 = (x: number) => Math.min(1, Math.max(0, x));
 
+/** Progressive strided load order: endpoints first, then every 8th, 4th, 2nd, then remaining frames. */
+function buildLoadOrder(count: number): number[] {
+  const seen = new Set<number>([0]);
+  const order: number[] = [];
+  const add = (i: number) => {
+    if (i >= 0 && i < count && !seen.has(i)) {
+      seen.add(i);
+      order.push(i);
+    }
+  };
+  add(count - 1);
+  for (const stride of [8, 4, 2, 1]) {
+    for (let i = stride; i < count; i += stride) add(i);
+  }
+  return order;
+}
+
+type FrameAsset = ImageBitmap | HTMLImageElement;
+
+function assetWidth(a: FrameAsset): number {
+  return a instanceof HTMLImageElement ? a.naturalWidth : a.width;
+}
+function assetHeight(a: FrameAsset): number {
+  return a instanceof HTMLImageElement ? a.naturalHeight : a.height;
+}
+
 /**
  * The pinned flight behind the hero, the promise, and the top of the paper sheet.
- * `--fly` on <html> runs 0 to 1 from the top until the sheet starts to enter; a canvas draws the
- * matching frame of the flight. The promise lives inside the stage, so once lit it stays put until
- * the sheet slides over it. Reduced motion skips the flight: start frame and hero, then end frame
- * and the fully lit promise, swapped at one scroll point.
+ * Uses the exact 91 WebP frames with:
+ * - Lenis + GSAP ticker continuous sub-pixel float scrub (zero scroll-event stutter),
+ * - Off-main-thread `createImageBitmap` GPU-ready frames + progressive strided preloading,
+ * - Sub-frame cross-blending between floor(f) and ceil(f) for silky 60/120fps motion.
  */
 export function HeroStage({ promise }: { promise: Part[] }) {
   const words = promise.flatMap((p) => p.text.split(" ").filter(Boolean).map((w) => ({ w, strong: p.strong })));
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const shiftRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const root = document.documentElement;
     const canvas = canvasRef.current;
-    const ctx = canvas?.getContext("2d");
+    const ctx = canvas?.getContext("2d", { alpha: false, desynchronized: true });
     if (!canvas || !ctx) return;
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const images: (HTMLImageElement | null)[] = new Array(FRAME_COUNT).fill(null);
-    let target = 0;
-    let shown = -1;
-    let raf = 0;
+    const frames: (FrameAsset | null)[] = new Array(FRAME_COUNT).fill(null);
+
+    let smoothFly = -1;
+    let lastDrawnPos = -1;
     let alive = true;
-    let allLoaded = false;
 
     const size = () => {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      // Source frames are 1600x900; capping DPR at 1.5 keeps them crisp while cutting GPU fill cost in half.
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
       canvas.width = Math.round(canvas.clientWidth * dpr);
       canvas.height = Math.round(canvas.clientHeight * dpr);
-      shown = -1;
+      lastDrawnPos = -1;
     };
 
-    // Cover-fit the frame, cropping around FOCUS_X on screens narrower than 16:9.
-    // Stay locked on frame 0 until all frames finish loading so scrubbing never stutters.
-    const draw = () => {
-      let i = allLoaded ? target : 0;
-      while (i > 0 && !images[i]) i--; // nearest frame already loaded
-      const img = images[i];
-      if (!img || i === shown) return;
+    const drawAsset = (asset: FrameAsset, alpha: number) => {
       const cw = canvas.width;
       const ch = canvas.height;
-      const scale = Math.max(cw / img.naturalWidth, ch / img.naturalHeight);
-      const w = img.naturalWidth * scale;
-      const h = img.naturalHeight * scale;
+      const aw = assetWidth(asset);
+      const ah = assetHeight(asset);
+      if (!aw || !ah) return;
+      const scale = Math.max(cw / aw, ch / ah);
+      const w = aw * scale;
+      const h = ah * scale;
       const x = Math.min(0, Math.max(cw - w, cw / 2 - w * FOCUS_X));
-      ctx.drawImage(img, x, (ch - h) / 2, w, h);
-      shown = i;
+      ctx.globalAlpha = alpha;
+      ctx.drawImage(asset, x, (ch - h) / 2, w, h);
     };
 
-    const update = () => {
-      raf = 0;
+    // Find nearest loaded frames at or below `idx` and at or above `idx` so scrubbing works smoothly while loading.
+    const drawFrame = (pos: number, force = false) => {
+      if (!force && Math.abs(pos - lastDrawnPos) < 0.002) return;
+      const loIdx = Math.floor(pos);
+      const hiIdx = Math.min(FRAME_COUNT - 1, Math.ceil(pos));
+
+      let a = loIdx;
+      while (a > 0 && !frames[a]) a--;
+      let b = hiIdx;
+      while (b < FRAME_COUNT - 1 && !frames[b]) b++;
+
+      const assetA = frames[a];
+      const assetB = frames[b];
+      if (!assetA && !assetB) return;
+
+      if (assetA && assetB && a !== b) {
+        const blend = clamp01((pos - a) / (b - a));
+        drawAsset(assetA, 1);
+        if (blend > 0.01) drawAsset(assetB, blend);
+      } else {
+        drawAsset((assetA ?? assetB) as FrameAsset, 1);
+      }
+      ctx.globalAlpha = 1;
+      lastDrawnPos = pos;
+    };
+
+    const applyFly = (fly: number, forceDraw = false) => {
+      root.style.setProperty("--fly", reduced ? String(fly) : fly.toFixed(4));
+      if (shiftRef.current) {
+        const dropVh = (1 - Math.min(1, fly * 4)) * 26;
+        shiftRef.current.style.transform = `translate3d(0, ${dropVh.toFixed(3)}vh, 0)`;
+      }
+      const pos = clamp01(fly / FLIGHT_END) * (FRAME_COUNT - 1);
+      drawFrame(pos, forceDraw);
+    };
+
+    const tick = () => {
       const room = document.getElementById("janji");
       const end = room ? room.offsetTop + room.offsetHeight - window.innerHeight : window.innerHeight * 1.6;
       const raw = clamp01(window.scrollY / Math.max(1, end));
-      const fly = reduced ? (raw > 0.35 ? 1 : 0) : raw;
-      root.style.setProperty("--fly", reduced ? String(fly) : fly.toFixed(4));
-      target = Math.round(clamp01(fly / FLIGHT_END) * (FRAME_COUNT - 1));
-      draw();
+      const targetFly = reduced ? (raw > 0.35 ? 1 : 0) : raw;
+
+      if (smoothFly < 0 || reduced) {
+        smoothFly = targetFly;
+        applyFly(smoothFly, true);
+        return;
+      }
+
+      const diff = targetFly - smoothFly;
+      if (Math.abs(diff) > 0.00012) {
+        // Silky inertial follow synced to Lenis + GSAP ticker at 60/120fps
+        smoothFly += diff * 0.24;
+        applyFly(smoothFly);
+      } else if (smoothFly !== targetFly) {
+        smoothFly = targetFly;
+        applyFly(smoothFly);
+      }
     };
-    const onScroll = () => {
-      if (!raf) raf = window.requestAnimationFrame(update);
-    };
+
     const onResize = () => {
       size();
-      onScroll();
+      if (smoothFly >= 0) applyFly(smoothFly, true);
     };
 
     const decodeFrame = async (i: number) => {
       if (!alive) return;
-      const img = new window.Image();
-      img.src = frameSrc(i);
       try {
-        await img.decode();
+        if (typeof window.createImageBitmap === "function") {
+          const res = await fetch(frameSrc(i));
+          if (!res.ok || !alive) return;
+          const blob = await res.blob();
+          if (!alive) return;
+          const bmp = await window.createImageBitmap(blob);
+          if (!alive) {
+            bmp.close();
+            return;
+          }
+          frames[i] = bmp;
+        } else {
+          const img = new window.Image();
+          img.src = frameSrc(i);
+          await img.decode();
+          if (!alive) return;
+          frames[i] = img;
+        }
       } catch {
-        return; // a missing frame falls back to the nearest earlier one
+        return;
       }
-      if (!alive) return;
-      images[i] = img;
+      if (alive && smoothFly >= 0) {
+        // Immediately sharpen the currently displayed frame when a closer frame arrives
+        const pos = clamp01(smoothFly / FLIGHT_END) * (FRAME_COUNT - 1);
+        if (Math.abs(pos - i) <= 8) drawFrame(pos, true);
+      }
     };
 
-    // Load frame 0 immediately, then preload the remaining frames in bounded parallel batches.
-    // Reduced motion needs only the two end frames.
-    const rest = reduced ? [FRAME_COUNT - 1] : Array.from({ length: FRAME_COUNT - 1 }, (_, k) => k + 1);
+    const rest = reduced ? [FRAME_COUNT - 1] : buildLoadOrder(FRAME_COUNT);
     const load = async () => {
       await decodeFrame(0);
       if (!alive) return;
-      if (images[0]) {
-        shown = -1;
-        draw();
+      if (frames[0] && smoothFly >= 0) {
+        applyFly(smoothFly, true);
       }
 
       let cursor = 0;
-      const concurrency = reduced ? 1 : 6;
+      const concurrency = reduced ? 1 : 8;
       const workers = Array.from({ length: Math.min(concurrency, rest.length) }, async () => {
         while (alive && cursor < rest.length) {
           const idx = rest[cursor++];
           await decodeFrame(idx);
         }
       });
-
       await Promise.all(workers);
-      if (!alive) return;
-      allLoaded = true;
-      shown = -1;
-      draw();
     };
 
     size();
-    update();
+    tick();
     void load();
-    window.addEventListener("scroll", onScroll, { passive: true });
+    gsap.ticker.add(tick);
     window.addEventListener("resize", onResize, { passive: true });
+
     return () => {
       alive = false;
-      window.cancelAnimationFrame(raf);
-      window.removeEventListener("scroll", onScroll);
+      gsap.ticker.remove(tick);
       window.removeEventListener("resize", onResize);
       root.style.removeProperty("--fly");
+      for (const f of frames) {
+        if (f && !(f instanceof HTMLImageElement)) f.close();
+      }
     };
   }, []);
 
@@ -147,14 +231,15 @@ export function HeroStage({ promise }: { promise: Part[] }) {
       >
         {/* Shift initial frame down so the hero headline sits cleanly in the extended sky above the hilltop tree. */}
         <div
-          className="absolute inset-0"
+          ref={shiftRef}
+          className="absolute inset-0 will-change-transform"
           style={{
-            transform: "translateY(calc((1 - min(1, var(--fly, 0) * 4)) * 26vh))",
+            transform: "translate3d(0, 26vh, 0)",
             maskImage: "linear-gradient(to bottom, transparent 0%, black 16%, black 100%)",
             WebkitMaskImage: "linear-gradient(to bottom, transparent 0%, black 16%, black 100%)",
           }}
         >
-          {/* The first frame paints before any script runs; the canvas takes over once it has drawn. */}
+          {/* The first frame paints before any script runs; the GPU canvas takes over immediately. */}
           <Image src={frameSrc(0)} alt="" fill priority unoptimized className="object-cover object-[62%_50%]" />
           <canvas ref={canvasRef} className="absolute inset-0 size-full" />
         </div>

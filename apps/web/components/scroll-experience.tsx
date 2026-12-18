@@ -150,14 +150,36 @@ export function ScrollExperience() {
     };
 
     const onScroll = () => kick(true);
-    const onResize = () => kick(false);
+    const onResize = () => {
+      lenis?.resize();
+      kick(false);
+    };
+
+    // Re-measure Lenis & floating scrollbar whenever streaming <Suspense> content,
+    // accordions (<details>), or async data changes the document height.
+    let roRaf = 0;
+    const ro =
+      typeof ResizeObserver !== "undefined"
+        ? new ResizeObserver(() => {
+            if (roRaf) return;
+            roRaf = window.requestAnimationFrame(() => {
+              roRaf = 0;
+              lenis?.resize();
+              ScrollTrigger.refresh();
+              kick(false);
+            });
+          })
+        : null;
+    ro?.observe(document.body);
 
     // Defer initial DOM style writes past React hydration to avoid SSR/client style attribute mismatches.
-    const initTimer = window.setTimeout(() => kick(false), 60);
+    const initTimer = window.setTimeout(() => onResize(), 60);
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", onResize, { passive: true });
     return () => {
       window.clearTimeout(initTimer);
+      if (roRaf) window.cancelAnimationFrame(roRaf);
+      ro?.disconnect();
       if (frame) window.cancelAnimationFrame(frame);
       if (hideTimer.current) window.clearTimeout(hideTimer.current);
       window.removeEventListener("scroll", onScroll);
