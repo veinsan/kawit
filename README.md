@@ -3,8 +3,8 @@
 Plot evidence for small coffee exporters selling to Europe. *Unggal siki aya kawitna*: every bean has its origin.
 
 <p align="center">
-  <img src="docs/screenshots/landing.webp" alt="Kawit landing page: a 3D map of the Bandung highlands with four sample coffee plots and an EU lot pinned on it" width="49%">
-  <img src="docs/screenshots/dasbor.webp" alt="Exporter dashboard with the demo tour checklist above the plot and lot figures" width="49%">
+  <img src="docs/screenshots/landing.webp" alt="Kawit landing page: aerial Bandung arabica coffee landscape with scroll-scrubbed hero and instant demo entry" width="49%">
+  <img src="docs/screenshots/dasbor.webp" alt="Exporter dashboard with evergreen sidebar, compact demo tour stage, and unified KPI hairline ledger" width="49%">
 </p>
 
 - Web app: https://kawit-omega.vercel.app (one-tap demo roles at `/masuk`, no account needed)
@@ -115,6 +115,10 @@ What did not work, and stays in the record:
 ## Screens
 
 <p align="center">
+  <img src="docs/screenshots/kawasan-hutan.webp" alt="Scroll-scrubbed 3D point-cloud showcase for state forest agroforestry (BIRU) morphing across three verification acts" width="49%">
+  <img src="docs/screenshots/masuk.webp" alt="Minimalist one-tap role selector at /masuk with corner dot-wave canvas and interactive role cards" width="49%">
+</p>
+<p align="center">
   <img src="docs/screenshots/review.webp" alt="Review workspace for a BIRU plot: three steps, 2020 and 2024 imagery, AI summary, check values, evidence request" width="49%">
   <img src="docs/screenshots/peta.webp" alt="Risk map with forest 2020, tree cover loss, and forest land layers, and plots clustered by status" width="49%">
 </p>
@@ -123,8 +127,8 @@ What did not work, and stays in the record:
   <img src="docs/screenshots/metodologi.webp" alt="Methodology page with the status rules and live evaluation figures" width="49%">
 </p>
 <p align="center">
-  <img src="docs/screenshots/petani-kebunku.webp" alt="Farmer phone view: one card per plot with its status in one sentence" width="24%">
-  <img src="docs/screenshots/pembeli.webp" alt="Buyer's origin page for lot EU-2026-01, without names or coordinates" width="24%">
+  <img src="docs/screenshots/petani-kebunku.webp" alt="Farmer mobile view: simple status cards with one primary action and high-contrast bottom navigation" width="24%">
+  <img src="docs/screenshots/pembeli.webp" alt="Buyer provenance page for lot KWT-2026-EU01 with evergreen hero stage and hairline specification sheet" width="24%">
 </p>
 
 ## Run it locally
@@ -154,6 +158,8 @@ pnpm --filter web dev                                      # from the repository
 
 The AI texts need `GEMINI_API_KEY` and `GEMINI_MODEL` in `apps/api/.env`. The legal-basis RAG runs offline: `scripts.ingest_rag` embeds the approved corpus in `tools/rag/corpus`, `scripts.eval_rag` compares the retrieval variants, `scripts.build_legal_basis` writes and checks the texts (`--reason CODE` for one), and `scripts.build_legal_basis --reviewer NAME --confirm APPROVE` records a person's approval after `--show`. `scripts.judge_ai` runs the LLM judge.
 
+For UI-only work without running Supabase or FastAPI locally, set `UI_PREVIEW=1` in `apps/web/.env.local` (development mode only) and run `pnpm --filter web dev` to browse `/masuk`, `/eksportir`, `/petani/kebunku`, and `/l/contoh` with built-in sample fixtures.
+
 ## Environment variables
 
 | Variable | Where | Purpose |
@@ -161,6 +167,7 @@ The AI texts need `GEMINI_API_KEY` and `GEMINI_MODEL` in `apps/api/.env`. The le
 | `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` | web | Supabase project URL and publishable key; every query runs under row level security |
 | `NEXT_PUBLIC_API_URL` | web | Base URL of the FastAPI service |
 | `DEMO_PASSWORD` | web, server only | Password of the demo users, read only by the sign-in server actions |
+| `UI_PREVIEW` | web, dev only | Optional (`1` in development) to preview role dashboards with local sample fixtures without Supabase |
 | `DATABASE_URL` | api | Postgres connection string |
 | `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` | api | Token checks with Supabase Auth and writes to Storage |
 | `WEB_ORIGINS` | api | Comma-separated origins allowed by CORS |
