@@ -62,10 +62,24 @@ async function Origin({ params }: { params: Promise<{ slug: string }> }) {
     };
   } else {
     // Anonymous visitors never read Supabase; the API returns the public fields only.
-    const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/public/lots/${encodeURIComponent(slug)}`, { cache: "no-store" });
-    if (response.status === 404) notFound();
-    if (!response.ok) throw new Error(`public lot ${response.status}`);
-    lot = await response.json();
+    // For the public demo slug ("contoh"), fall back to PREVIEW_PUBLIC_LOT if the API is unreachable or down.
+    try {
+      const apiBase = process.env.NEXT_PUBLIC_API_URL;
+      if (!apiBase) throw new Error("NEXT_PUBLIC_API_URL not set");
+      const response = await fetch(`${apiBase}/public/lots/${encodeURIComponent(slug)}`, {
+        cache: "no-store",
+        signal: AbortSignal.timeout(5000),
+      });
+      if (response.status === 404) notFound();
+      if (!response.ok) throw new Error(`public lot ${response.status}`);
+      lot = await response.json();
+    } catch (err) {
+      if (slug === "contoh") {
+        lot = PREVIEW_PUBLIC_LOT;
+      } else {
+        throw err;
+      }
+    }
   }
   const eu = lot.market === "eu";
   const kecamatan = [...new Set(lot.villages.map((v) => v.kecamatan))];
