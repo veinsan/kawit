@@ -192,7 +192,7 @@ Endpoint tests and Playwright need the local stack running. The Playwright demo-
 ## Deploy
 
 - Web: Vercel builds `apps/web` on every push to `main`.
-- API: GitHub Actions tests the API, pushes the Docker image to `ghcr.io/veinsan/kawit-api`, and deploys it to Azure Container Apps through OIDC.
+- API: GitHub Actions tests the API; Vercel builds `apps/api` as Python functions (project `kawit-api`, region `sin1`) on every push to `main`.
 - Database: Supabase in Singapore. Migrations, reference layers, and demo data are applied from a laptop; the steps are in `docs/ARCHITECTURE.md` section 8.
 
 ## Documents

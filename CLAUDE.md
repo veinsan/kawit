@@ -41,7 +41,7 @@ The GitHub repository is `veinsan/kawit`, which was named `buildify` before 30 N
 | uv | Python package manager and runner |
 | Vitest, Playwright, pytest | Tests |
 | Sentry | Error and performance monitoring |
-| Vercel, Azure Container Apps, GitHub Actions | Web hosting, API hosting with Docker, CI |
+| Vercel, GitHub Actions | Web hosting, API hosting as Python functions, CI |
 
 ## Design System
 
@@ -103,7 +103,7 @@ Built and verified locally (status and evidence per task in `docs/TODO.md`):
 - Exporter: command center with KPIs from `exporter_kpis()`, risk map, plot editor with check on save, CSV import, farmers and paper consent, review workspace with AI or template summary, evidence requests with WhatsApp link and Realtime, deliveries and lot builder with the EU guard, lot flow Sankey, dossier with TRACES GeoJSON and A4 print page, lot QR.
 - Farmer (360 px): Kebunku, field update with GPS and photo, Setoran, Izin Data (grant and revoke), Pesan with Realtime.
 - Public: landing page, `/metodologi` with live evaluation figures, `/l/[slug]` origin page without personal data.
-- Hosted (Q-01): web https://kawit-omega.vercel.app on Vercel, API on Azure Container Apps (Malaysia West), Supabase in Singapore. Details in `docs/ARCHITECTURE.md` section 1.
+- Hosted (Q-01): web https://kawit-omega.vercel.app on Vercel, API https://kawit-api.vercel.app on Vercel (`sin1`), Supabase in Singapore. Details in `docs/ARCHITECTURE.md` section 1.
 - AI texts: Gemini `gemini-3.5-flash-lite` locally and hosted (A-01).
 - Not done: the legal-basis RAG (A-02), the coffee signal (G-04), Sentry DSNs.
 
