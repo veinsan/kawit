@@ -22,28 +22,27 @@ const STATUS_FILL: Record<PlotStatus, string> = {
   BIRU: "bg-status-biru",
 };
 const link = "text-body-2-semibold text-accent-700 underline-offset-4 hover:underline focus-visible:underline outline-none";
-const statCard = "card flex flex-col gap-1 p-5 outline-none transition-colors duration-150 hover:bg-neutral-50 focus-visible:ring-2 focus-visible:ring-accent-500";
 
 function percent(part: number, whole: number): string {
-  return whole === 0 ? "–" : `${Math.round((part / whole) * 100).toLocaleString("id-ID")}%`;
+  return whole === 0 ? "-" : `${Math.round((part / whole) * 100).toLocaleString("id-ID")}%`;
 }
 
 async function Header() {
   const exporter = await exporterProfile();
   return (
-    <header className="flex flex-wrap items-end justify-between gap-4">
+    <header className="flex flex-wrap items-end justify-between gap-4 border-b border-separator-border pb-5">
       <div className="flex flex-col gap-1">
-        <h1 className="text-title-1-semibold">Dasbor</h1>
+        <h1 className="text-display-4-semibold tracking-tight">Dasbor</h1>
         <p className="text-body-regular text-text-secondary">
           {exporter?.name}
           {exporter?.isDemo && <span className="text-text-tertiary"> (Data contoh)</span>}
         </p>
       </div>
       <div className="flex flex-wrap items-center gap-2">
-        <Link href="/eksportir/peta" className={buttonClass("secondary")}>
+        <Link href="/eksportir/peta" className={buttonClass("secondary", "medium", "rounded-full px-4")}>
           <MapIcon size={16} /> Peta Risiko
         </Link>
-        <Link href="/eksportir/kebun/baru" className={buttonClass("primary")}>
+        <Link href="/eksportir/kebun/baru" className={buttonClass("primary", "medium", "rounded-full px-4")}>
           <PlusIcon size={16} /> Tambah Kebun
         </Link>
       </div>
@@ -59,19 +58,24 @@ async function Figures() {
     { href: "/eksportir/petani", label: "Petani terpetakan", value: percent(k.farmers_mapped, k.farmers_consented), note: `${k.farmers_mapped.toLocaleString("id-ID")} punya kebun di peta` },
   ];
   return (
-    <div className="grid grid-cols-12 gap-4">
-      <Link href="/eksportir/lot" className={cx(statCard, "col-span-12 justify-between gap-4 lg:col-span-5")}>
+    <section
+      aria-label="Ringkasan angka"
+      className="grid grid-cols-12 overflow-hidden rounded-3xl border border-separator-border bg-background-primary-default"
+    >
+      <Link
+        href="/eksportir/lot"
+        className="col-span-12 flex flex-col justify-between gap-5 p-6 outline-none transition-colors duration-150 hover:bg-background-secondary-default/60 focus-visible:ring-2 focus-visible:ring-accent-500 lg:col-span-5"
+      >
         <span className="flex flex-col gap-1">
           <span className="text-body-2-regular text-text-secondary">Kg siap Eropa</span>
-          <span className="text-display-4-semibold tabular-nums text-accent-700">{formatKg(k.verified_eu_g)}</span>
+          <span className="text-display-3-semibold tabular-nums text-accent-700">{formatKg(k.verified_eu_g)}</span>
           <span className="text-body-2-regular text-text-secondary">Di lot Eropa yang semua setorannya lolos</span>
         </span>
-        <span className="flex flex-wrap items-center gap-x-3 gap-y-2 border-t border-separator-border pt-3 text-body-2-regular text-text-secondary">
+        <span className="flex flex-wrap items-center gap-x-2.5 gap-y-2 border-t border-separator-border pt-3.5 text-body-2-regular text-text-secondary">
           <span>
-            Lot Eropa siap <span className="tabular-nums text-text-primary">{k.lots_ready.toLocaleString("id-ID")}</span>
+            Lot siap <span className="font-semibold tabular-nums text-text-primary">{k.lots_ready.toLocaleString("id-ID")}</span>
           </span>
           {lots.map((l) => (
-            // The lot code as it is stencilled on the sacks.
             <span key={l.lot_id} className="rounded-md border border-separator-border px-1.5 py-0.5 font-mono text-caption-1-regular text-text-primary">
               {l.code}
             </span>
@@ -79,18 +83,21 @@ async function Figures() {
           <span className="ml-auto">{k.lots_blocked ? `${k.lots_blocked} lot tertahan` : "Tidak ada lot tertahan"}</span>
         </span>
       </Link>
-      <dl className="col-span-12 grid gap-4 sm:grid-cols-3 lg:col-span-7">
+      <dl className="col-span-12 grid divide-y divide-separator-border border-t border-separator-border sm:grid-cols-3 sm:divide-x sm:divide-y-0 lg:col-span-7 lg:border-t-0 lg:border-l">
         {stats.map((s) => (
           <div key={s.label} className="contents">
-            <Link href={s.href} className={statCard}>
+            <Link
+              href={s.href}
+              className="flex flex-col justify-between gap-3 p-6 outline-none transition-colors duration-150 hover:bg-background-secondary-default/60 focus-visible:ring-2 focus-visible:ring-accent-500"
+            >
               <dt className="text-body-2-regular text-text-secondary">{s.label}</dt>
-              <dd className="text-title-1-semibold tabular-nums">{s.value}</dd>
+              <dd className="text-display-4-semibold tabular-nums text-text-primary">{s.value}</dd>
               <dd className="text-body-2-regular text-text-secondary">{s.note}</dd>
             </Link>
           </div>
         ))}
       </dl>
-    </div>
+    </section>
   );
 }
 
