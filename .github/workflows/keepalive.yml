@@ -16,6 +16,12 @@ jobs:
     timeout-minutes: 5
     steps:
       - name: Query the hosted database through the API
-        run: >-
-          curl --fail --silent --show-error --retry 3 --retry-delay 20 --max-time 30 -o /dev/null
-          https://kawit-api.salmonforest-b6e8807c.malaysiawest.azurecontainerapps.io/public/methodology
+        env:
+          API_URL: ${{ vars.API_URL }}
+        run: |
+          if [ -z "$API_URL" ]; then
+            echo "vars.API_URL is not set yet; skipping keepalive ping."
+            exit 0
+          fi
+          curl --fail --silent --show-error --retry 3 --retry-delay 20 --max-time 30 -o /dev/null \
+            "${API_URL%/}/public/methodology"

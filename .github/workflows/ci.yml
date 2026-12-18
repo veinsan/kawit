@@ -37,8 +37,6 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read
-      packages: write
-      id-token: write
     defaults:
       run:
         working-directory: apps/api
@@ -47,40 +45,7 @@ jobs:
       - uses: astral-sh/setup-uv@v6
       - run: uv sync --frozen
       - run: uv run pytest
-      - name: Build image and check /health
-        run: |
-          docker build -t kawit-api .
-          docker run -d -p 8000:8000 --name api kawit-api
-          for i in $(seq 1 20); do curl -fs http://localhost:8000/health && exit 0; sleep 1; done
-          docker logs api
-          exit 1
-      # Azure Container Apps pulls this public image (Q-01).
-      - name: Push image to GHCR
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-        run: |
-          echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
-          for tag in latest "${{ github.sha }}"; do
-            docker tag kawit-api "ghcr.io/veinsan/kawit-api:$tag"
-            docker push "ghcr.io/veinsan/kawit-api:$tag"
-          done
-      # OIDC: Azure trusts only this repository's main branch (app kawit-github-deploy, Contributor on
-      # kawit-rg), so no Azure secret is stored in GitHub. The IDs are repository variables.
-      - name: Sign in to Azure
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-        uses: azure/login@v2
-        with:
-          client-id: ${{ vars.AZURE_CLIENT_ID }}
-          tenant-id: ${{ vars.AZURE_TENANT_ID }}
-          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
-      - name: Deploy the image to Azure Container Apps
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-        run: |
-          az containerapp update -n kawit-api -g kawit-rg --image "ghcr.io/veinsan/kawit-api:${{ github.sha }}" -o none
-          # Single revision mode keeps the old revision serving until the new one is ready.
-          for i in $(seq 1 30); do
-            ready=$(az containerapp show -n kawit-api -g kawit-rg --query "properties.latestReadyRevisionName == properties.latestRevisionName" -o tsv)
-            [ "$ready" = "true" ] && exit 0
-            sleep 10
-          done
-          az containerapp revision list -n kawit-api -g kawit-rg -o table
-          exit 1
+      - name: Check FastAPI app and /health
+        run: >-
+          uv run python -c "from fastapi.testclient import TestClient; from app.main import app;
+          r = TestClient(app).get('/health'); assert r.status_code == 200 and r.json() == {'status': 'ok'}"

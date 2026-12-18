@@ -1,0 +1,12 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "fluid": true,
+  "regions": ["sin1"],
+  "functions": {
+    "app/main.py": {
+      "maxDuration": 60,
+      "includeFiles": "benchmark/*.json",
+      "excludeFiles": "{tests,evals,scripts}/**"
+    }
+  }
+}

@@ -28,9 +28,10 @@ if os.environ.get("SENTRY_DSN"):
     )
 
 app = FastAPI(title="Kawit API")
+_origins = [o.strip() for o in os.environ.get("WEB_ORIGINS", "http://localhost:3000").split(",") if o.strip()]
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=os.environ.get("WEB_ORIGINS", "http://localhost:3000").split(","),
+    allow_origins=_origins,
     allow_methods=["GET", "POST"],
     allow_headers=["Authorization", "Content-Type"],
 )
