@@ -19,10 +19,10 @@ export function ConsentCard({ exporter }: { exporter: { id: string; name: string
     });
 
   return (
-    <article className="flex flex-col gap-4 card p-6">
+    <article className="flex flex-col gap-4 rounded-3xl border border-separator-border bg-background-primary-default p-6">
       <div className="flex flex-col gap-1">
-        <h2 className="text-title-1-bold">{exporter.name}</h2>
-        <p className={exporter.active ? "font-semibold text-accent-700" : "text-text-secondary"}>
+        <h2 className="text-title-2-semibold text-text-primary">{exporter.name}</h2>
+        <p className={exporter.active ? "text-body-semibold text-accent-700" : "text-body-regular text-text-secondary"}>
           {exporter.active ? "Boleh melihat data kebun" : "Tidak boleh melihat data kebun"}
         </p>
       </div>

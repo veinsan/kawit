@@ -4,29 +4,46 @@ import { farmerDeliveries } from "../data";
 
 async function Deliveries() {
   const rows = await farmerDeliveries();
-  if (rows.length === 0) return <p>Belum ada setoran.</p>;
+  if (rows.length === 0) {
+    return (
+      <>
+        <header className="flex flex-col gap-1 border-b border-separator-border pt-2 pb-4">
+          <h1 className="text-display-4-semibold">Setoran</h1>
+        </header>
+        <p className="rounded-3xl border border-separator-border bg-background-primary-default p-6 text-body-regular text-text-secondary">
+          Belum ada setoran kopi.
+        </p>
+      </>
+    );
+  }
   const total = rows.reduce((sum, d) => sum + Math.round((d.grams * d.pricePerKg) / 1000), 0);
   return (
     <>
-      <header className="flex flex-col gap-1 pt-2">
+      <header className="flex flex-col gap-1 border-b border-separator-border pt-2 pb-4">
         <h1 className="text-display-4-semibold">Setoran</h1>
-        <p className="text-text-secondary tabular-nums">
-          {rows.length} setoran, total <span className="font-semibold text-text-primary">{formatRupiah(total)}</span>
+        <p className="text-body-regular text-text-secondary tabular-nums">
+          {rows.length} kali setoran
         </p>
       </header>
-      <ul className="flex flex-col gap-4">
+      <div className="flex flex-col gap-1 rounded-3xl border border-separator-border bg-background-primary-default p-6">
+        <span className="text-body-2-regular text-text-secondary">Total diterima</span>
+        <span className="text-display-4-semibold tabular-nums text-accent-700">{formatRupiah(total)}</span>
+      </div>
+      <ul className="divide-y divide-separator-border overflow-hidden rounded-3xl border border-separator-border bg-background-primary-default">
         {rows.map((d) => (
-          <li key={d.id} className="card flex flex-col gap-2 p-5">
-            <div className="flex items-baseline justify-between gap-2">
-              <span className="font-bold">{formatDate(d.date)}</span>
-              <span className="font-bold tabular-nums text-accent-700">{formatRupiah(Math.round((d.grams * d.pricePerKg) / 1000))}</span>
+          <li key={d.id} className="flex flex-col gap-2 p-5">
+            <div className="flex items-baseline justify-between gap-3">
+              <span className="text-body-semibold text-text-primary">{formatDate(d.date)}</span>
+              <span className="text-title-3-semibold tabular-nums text-accent-700">
+                {formatRupiah(Math.round((d.grams * d.pricePerKg) / 1000))}
+              </span>
             </div>
-            <p className="tabular-nums text-text-secondary">
-              {formatKg(d.grams)} × {formatRupiah(d.pricePerKg)}/kg{d.plot && `, ${d.plot}`}
+            <p className="text-body-2-regular tabular-nums text-text-secondary">
+              {formatKg(d.grams)} × {formatRupiah(d.pricePerKg)}/kg{d.plot && ` · ${d.plot}`}
             </p>
             {d.lot && (
               <p
-                className={`self-start rounded-full px-3 py-0.5 text-body-2-semibold ${
+                className={`self-start rounded-full px-3 py-0.5 text-caption-1-semibold ${
                   d.lot.market === "eu" ? "bg-accent-50 text-accent-700" : "bg-background-secondary-default text-text-secondary"
                 }`}
               >
