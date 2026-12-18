@@ -3,9 +3,11 @@
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import Image from "next/image";
 import Link from "next/link";
-import { useActionState, useState } from "react";
+import { useRouter } from "next/navigation";
+import { useActionState, useState, useTransition } from "react";
 import { ArrowRightIcon, CheckIcon } from "@/components/icons";
 import { signInDemo } from "./actions";
+import { DotParticleLoader, DotParticleWord } from "./dot-particle-cta";
 
 const BURST_PARTICLES = Array.from({ length: 14 }, (_, i) => {
   const angle = (i / 14) * Math.PI * 2 + (i % 2) * 0.14;
@@ -63,7 +65,7 @@ const EDITORIAL_ROLES: {
     subtitle: "Roaster & pembeli Eropa",
     note: "Lihat asal-usul kopi dari QR di karung, tanpa masuk.",
     image: "/assets/role-buyer.webp",
-    actionLabel: "Lihat sebagai Pembeli",
+    actionLabel: "Masuk sebagai Pembeli",
   },
 ];
 
@@ -99,6 +101,8 @@ const EDITORIAL_TILE_IDLE =
   "border border-separator-border bg-background-secondary-default/45 opacity-85 hover:opacity-100 hover:-translate-y-0.5 hover:border-accent-700/35 hover:bg-background-primary-default hover:shadow-[0_16px_36px_-22px_rgba(4,20,15,0.14)]";
 const EDITORIAL_CTA =
   "inline-flex h-12 items-center justify-center gap-2 rounded-full bg-accent-950 px-8 text-body-semibold text-text-white outline-none transition-[transform,background-color] duration-200 hover:bg-accent-900 active:scale-[0.99] focus-visible:ring-2 focus-visible:ring-accent-500 focus-visible:ring-offset-2 disabled:opacity-60";
+const FOOTER_ROW =
+  "group flex min-h-[84px] w-full items-center gap-4 py-5 text-left outline-none transition-colors duration-200 hover:bg-white/[0.04] focus-visible:bg-white/[0.06] focus-visible:ring-2 focus-visible:ring-accent-gold disabled:opacity-60 sm:gap-6 sm:px-3";
 
 const LIST_LIGHT =
   "group liquid glass flex w-full items-center gap-3 rounded-2xl p-2.5 pr-4 text-left outline-none transition-[transform,background-color,border-color] duration-200 ease-[var(--ease-out-expo)] hover:-translate-y-0.5 hover:border-accent-gold/40 hover:bg-background-primary-default/85 focus-visible:ring-2 focus-visible:ring-accent-gold focus-visible:ring-offset-2 active:brightness-95 disabled:opacity-60 sm:gap-4 sm:p-3 sm:pr-5";
@@ -168,17 +172,27 @@ function Body({
 
 // One tap per role, no email or password: the demo accounts are fixed in supabase/seed.sql.
 // The buyer has no account: the QR code opens a public page.
-export function DemoButtons({ layout = "list", tone = "light" }: { layout?: "list" | "grid" | "editorial"; tone?: "light" | "dark" }) {
+export function DemoButtons({
+  layout = "list",
+  tone = "light",
+}: {
+  layout?: "list" | "grid" | "editorial" | "footer";
+  tone?: "light" | "dark";
+}) {
   const [state, action, pending] = useActionState(signInDemo, null);
   const [activeRole, setActiveRole] = useState<string | null>(null);
   const [selected, setSelected] = useState<EditorialRoleId>("exporter");
   const [burstTick, setBurstTick] = useState(0);
+  const [buyerPending, startBuyerTransition] = useTransition();
+  const router = useRouter();
   const reducedMotion = useReducedMotion();
   const editorial = layout === "editorial";
+  const footer = layout === "footer";
   const grid = layout === "grid";
-  const dark = tone === "dark" && !grid && !editorial;
+  const dark = (tone === "dark" && !grid && !editorial) || footer;
   const tile = grid ? CARD : dark ? LIST_DARK : LIST_LIGHT;
   const selectedRole = EDITORIAL_ROLES.find((r) => r.id === selected) ?? EDITORIAL_ROLES[0];
+  const isEditorialLoading = selected === "buyer" ? buyerPending : pending && activeRole === selected;
 
   const handleSelect = (id: EditorialRoleId) => {
     setSelected(id);
@@ -187,7 +201,46 @@ export function DemoButtons({ layout = "list", tone = "light" }: { layout?: "lis
 
   return (
     <form action={action} aria-busy={pending} className="flex flex-col gap-5">
-      {editorial ? (
+      {footer ? (
+        <div className="divide-y divide-white/12 border-y border-white/12">
+          {ROLES.map((r, i) => {
+            const loading = pending && activeRole === r.role;
+            return (
+              <button
+                key={r.role}
+                name="role"
+                value={r.role}
+                disabled={pending}
+                onClick={() => setActiveRole(r.role)}
+                className={FOOTER_ROW}
+              >
+                <span className="font-mono text-caption-1-regular tabular-nums text-white/40">0{i + 1}</span>
+                <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+                  <span className="text-title-3-semibold text-text-white">
+                    {loading ? `Memuat ${r.label}...` : `Masuk sebagai ${r.label}`}
+                  </span>
+                  <span className="text-body-2-regular text-white/65">
+                    {loading ? "Menyiapkan akun demo..." : r.note}
+                  </span>
+                </span>
+                <span className="flex size-9 shrink-0 items-center justify-center rounded-full border border-white/20 text-white transition-[transform,background-color,color,border-color] duration-200 group-hover:translate-x-0.5 group-hover:border-white group-hover:bg-white group-hover:text-accent-950">
+                  <ArrowRightIcon size={16} />
+                </span>
+              </button>
+            );
+          })}
+          <Link href="/l/contoh" className={FOOTER_ROW}>
+            <span className="font-mono text-caption-1-regular tabular-nums text-white/40">03</span>
+            <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+              <span className="text-title-3-semibold text-text-white">Lihat sebagai {BUYER.label}</span>
+              <span className="text-body-2-regular text-white/65">{BUYER.note}</span>
+            </span>
+            <span className="flex size-9 shrink-0 items-center justify-center rounded-full border border-white/20 text-white transition-[transform,background-color,color,border-color] duration-200 group-hover:translate-x-0.5 group-hover:border-white group-hover:bg-white group-hover:text-accent-950">
+              <ArrowRightIcon size={16} />
+            </span>
+          </Link>
+        </div>
+      ) : editorial ? (
         <>
           <div role="radiogroup" aria-label="Pilih peran demo" className="grid gap-5 sm:grid-cols-3">
             {EDITORIAL_ROLES.map((item) => {
@@ -296,9 +349,22 @@ export function DemoButtons({ layout = "list", tone = "light" }: { layout?: "lis
 
           <div className="flex justify-center">
             {selected === "buyer" ? (
-              <Link href="/l/contoh" className={EDITORIAL_CTA}>
-                {selectedRole.actionLabel} <ArrowRightIcon size={16} />
-              </Link>
+              <button
+                type="button"
+                disabled={buyerPending}
+                onClick={() => startBuyerTransition(() => router.push("/l/contoh"))}
+                className={EDITORIAL_CTA}
+              >
+                {isEditorialLoading ? (
+                  <DotParticleLoader label="Memuat" />
+                ) : (
+                  <>
+                    <span>Masuk sebagai</span>
+                    <DotParticleWord word={selectedRole.label} />
+                    <ArrowRightIcon size={16} />
+                  </>
+                )}
+              </button>
             ) : (
               <button
                 type="submit"
@@ -308,7 +374,15 @@ export function DemoButtons({ layout = "list", tone = "light" }: { layout?: "lis
                 onClick={() => setActiveRole(selected)}
                 className={EDITORIAL_CTA}
               >
-                {pending && activeRole === selected ? "Memuat..." : selectedRole.actionLabel} <ArrowRightIcon size={16} />
+                {isEditorialLoading ? (
+                  <DotParticleLoader label="Memuat" />
+                ) : (
+                  <>
+                    <span>Masuk sebagai</span>
+                    <DotParticleWord word={selectedRole.label} />
+                    <ArrowRightIcon size={16} />
+                  </>
+                )}
               </button>
             )}
           </div>
