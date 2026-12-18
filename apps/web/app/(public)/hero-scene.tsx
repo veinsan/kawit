@@ -119,10 +119,23 @@ export function HeroStage({ promise }: { promise: Part[] }) {
 
   return (
     <div aria-hidden="true" className="absolute inset-0 -z-10">
-      <div className="sticky top-0 h-dvh overflow-hidden bg-[#0B3A8C]">
-        {/* The first frame paints before any script runs; the canvas takes over once it has drawn. */}
-        <Image src={frameSrc(0)} alt="" fill priority unoptimized className="object-cover object-[62%_50%]" />
-        <canvas ref={canvasRef} className="absolute inset-0 size-full" />
+      <div
+        className="sticky top-0 h-dvh overflow-hidden"
+        style={{ background: "linear-gradient(to bottom, #183169 0%, #1f3b7b 26%, #224283 56%)" }}
+      >
+        {/* Shift initial frame down so the hero headline sits cleanly in the extended sky above the hilltop tree. */}
+        <div
+          className="absolute inset-0"
+          style={{
+            transform: "translateY(calc((1 - min(1, var(--fly, 0) * 4)) * 26vh))",
+            maskImage: "linear-gradient(to bottom, transparent 0%, black 16%, black 100%)",
+            WebkitMaskImage: "linear-gradient(to bottom, transparent 0%, black 16%, black 100%)",
+          }}
+        >
+          {/* The first frame paints before any script runs; the canvas takes over once it has drawn. */}
+          <Image src={frameSrc(0)} alt="" fill priority unoptimized className="object-cover object-[62%_50%]" />
+          <canvas ref={canvasRef} className="absolute inset-0 size-full" />
+        </div>
 
         {/* The promise: hidden over the hero, then lit word by word, then held. */}
         <div

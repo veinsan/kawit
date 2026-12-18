@@ -213,7 +213,7 @@ function subscribePreference(onChange: () => void) {
   };
 }
 
-export function PrianganAudio() {
+export function PrianganAudio({ tone = "dark" }: { tone?: "dark" | "light" } = {}) {
   // Off until the visitor turns it on: sound that starts by itself startles people and covers a narrated demo.
   const enabled = useSyncExternalStore(subscribePreference, () => localStorage.getItem(AUDIO_KEY) === "on", () => false);
   const [unlocked, setUnlocked] = useState(false);
@@ -462,7 +462,13 @@ export function PrianganAudio() {
       title={enabled ? "Matikan musik" : "Nyalakan musik angklung dan gamelan"}
       // In the landing nav, not floating: a fixed button covered content on phones.
       className={`inline-flex size-10 shrink-0 items-center justify-center rounded-full border outline-none transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-accent-gold print:hidden ${
-        enabled ? "border-accent-gold/60 bg-white/15 text-accent-gold" : "border-white/15 bg-white/10 text-text-white/80 hover:bg-white/20 hover:text-text-white"
+        tone === "light"
+          ? enabled
+            ? "border-accent-gold/60 bg-accent-50 text-accent-700"
+            : "border-separator-border bg-background-primary-default/65 text-text-primary/80 hover:bg-background-primary-default hover:text-text-primary"
+          : enabled
+            ? "border-accent-gold/60 bg-white/15 text-accent-gold"
+            : "border-white/15 bg-white/10 text-text-white/80 hover:bg-white/20 hover:text-text-white"
       }`}
     >
       <span

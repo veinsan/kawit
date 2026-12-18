@@ -1,8 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { KawitSplash } from "@/components/kawit-splash";
-import { KawungDivider } from "@/components/kawung-ornament";
-import { PrianganAudio } from "@/components/priangan-audio";
 import { Logo } from "@/components/logo";
 import { DotFingerprintLog, DotImage } from "@/components/dot-art";
 import { DotNumber } from "@/components/dot-number";
@@ -12,10 +10,12 @@ import { SatelliteTerrain } from "@/components/satellite-terrain";
 import { StatusBadge } from "@/components/status-badge";
 import { pageMetadata } from "@/lib/site";
 import { ArrowRightIcon } from "@/components/icons";
+import { FooterDotField } from "./footer-dots";
 import { HeroStage } from "./hero-scene";
 import { Istilah } from "./istilah";
 import { KawasanHutan } from "./kawasan-hutan";
 import { LandingMotion } from "./landing-motion";
+import { LandingNav } from "./landing-nav";
 import { Langkah } from "./langkah";
 import { DemoButtons, TryExporterButton } from "./masuk/sign-in-forms";
 
@@ -152,9 +152,6 @@ const NAV = [
   { href: "/metodologi", label: "Metodologi" },
 ];
 
-const navLink =
-  "rounded-full px-3.5 py-2 text-body-medium text-text-white/85 outline-none transition-colors duration-150 hover:bg-white/12 hover:text-text-white focus-visible:ring-2 focus-visible:ring-accent-gold";
-
 // White pill with a dark arrow tile: the one action style on dark and photographic grounds.
 const pillAction =
   "group inline-flex h-12 items-center gap-3 rounded-[14px] bg-background-primary-default py-1.5 pr-1.5 pl-5 text-body-semibold text-text-primary shadow-md outline-none transition-[background-color,transform] duration-150 hover:bg-accent-50 active:scale-[0.98] focus-visible:ring-2 focus-visible:ring-accent-gold disabled:opacity-70";
@@ -176,50 +173,7 @@ export default function Home() {
       <LandingMotion />
       {/* Splash and music belong to the landing only, never to the working screens. */}
       <KawitSplash />
-      <header className="absolute inset-x-0 top-0 z-40 px-4 pt-4 sm:px-8 sm:pt-5">
-        <nav aria-label="Navigasi utama" className="mx-auto flex w-full max-w-[1320px] items-center justify-between gap-3 text-text-white">
-          <Link href="/" aria-label="Kawit, beranda" className="rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-accent-gold">
-            <Logo tone="dark" />
-          </Link>
-          <div className="flex items-center gap-1">
-            {NAV.map((n) =>
-              n.href.startsWith("/") ? (
-                <Link key={n.href} href={n.href} className={`hidden md:inline-flex ${navLink}`}>
-                  {n.label}
-                </Link>
-              ) : (
-                <a key={n.href} href={n.href} className={`hidden md:inline-flex ${navLink}`}>
-                  {n.label}
-                </a>
-              ),
-            )}
-            <span className="mx-1 hidden h-5 w-px bg-white/25 md:block" aria-hidden="true" />
-            <PrianganAudio />
-            <Magnetic strength={0.25} className="ml-1">
-            <Link href="/masuk" className="inline-flex h-10 items-center rounded-full bg-background-primary-default px-5 text-body-semibold text-text-primary outline-none transition-colors duration-150 hover:bg-accent-50 focus-visible:ring-2 focus-visible:ring-accent-gold">
-              Masuk
-            </Link>
-            </Magnetic>
-            <details className="relative md:hidden">
-              <summary
-                aria-label="Buka menu navigasi"
-                className="flex size-10 cursor-pointer list-none items-center justify-center rounded-full border border-white/20 bg-white/10 text-text-white outline-none transition-colors duration-150 hover:bg-white/20 focus-visible:ring-2 focus-visible:ring-accent-gold [&::-webkit-details-marker]:hidden"
-              >
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
-                  <path d="M4 7h16M4 12h16M4 17h16" />
-                </svg>
-              </summary>
-              <div className="absolute right-0 mt-2.5 flex w-52 flex-col gap-1 rounded-2xl bg-accent-950/95 p-2 text-text-white shadow-[0_20px_48px_-14px_rgba(4,20,15,0.75)] backdrop-blur-xl">
-                {NAV.map((n) => (
-                  <a key={n.href} href={n.href} className="flex min-h-11 items-center rounded-xl px-3.5 text-body-medium text-text-white/90 transition-colors hover:bg-white/12 hover:text-text-white">
-                    {n.label}
-                  </a>
-                ))}
-              </div>
-            </details>
-          </div>
-        </nav>
-      </header>
+      <LandingNav nav={NAV} />
 
       <main id="konten-utama" className="flex flex-col">
         {/* One highland photograph stays pinned behind the hero and the promise until the paper sheet slides over it. */}
@@ -231,7 +185,7 @@ export default function Home() {
           aria-labelledby="hero-title"
           className="relative flex min-h-[680px] flex-col px-4 [filter:blur(calc(var(--fly,0)*40px))] [opacity:calc(1-var(--fly,0)*6)] sm:px-6 lg:h-[100dvh]"
         >
-          <div className="mx-auto flex w-full max-w-[1080px] flex-1 flex-col items-center justify-center pt-24 pb-[16vh] text-center">
+          <div className="mx-auto flex w-full max-w-[1080px] flex-1 flex-col items-center justify-center pt-16 pb-12 text-center">
             {/* Larger than the display-1 step on purpose: the hero line is the page's one oversized word. */}
             <h1
               id="hero-title"
@@ -529,54 +483,65 @@ export default function Home() {
         </div>
       </main>
 
-      {/* The close sits back on the evergreen ground, like the band under the hero. */}
-      <footer id="demo" className="scroll-mt-8 px-4 pt-24 pb-10 text-text-white sm:px-8 sm:pt-32">
-        <div className="mx-auto flex w-full max-w-[1200px] flex-col gap-16">
-          <div className="grid gap-10 lg:grid-cols-[1fr_1fr] lg:gap-16">
+      {/* Minimalist dark Apple × Linear closing stage with live particle-dot highland horizon */}
+      <footer id="demo" className="relative isolate scroll-mt-8 overflow-hidden bg-accent-950 px-4 pt-24 pb-10 text-text-white sm:px-8 sm:pt-32">
+        <FooterDotField />
+
+        <div className="relative z-10 mx-auto flex w-full max-w-[1200px] flex-col gap-16">
+          {/* Band 1: Asymmetric Closing CTA Split */}
+          <div className="grid gap-10 lg:grid-cols-[11fr_13fr] lg:items-start lg:gap-16">
             <div className="flex flex-col gap-5">
               <h2 id="demo-title" data-split className="max-w-[14ch] text-balance text-display-4-regular text-text-white md:text-display-2-regular">
                 Coba alur lengkapnya dalam tiga menit.
               </h2>
-              <p className="max-w-[46ch] text-body-regular text-text-white/75">
+              <p className="max-w-[46ch] text-body-regular text-white/75">
                 Anda tidak perlu mendaftar. Masuk sebagai eksportir untuk me-review kebun dan membuat dossier, sebagai petani untuk mengirim bukti,
                 atau buka halaman yang dilihat pembeli saat memindai QR di karung.
               </p>
-              <p className="max-w-[46ch] text-body-2-regular text-text-white/65">
+              <p className="max-w-[46ch] text-body-2-regular text-white/60">
                 Semua nama dan kebun di demo ini adalah data contoh, dan datanya kembali seperti semula setiap kali demo di-reset.
               </p>
             </div>
-            <DemoButtons tone="dark" />
+            <DemoButtons layout="footer" />
           </div>
 
-          <div className="grid gap-10 border-t border-white/15 pt-10 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_2fr]">
-            <div className="flex flex-col gap-3">
-              <p className="text-body-2-regular text-text-white/60">Halaman</p>
+          {/* Band 2: Editorial Sitemap & 2-Column Sources Ledger */}
+          <div className="grid gap-10 border-t border-white/12 pt-10 lg:grid-cols-12">
+            <div className="flex flex-col gap-3 lg:col-span-2">
+              <p className="text-body-2-regular text-white/55">Halaman</p>
               <ul className="flex flex-col gap-2 text-body-2-regular">
                 {NAV.map((n) => (
                   <li key={n.href}>
-                    <a href={n.href} className="text-text-white/85 hover:text-text-white hover:underline">
+                    <a href={n.href} className="text-white/85 transition-colors duration-150 hover:text-text-white hover:underline">
                       {n.label}
                     </a>
                   </li>
                 ))}
               </ul>
             </div>
-            <div className="flex flex-col gap-3">
-              <p className="text-body-2-regular text-text-white/60">Batasan</p>
-              <p className="text-body-2-regular text-text-white/85">
+
+            <div className="flex flex-col gap-3 lg:col-span-4">
+              <p className="text-body-2-regular text-white/55">Batasan</p>
+              <p className="max-w-[38ch] text-body-2-regular text-white/80">
                 Kawit menyiapkan bukti, sedangkan keputusan kepatuhan EUDR ada di tangan operator UE.{" "}
                 <Link href="/metodologi" className="font-semibold text-text-white underline underline-offset-2">
                   Metodologi dan batasan data
                 </Link>
               </p>
             </div>
-            <div className="flex flex-col gap-3">
-              <p className="text-body-2-regular text-text-white/60">Sumber</p>
-              <ul className="flex flex-col gap-2 text-body-2-regular">
+
+            <div className="flex flex-col gap-3 lg:col-span-6">
+              <p className="text-body-2-regular text-white/55">Sumber</p>
+              <ul className="grid gap-x-6 gap-y-2.5 text-body-2-regular sm:grid-cols-2">
                 {Object.entries(SOURCES).map(([id, s]) => (
-                  <li key={id} id={`sumber-${id}`} className="scroll-mt-8 text-text-white/85">
-                    {id}:{" "}
-                    <a href={s.href} className="underline underline-offset-2 hover:text-text-white" rel="noopener" target="_blank">
+                  <li key={id} id={`sumber-${id}`} className="flex items-baseline gap-2 scroll-mt-8 text-white/80">
+                    <span className="shrink-0 font-mono text-caption-1-regular tabular-nums text-white/45">{id}</span>
+                    <a
+                      href={s.href}
+                      className="underline-offset-2 transition-colors duration-150 hover:text-text-white hover:underline"
+                      rel="noopener"
+                      target="_blank"
+                    >
                       {s.label}
                     </a>
                   </li>
@@ -585,15 +550,24 @@ export default function Home() {
             </div>
           </div>
 
-          <div className="flex flex-col gap-4">
-            <KawungDivider />
-            <div className="flex flex-wrap items-center justify-between gap-4">
+          {/* Band 3: Monumental Giant Kawit Wordmark & Minimal Colophon */}
+          <div className="flex flex-col gap-6 pt-4">
+            <div aria-hidden="true" className="flex items-baseline justify-between gap-4 overflow-hidden select-none">
+              <span className="font-semibold tracking-[-0.045em] text-[clamp(4.5rem,14vw,11.5rem)] leading-[0.88] text-white/[0.08]">
+                Kawit
+              </span>
+              <span className="hidden font-[family-name:var(--font-aksara)] text-[clamp(2.5rem,6vw,5.5rem)] leading-none text-accent-gold/25 sm:inline">
+                ᮊᮝᮤᮒ᮪
+              </span>
+            </div>
+
+            <div className="flex flex-wrap items-center justify-between gap-4 border-t border-white/12 pt-6">
               <Logo tone="dark" />
-              <p className="flex items-center gap-2 text-body-2-regular text-text-white/70 italic">
-                <span aria-hidden="true" className="font-[family-name:var(--font-aksara)] text-accent-gold/80 not-italic">
+              <p className="flex items-center gap-2 text-body-2-regular text-white/65">
+                <span aria-hidden="true" className="font-[family-name:var(--font-aksara)] text-accent-gold/85">
                   ᮊᮝᮤᮒ᮪
                 </span>
-                Unggal siki aya kawitna. Kawit, Techcomfest 2027.
+                <span>Unggal siki aya kawitna · Techcomfest 2027</span>
               </p>
             </div>
           </div>
