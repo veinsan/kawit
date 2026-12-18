@@ -6,9 +6,12 @@ import { ArrowRightIcon } from "@/components/icons";
 import { StatusIcon } from "@/components/status-badge";
 import { cx } from "@/utils/cx";
 
+import { buildSceneAttributes, FRAGMENT_SHADER, VERTEX_SHADER } from "./kawasan-hutan-scene";
+
 type Act = {
   id: string;
   label: string;
+  modelLabel: string;
   headline: string;
   body: string;
   source?: string;
@@ -19,6 +22,7 @@ const ACTS: Act[] = [
   {
     id: "hukum",
     label: "Status Kawasan hutan",
+    modelLabel: "Kebun naungan",
     headline: "Kebun di kawasan hutan tidak otomatis ditolak.",
     body: "Komisi Eropa dan FAO tidak menggolongkan agroforestri sebagai hutan. Di Jawa saja, 43.143 hektare kopi tumbuh di lahan Perhutani bersama 75.872 petani hutan. Status Kawasan hutan bukan penolakan, melainkan jalur pembuktian.",
     source: "S6",
@@ -27,6 +31,7 @@ const ACTS: Act[] = [
   {
     id: "bukti",
     label: "Empat bukti lapangan",
+    modelLabel: "Empat lapisan bukti",
     headline: "Empat bukti membedakan kopi naungan dari deforestasi.",
     body: "Eksportir tidak menebak dari peta global semata. Kawit mengumpulkan dokumen kerja sama LMDH atau izin perhutanan sosial, foto agroforestri berlokasi GPS dari kebun, pernyataan tanpa buka lahan setelah 2020, dan keputusan reviewer.",
     source: "S1",
@@ -35,6 +40,7 @@ const ACTS: Act[] = [
   {
     id: "dossier",
     label: "Lolos ke lot Eropa",
+    modelLabel: "Jalur lot Eropa",
     headline: "Bukti lengkap, petani tetap ikut pasar Eropa.",
     body: "Tanpa jalur bukti yang terjangkau, 79% pelaku kopi khawatir petani kecil tersisih ke pasar berharga lebih rendah. Di Kawit, begitu empat bukti lengkap, setoran kebun langsung lolos dan ikut masuk dossier TRACES.",
     source: "S14",
@@ -70,104 +76,25 @@ function stageColorAt(progress: number) {
   return `rgb(${Math.round(lerp(c0[0], c1[0], local))}, ${Math.round(lerp(c0[1], c1[1], local))}, ${Math.round(lerp(c0[2], c1[2], local))})`;
 }
 
-// Deterministic PRNG so the 3D shade-coffee parcel looks identical on every visit.
-function makeRng(seed: number) {
-  return () => {
-    seed = (seed * 1664525 + 1013904223) % 4294967296;
-    return seed / 4294967296;
-  };
-}
-
-const VERTEX_SHADER = /* glsl */ `
-  attribute float aLayer; // 0 = terrain, 1 = boundary, 2 = coffee understory, 3 = shade canopy, 4 = GPS pin
-  attribute float aPhase;
-  uniform float uProgress;
-  uniform float uTime;
-  uniform float uPixelRatio;
-  varying vec3 vColor;
-  varying float vAlpha;
-
-  void main() {
-    // Lift canopy slightly during Act 2 (exploding cross-section view, Apple hardware style)
-    // so visitors clearly see coffee rows growing UNDER shade trees.
-    float explode = sin(clamp((uProgress - 0.12) / 0.68, 0.0, 1.0) * 3.14159265);
-    vec3 pos = position;
-    if (aLayer > 2.5 && aLayer < 3.5) {
-      pos.y += explode * 0.95;
-    } else if (aLayer > 1.5 && aLayer < 2.5) {
-      pos.y += explode * 0.18;
-    } else if (aLayer > 3.5) {
-      pos.y += explode * 0.55 + sin(uTime * 2.2 + aPhase) * 0.06;
-    }
-
-    // Palette tokens: BIRU (#1F5FAD / #9CC4F0), Gold (#D9A94E), Evergreen (#74B595 / #D3E9DD)
-    vec3 colBlue = vec3(0.28, 0.58, 0.92);
-    vec3 colIce = vec3(0.88, 0.93, 0.98);
-    vec3 colGold = vec3(0.86, 0.67, 0.30);
-    vec3 colGreen = vec3(0.45, 0.72, 0.58);
-    vec3 colBrightGreen = vec3(0.76, 0.91, 0.83);
-
-    float toVerify = smoothstep(0.22, 0.55, uProgress);
-    float toClear = smoothstep(0.58, 0.92, uProgress);
-
-    vec3 c = colBlue;
-    float alpha = 0.28;
-    float size = 2.6;
-
-    if (aLayer < 0.5) {
-      // Hillside terrain contours
-      c = mix(vec3(0.18, 0.42, 0.68), vec3(0.18, 0.46, 0.36), toClear);
-      alpha = 0.22;
-      size = 2.2;
-    } else if (aLayer < 1.5) {
-      // Parcel boundary polygon
-      c = mix(colIce, colBrightGreen, toClear);
-      alpha = 0.88;
-      size = 4.4;
-    } else if (aLayer < 2.5) {
-      // Coffee understory rows
-      c = mix(colBlue * 0.85, colGold, toVerify * 0.65);
-      c = mix(c, colGreen, toClear);
-      alpha = mix(0.45, 0.85, toVerify);
-      size = mix(3.0, 4.0, toVerify);
-    } else if (aLayer < 3.5) {
-      // Shade-tree umbrella canopy
-      c = mix(colBlue, colGreen, toVerify * 0.7 + toClear * 0.3);
-      alpha = mix(0.55, 0.82, toClear);
-      size = 3.6;
-    } else {
-      // Field GPS verification pins
-      c = mix(colIce, colGold, 0.85);
-      alpha = smoothstep(0.18, 0.42, uProgress);
-      size = 6.5 + sin(uTime * 3.0 + aPhase) * 1.2;
-    }
-
-    vec4 mv = modelViewMatrix * vec4(pos, 1.0);
-    vColor = c;
-    vAlpha = alpha;
-    gl_PointSize = size * uPixelRatio * (10.5 / max(2.0, -mv.z));
-    gl_Position = projectionMatrix * mv;
-  }
-`;
-
-const FRAGMENT_SHADER = /* glsl */ `
-  varying vec3 vColor;
-  varying float vAlpha;
-
-  void main() {
-    float d = length(gl_PointCoord - 0.5);
-    if (d > 0.5) discard;
-    float soft = smoothstep(0.5, 0.24, d);
-    gl_FragColor = vec4(vColor, vAlpha * soft);
-  }
-`;
-
 /**
- * Scroll-scrubbed 3D Three.js point-cloud sculpture of a Bandung shade-coffee parcel on Perhutani land.
- * Orbits from satellite top-down -> exploded agroforestry cross-section -> verified evergreen parcel.
+ * Scroll-scrubbed 3D Three.js point-cloud sculpture that morphs across the 3 acts:
+ * Act 0: shade-coffee agroforestry parcel -> Act 1: 4-layer evidence stack + GPS pin -> Act 2: Indonesia-to-Europe export globe.
  */
-function AgroforestryScene3D({ progressRef }: { progressRef: React.RefObject<number> }) {
+function AgroforestryScene3D({
+  progressRef,
+  act,
+  slotRef,
+}: {
+  progressRef: React.RefObject<number>;
+  act: number;
+  slotRef: React.RefObject<HTMLElement | null>;
+}) {
   const hostRef = useRef<HTMLDivElement>(null);
+  const actRef = useRef(act);
+
+  useEffect(() => {
+    actRef.current = act;
+  }, [act]);
 
   useEffect(() => {
     const el = hostRef.current;
@@ -180,11 +107,16 @@ function AgroforestryScene3D({ progressRef }: { progressRef: React.RefObject<num
 
     const init = async () => {
       started = true;
-      const THREE = await import("three");
+      const [THREE, landData] = await Promise.all([
+        import("three"),
+        fetch("/assets/globe-land.bin")
+          .then((r) => (r.ok ? r.arrayBuffer() : null))
+          .catch(() => null),
+      ]);
       if (disposed || !hostRef.current) return;
 
-      const renderer = new THREE.WebGLRenderer({ antialias: false, alpha: true, powerPreference: "low-power" });
-      const dpr = Math.min(window.devicePixelRatio || 1, 1.75);
+      const renderer = new THREE.WebGLRenderer({ antialias: false, alpha: true, powerPreference: "default" });
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
       renderer.setPixelRatio(dpr);
       renderer.domElement.style.cssText = "position:absolute;inset:0;width:100%;height:100%";
       el.appendChild(renderer.domElement);
@@ -194,125 +126,27 @@ function AgroforestryScene3D({ progressRef }: { progressRef: React.RefObject<num
       const group = new THREE.Group();
       scene.add(group);
 
-      const rand = makeRng(20261230);
-      const positions: number[] = [];
-      const layers: number[] = [];
-      const phases: number[] = [];
-
-      const push = (x: number, y: number, z: number, layer: number) => {
-        positions.push(x, y, z);
-        layers.push(layer);
-        phases.push(rand() * Math.PI * 2);
-      };
-
-      const groundY = (x: number, z: number) =>
-        Math.sin(x * 0.45) * 0.28 + Math.cos(z * 0.5 + x * 0.2) * 0.22 - 0.65;
-
-      // 1. Terraced hillside terrain grid (layer 0)
-      const gridN = 64;
-      for (let gx = 0; gx < gridN; gx++) {
-        for (let gz = 0; gz < gridN; gz++) {
-          const x = (gx / (gridN - 1) - 0.5) * 9.5;
-          const z = (gz / (gridN - 1) - 0.5) * 9.5;
-          const dist = Math.hypot(x, z);
-          if (dist > 4.75) continue;
-          push(x, groundY(x, z), z, 0);
-        }
-      }
-
-      // 2. Organic parcel boundary polygon (layer 1)
-      const poly: [number, number][] = [
-        [-2.3, -1.6],
-        [0.4, -2.2],
-        [2.5, -0.9],
-        [2.2, 1.7],
-        [-0.3, 2.3],
-        [-2.5, 0.8],
-      ];
-      for (let i = 0; i < poly.length; i++) {
-        const [x1, z1] = poly[i];
-        const [x2, z2] = poly[(i + 1) % poly.length];
-        const steps = 42;
-        for (let s = 0; s < steps; s++) {
-          const t = s / steps;
-          const x = lerp(x1, x2, t);
-          const z = lerp(z1, z2, t);
-          push(x, groundY(x, z) + 0.08, z, 1);
-        }
-      }
-
-      // 3. Coffee understory rows inside the parcel (layer 2)
-      for (let row = -5; row <= 5; row++) {
-        const z = row * 0.34;
-        for (let col = -7; col <= 7; col++) {
-          const x = col * 0.28 + (row % 2) * 0.1;
-          if (Math.hypot(x * 0.9, z * 1.05) > 2.05) continue;
-          const base = groundY(x, z);
-          // Small coffee bush cluster (3-4 points)
-          for (let k = 0; k < 4; k++) {
-            const bx = x + (rand() - 0.5) * 0.14;
-            const bz = z + (rand() - 0.5) * 0.14;
-            const by = base + 0.18 + rand() * 0.32;
-            push(bx, by, bz, 2);
-          }
-        }
-      }
-
-      // 4. Sculpted shade-tree canopy crowns above the coffee rows (layer 3)
-      const trees: { x: number; z: number; h: number; r: number }[] = [
-        { x: -1.15, z: -0.75, h: 1.55, r: 1.05 },
-        { x: 0.95, z: -0.9, h: 1.75, r: 1.15 },
-        { x: 0.05, z: 0.25, h: 1.95, r: 1.3 },
-        { x: -1.2, z: 0.95, h: 1.45, r: 0.95 },
-        { x: 1.2, z: 0.85, h: 1.5, r: 1.0 },
-      ];
-      for (const tree of trees) {
-        const base = groundY(tree.x, tree.z);
-        // Trunk points
-        for (let ty = 0; ty < 16; ty++) {
-          const frac = ty / 15;
-          push(
-            tree.x + (rand() - 0.5) * 0.06,
-            base + frac * tree.h,
-            tree.z + (rand() - 0.5) * 0.06,
-            3,
-          );
-        }
-        // Umbrella crown dome (Fibonacci hemisphere)
-        const crownPts = 420;
-        for (let i = 0; i < crownPts; i++) {
-          const u = rand();
-          const v = rand();
-          const theta = u * Math.PI * 2;
-          const phi = Math.acos(1 - v * 0.65);
-          const rad = tree.r * (0.72 + rand() * 0.3);
-          const cx = tree.x + Math.sin(phi) * Math.cos(theta) * rad;
-          const cy = base + tree.h + Math.cos(phi) * rad * 0.45;
-          const cz = tree.z + Math.sin(phi) * Math.sin(theta) * rad;
-          push(cx, cy, cz, 3);
-        }
-      }
-
-      // 5. Three field-photo GPS waypoints (layer 4)
-      const pins: [number, number][] = [
-        [-0.65, -0.2],
-        [0.75, 0.15],
-        [-0.1, 1.05],
-      ];
-      for (const [px, pz] of pins) {
-        const base = groundY(px, pz);
-        for (let k = 0; k < 6; k++) {
-          push(px + (rand() - 0.5) * 0.06, base + 0.65 + k * 0.06, pz + (rand() - 0.5) * 0.06, 4);
-        }
-      }
-
+      const attrs = buildSceneAttributes(landData);
       const geometry = new THREE.BufferGeometry();
-      geometry.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
-      geometry.setAttribute("aLayer", new THREE.Float32BufferAttribute(layers, 1));
-      geometry.setAttribute("aPhase", new THREE.Float32BufferAttribute(phases, 1));
+      geometry.setAttribute("position", new THREE.BufferAttribute(attrs.pos0, 3));
+      geometry.setAttribute("aPos1", new THREE.BufferAttribute(attrs.pos1, 3));
+      geometry.setAttribute("aPos2", new THREE.BufferAttribute(attrs.pos2, 3));
+      geometry.setAttribute("aCol0", new THREE.BufferAttribute(attrs.col0, 3));
+      geometry.setAttribute("aCol1", new THREE.BufferAttribute(attrs.col1, 3));
+      geometry.setAttribute("aCol2", new THREE.BufferAttribute(attrs.col2, 3));
+      geometry.setAttribute("aMeta0", new THREE.BufferAttribute(attrs.meta0, 4));
+      geometry.setAttribute("aMeta1", new THREE.BufferAttribute(attrs.meta1, 4));
+      geometry.setAttribute("aMeta2", new THREE.BufferAttribute(attrs.meta2, 4));
+      geometry.setAttribute("aSeed", new THREE.BufferAttribute(attrs.seeds, 4));
+
+      let fromAct = actRef.current;
+      let toAct = actRef.current;
+      let morphT = 1;
 
       const uniforms = {
-        uProgress: { value: reduced ? 0.5 : 0 },
+        uFromAct: { value: fromAct },
+        uToAct: { value: toAct },
+        uMorphT: { value: morphT },
         uTime: { value: 0 },
         uPixelRatio: { value: dpr },
       };
@@ -326,6 +160,7 @@ function AgroforestryScene3D({ progressRef }: { progressRef: React.RefObject<num
       });
 
       const cloud = new THREE.Points(geometry, material);
+      cloud.frustumCulled = false;
       group.add(cloud);
 
       const resize = () => {
@@ -333,15 +168,34 @@ function AgroforestryScene3D({ progressRef }: { progressRef: React.RefObject<num
         const h = el.clientHeight;
         if (!w || !h) return;
         camera.aspect = w / h;
-        camera.updateProjectionMatrix();
         renderer.setSize(w, h, false);
+
+        const slot = slotRef.current;
+        if (slot) {
+          const stageRect = el.getBoundingClientRect();
+          const slotRect = slot.getBoundingClientRect();
+          if (slotRect.width > 0 && slotRect.height > 0 && stageRect.width > 0 && stageRect.height > 0) {
+            const dx = slotRect.left + slotRect.width / 2 - (stageRect.left + stageRect.width / 2);
+            const dy = slotRect.top + slotRect.height / 2 - (stageRect.top + stageRect.height / 2);
+            camera.zoom = Math.max(0.45, Math.min(1.05, (slotRect.height / h) * 1.12));
+            camera.setViewOffset(w, h, -dx, -dy, w, h);
+          } else {
+            camera.clearViewOffset();
+            camera.zoom = 1;
+          }
+        } else {
+          camera.clearViewOffset();
+          camera.zoom = 1;
+        }
+        camera.updateProjectionMatrix();
       };
 
       const ro = new ResizeObserver(resize);
       ro.observe(el);
+      if (slotRef.current) ro.observe(slotRef.current);
       resize();
 
-      let smoothP = reduced ? 0.45 : 0;
+      let smoothP = reduced ? 0.5 : progressRef.current;
       let raf = 0;
       let visible = true;
 
@@ -356,20 +210,40 @@ function AgroforestryScene3D({ progressRef }: { progressRef: React.RefObject<num
         raf = requestAnimationFrame(render);
         if (!visible) return;
 
-        const target = reduced ? 0.45 : progressRef.current;
-        smoothP += (target - smoothP) * 0.09;
-        uniforms.uProgress.value = smoothP;
-        uniforms.uTime.value = reduced ? 0 : clock.getElapsedTime();
+        const dt = Math.min(0.05, clock.getDelta());
+        if (!reduced) {
+          uniforms.uTime.value += dt;
+        }
 
-        // Apple-style scroll-scrubbed camera orbit:
-        // Act 1 (0.0): high satellite angle -> Act 2 (0.5): dramatic low isometric cross-section -> Act 3 (1.0): elevated hero angle
-        const angle = -0.55 + smoothP * Math.PI * 1.15;
-        const radius = lerp(8.8, 7.6, Math.sin(smoothP * Math.PI));
-        const camY = lerp(5.4, 2.55, Math.sin(smoothP * Math.PI * 0.85));
+        // Trigger vortex morph whenever the active numbered act changes
+        if (actRef.current !== toAct) {
+          fromAct = toAct;
+          toAct = actRef.current;
+          morphT = reduced ? 1 : 0;
+          uniforms.uFromAct.value = fromAct;
+          uniforms.uToAct.value = toAct;
+        }
+
+        if (morphT < 1) {
+          morphT = Math.min(1, morphT + dt / 1.05);
+        }
+        uniforms.uMorphT.value = morphT;
+
+        const target = reduced ? 0.5 : progressRef.current;
+        smoothP += (target - smoothP) * 0.09;
+
+        // Smooth scroll-scrubbed 3D orbit + gentle continuous rotation
+        const angle = -0.55 + smoothP * Math.PI * 1.65;
+        const radius = lerp(8.1, 7.5, Math.sin(smoothP * Math.PI));
+        const camY = smoothP < 0.5 ? lerp(3.75, 2.55, smoothP * 2) : lerp(2.55, 2.95, (smoothP - 0.5) * 2);
 
         camera.position.set(Math.sin(angle) * radius, camY, Math.cos(angle) * radius);
-        camera.lookAt(0, 0.35, 0);
-        group.rotation.y = reduced ? 0.4 : uniforms.uTime.value * 0.06;
+        camera.lookAt(0, 0.25, 0);
+        if (!reduced) {
+          group.rotation.y += dt * 0.14;
+        } else {
+          group.rotation.y = 0.35;
+        }
 
         renderer.render(scene, camera);
       };
@@ -403,9 +277,9 @@ function AgroforestryScene3D({ progressRef }: { progressRef: React.RefObject<num
       nearIo.disconnect();
       cleanup();
     };
-  }, [progressRef]);
+  }, [progressRef, slotRef]);
 
-  return <div ref={hostRef} aria-hidden="true" className="relative h-full w-full" />;
+  return <div ref={hostRef} aria-hidden="true" className="pointer-events-none absolute inset-0 z-0" />;
 }
 
 /**
@@ -415,6 +289,7 @@ function AgroforestryScene3D({ progressRef }: { progressRef: React.RefObject<num
  */
 export function KawasanHutan() {
   const runwayRef = useRef<HTMLDivElement>(null);
+  const slotRef = useRef<HTMLElement>(null);
   const progressRef = useRef(0);
   const [act, setAct] = useState(0);
   const [stageBg, setStageBg] = useState(stageColorAt(0));
@@ -455,12 +330,14 @@ export function KawasanHutan() {
 
   const jumpToAct = (index: number) => {
     const runway = runwayRef.current;
-    if (!runway) {
+    const targetProgress = index === 0 ? 0.05 : index === 1 ? 0.5 : 0.92;
+    if (!runway || runway.offsetHeight <= window.innerHeight + 80) {
+      progressRef.current = targetProgress;
+      setStageBg(stageColorAt(targetProgress));
       setAct(index);
       return;
     }
     const scrollable = Math.max(1, runway.offsetHeight - window.innerHeight);
-    const targetProgress = index === 0 ? 0.05 : index === 1 ? 0.5 : 0.92;
     const top = runway.getBoundingClientRect().top + window.scrollY + scrollable * targetProgress;
     window.scrollTo({ top, behavior: "smooth" });
   };
@@ -480,6 +357,9 @@ export function KawasanHutan() {
           style={{ backgroundColor: stageBg }}
           className="relative flex flex-col justify-between overflow-hidden rounded-[30px] p-7 text-text-white transition-colors duration-300 sm:p-12 lg:sticky lg:top-4 lg:h-[calc(100dvh-2rem)] lg:min-h-[640px] lg:max-h-[860px] lg:p-16"
         >
+          {/* Full-stage 3D point-cloud canvas so morph transitions never crop at the right-column slot */}
+          <AgroforestryScene3D progressRef={progressRef} act={act} slotRef={slotRef} />
+
           {/* Quiet Sundanese watermark anchored to bottom-right, zero glow orbs, zero nested boxes. */}
           <span
             aria-hidden="true"
@@ -568,10 +448,9 @@ export function KawasanHutan() {
               )}
             </div>
 
-            <figure className="relative h-[280px] w-full sm:h-[360px] lg:h-[440px]">
-              <AgroforestryScene3D progressRef={progressRef} />
+            <figure ref={slotRef} className="relative h-[280px] w-full sm:h-[360px] lg:h-[440px]">
               <figcaption className="sr-only">
-                Ilustrasi 3D titik kebun kopi naungan di bawah pohon pelindung Perhutani yang berputar mengikuti guliran halaman.
+                Ilustrasi 3D titik yang bermorfosa mengikuti tahap verifikasi: {current.modelLabel}.
               </figcaption>
             </figure>
           </div>
@@ -579,7 +458,7 @@ export function KawasanHutan() {
           {/* Bottom editorial caption strip */}
           <div className="relative z-10 flex flex-wrap items-center justify-between gap-3 border-t border-white/12 pt-4 text-body-2-regular text-white/65">
             <span>{current.meta}</span>
-            <span className="hidden lg:inline">Gulir untuk memutar model kebun naungan</span>
+            <span className="hidden lg:inline">Gulir untuk memutar · {current.modelLabel}</span>
           </div>
         </div>
       </div>
