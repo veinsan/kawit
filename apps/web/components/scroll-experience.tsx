@@ -28,6 +28,8 @@ export function ScrollExperience() {
   const hideTimer = useRef<number | null>(null);
   const dragState = useRef({ active: false, grabOffsetY: 0, thumbH: 64 });
 
+  const isWorkspace = pathname.startsWith("/eksportir") || pathname.startsWith("/petani");
+
   useEffect(() => {
     const root = document.documentElement;
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -38,7 +40,9 @@ export function ScrollExperience() {
     let lenis: Lenis | null = null;
     let onGsapTick: ((time: number) => void) | null = null;
 
-    if (!reduced) {
+    // Keep Lenis silky smooth scroll on editorial/public pages; use native GPU compositor
+    // scroll on data-dense workspace routes (/eksportir, /petani) so WebGL maps and tables never stutter.
+    if (!reduced && !isWorkspace) {
       lenis = new Lenis({
         lerp: 0.14,
         smoothWheel: true,
@@ -91,9 +95,8 @@ export function ScrollExperience() {
       root.style.setProperty("--scroll-progress", ratio.toFixed(5));
       root.style.setProperty("--scroll-hero", hero.toFixed(5));
 
-      // Only mutate [data-parallax] inline styles once the user actually scrolls
-      // so React SSR/hydration on Server Component nodes can never see an unexpected style attribute.
-      if (!hasScrolled) return;
+      // Only mutate [data-parallax] inline styles once the user actually scrolls on non-workspace pages.
+      if (!hasScrolled || isWorkspace) return;
 
       // Smooth inertial parallax + gentle enter/exit fade on every [data-parallax] element.
       const deltaY = targetY - y;
@@ -121,7 +124,7 @@ export function ScrollExperience() {
 
     const tick = () => {
       frame = 0;
-      if (reduced || dragState.current.active) {
+      if (reduced || isWorkspace || dragState.current.active) {
         smoothY = targetY;
         applyFrame(smoothY);
         return;
@@ -164,8 +167,10 @@ export function ScrollExperience() {
             if (roRaf) return;
             roRaf = window.requestAnimationFrame(() => {
               roRaf = 0;
-              lenis?.resize();
-              ScrollTrigger.refresh();
+              if (lenis) {
+                lenis.resize();
+                ScrollTrigger.refresh();
+              }
               kick(false);
             });
           })
@@ -190,12 +195,12 @@ export function ScrollExperience() {
         lenisRef.current = null;
       }
     };
-  }, []);
+  }, [isWorkspace]);
 
   useEffect(() => {
     lenisRef.current?.resize();
-    if (pathname === "/") {
-      ScrollTrigger.refresh();
+    if (pathname === "/" || isWorkspace) {
+      if (pathname === "/") ScrollTrigger.refresh();
       return;
     }
 
@@ -258,7 +263,7 @@ export function ScrollExperience() {
       if (refreshRaf) window.cancelAnimationFrame(refreshRaf);
       ctx?.revert();
     };
-  }, [pathname]);
+  }, [pathname, isWorkspace]);
 
   function scrollFromPointer(clientY: number, grabOffsetY: number) {
     const track = trackRef.current;
