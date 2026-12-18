@@ -1,4 +1,5 @@
 import { createClient } from "@/lib/supabase/server";
+import { isUiPreview } from "@/lib/ui-preview";
 
 const FILES = {
   admin: "admin.geojson",
@@ -21,6 +22,7 @@ let reused: { urls: ReferenceUrls; until: number } | null = null;
 
 // The bucket is private, so the map gets short-lived signed URLs.
 export async function referenceUrls(): Promise<ReferenceUrls | null> {
+  if (isUiPreview()) return null;
   // Read the session first: the clock below may only be read once the request is dynamic.
   const supabase = await createClient();
   if (reused && reused.until > Date.now()) return reused.urls;

@@ -1,6 +1,15 @@
 import { cache } from "react";
 import { DEMO_BIRU_PLOT, DEMO_EU_LOT_CODE, DEMO_MERAH_PLOT, type TourFacts } from "@/lib/demo-tour";
 import { createClient } from "@/lib/supabase/server";
+import {
+  isUiPreview,
+  PREVIEW_BLOCKED_LOTS,
+  PREVIEW_EXPORTER_PROFILE,
+  PREVIEW_FARMERS_WITHOUT_CONSENT,
+  PREVIEW_KPIS,
+  PREVIEW_READY_EU_LOTS,
+  PREVIEW_TOUR_FACTS,
+} from "@/lib/ui-preview";
 import { plotFeatures } from "./peta/data";
 
 // Shape of public.exporter_kpis() (migration 20261203000001). Weight in grams.
@@ -18,6 +27,7 @@ export type Kpis = {
 
 // Cached per request: the KPI cards and the task queue read the same figures.
 export const kpis = cache(async (): Promise<Kpis> => {
+  if (isUiPreview()) return PREVIEW_KPIS;
   const supabase = await createClient();
   const { data, error } = await supabase.rpc("exporter_kpis");
   if (error) throw new Error(`exporter_kpis: ${error.message}`);
@@ -25,6 +35,7 @@ export const kpis = cache(async (): Promise<Kpis> => {
 });
 
 export async function exporterProfile(): Promise<{ name: string; isDemo: boolean } | null> {
+  if (isUiPreview()) return PREVIEW_EXPORTER_PROFILE;
   const supabase = await createClient();
   const { data: id } = await supabase.rpc("current_exporter_id");
   if (!id) return null;
@@ -34,6 +45,7 @@ export async function exporterProfile(): Promise<{ name: string; isDemo: boolean
 
 // What the demo story has left in the data so far (lib/demo-tour.ts), read under the exporter's RLS.
 export async function tourFacts(): Promise<TourFacts> {
+  if (isUiPreview()) return PREVIEW_TOUR_FACTS;
   const supabase = await createClient();
   const [requests, evidence, verified, merah, lot] = await Promise.all([
     supabase.from("evidence_requests").select("id", { count: "exact", head: true }).eq("plot_id", DEMO_BIRU_PLOT),
@@ -55,6 +67,7 @@ export async function tourFacts(): Promise<TourFacts> {
 
 // EU lots whose every delivery is eligible, for the readiness card.
 export async function readyEuLots(): Promise<{ lot_id: string; code: string; weight_g: number }[]> {
+  if (isUiPreview()) return PREVIEW_READY_EU_LOTS;
   const supabase = await createClient();
   const { data } = await supabase
     .from("lot_readiness")
@@ -70,6 +83,7 @@ export async function readyEuLots(): Promise<{ lot_id: string; code: string; wei
 export type BlockedLot = { lot_id: string; code: string; ineligible: number; deliveries: number };
 
 export async function blockedLots(): Promise<BlockedLot[]> {
+  if (isUiPreview()) return PREVIEW_BLOCKED_LOTS;
   const supabase = await createClient();
   const { data } = await supabase
     .from("lot_readiness")
@@ -90,6 +104,7 @@ type FarmerConsentRow = {
 
 // Farmers this exporter created who have no active consent, so their plots stay hidden.
 export async function farmersWithoutConsent(limit: number): Promise<{ id: string; name: string; group: string; revoked: boolean }[]> {
+  if (isUiPreview()) return PREVIEW_FARMERS_WITHOUT_CONSENT.slice(0, limit);
   const supabase = await createClient();
   const { data: exporterId } = await supabase.rpc("current_exporter_id");
   const { data } = await supabase

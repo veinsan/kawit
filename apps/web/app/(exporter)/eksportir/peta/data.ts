@@ -2,6 +2,7 @@
 
 import type { PlotStatus } from "@/components/status-badge";
 import { createClient } from "@/lib/supabase/server";
+import { isUiPreview, PREVIEW_PLOT_FEATURES } from "@/lib/ui-preview";
 
 type Geometry = { type: "Point"; coordinates: [number, number] } | { type: "Polygon"; coordinates: [number, number][][] };
 
@@ -21,6 +22,7 @@ export type PlotFeatures = {
 
 // RLS returns only plots of farmers with active consent for this exporter.
 export async function plotFeatures(): Promise<PlotFeatures> {
+  if (isUiPreview()) return PREVIEW_PLOT_FEATURES;
   const supabase = await createClient();
   const { data } = await supabase
     .from("plots")

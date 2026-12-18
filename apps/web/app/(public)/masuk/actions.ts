@@ -3,6 +3,7 @@
 import { redirect } from "next/navigation";
 import { HOME, roleForPath, type Role } from "@/lib/roles";
 import { createClient } from "@/lib/supabase/server";
+import { isUiPreview } from "@/lib/ui-preview";
 
 export type SignInState = { error: string } | null;
 
@@ -32,6 +33,7 @@ async function signIn(email: string, password: string): Promise<SignInState> {
 export async function signInDemo(_: SignInState, formData: FormData): Promise<SignInState> {
   const role = formData.get("role");
   if (role !== "exporter" && role !== "farmer") return { error: "Akun demo tidak dikenal." };
+  if (isUiPreview()) redirect(HOME[role]);
   const password = process.env.DEMO_PASSWORD;
   if (!password) return { error: "Akun demo belum disiapkan di server." };
   return signIn(DEMO_EMAIL[role], password);
@@ -42,6 +44,9 @@ export async function signInDemo(_: SignInState, formData: FormData): Promise<Si
 export async function switchDemoRole(formData: FormData) {
   const role = formData.get("role");
   const next = String(formData.get("next") ?? "");
+  if (isUiPreview() && (role === "exporter" || role === "farmer")) {
+    redirect(roleForPath(next) === role && !next.includes("//") ? next : HOME[role]);
+  }
   const password = process.env.DEMO_PASSWORD;
   if ((role !== "exporter" && role !== "farmer") || !password) redirect("/masuk");
   const supabase = await createClient();

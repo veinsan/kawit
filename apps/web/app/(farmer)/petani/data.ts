@@ -1,9 +1,18 @@
 import type { PlotStatus } from "@/components/status-badge";
 import { createClient } from "@/lib/supabase/server";
+import {
+  isUiPreview,
+  PREVIEW_EXPORTER_CONSENTS,
+  PREVIEW_FARMER_DELIVERIES,
+  PREVIEW_FARMER_PLOTS,
+  PREVIEW_FARMER_PROFILE,
+  PREVIEW_FARMER_REQUESTS,
+} from "@/lib/ui-preview";
 
 // Every query runs as the farmer, so RLS returns only the farmer's own rows.
 
 export async function farmerProfile(): Promise<{ id: string; name: string; isDemo: boolean; exporterId: string } | null> {
+  if (isUiPreview()) return PREVIEW_FARMER_PROFILE;
   const supabase = await createClient();
   const { data: id } = await supabase.rpc("current_farmer_id");
   if (!id) return null;
@@ -22,6 +31,7 @@ export type FarmerPlot = {
 type PlotRow = { id: string; label: string; plot_checks: { status: PlotStatus }[] };
 
 export async function farmerPlots(): Promise<FarmerPlot[]> {
+  if (isUiPreview()) return PREVIEW_FARMER_PLOTS;
   const supabase = await createClient();
   const [{ data: plots }, { data: verification }, { data: requests }] = await Promise.all([
     supabase
@@ -47,6 +57,7 @@ export async function farmerPlots(): Promise<FarmerPlot[]> {
 export type FarmerRequest = { id: string; plotId: string; plot: string; message: string; status: string; createdAt: string };
 
 export async function farmerRequests(): Promise<FarmerRequest[]> {
+  if (isUiPreview()) return PREVIEW_FARMER_REQUESTS;
   const supabase = await createClient();
   const { data } = await supabase
     .from("evidence_requests")
@@ -76,6 +87,7 @@ type DeliveryRow = {
 };
 
 export async function farmerDeliveries(): Promise<FarmerDelivery[]> {
+  if (isUiPreview()) return PREVIEW_FARMER_DELIVERIES;
   const supabase = await createClient();
   const { data } = await supabase
     .from("deliveries")
@@ -96,6 +108,7 @@ export type ExporterConsent = { id: string; name: string; active: boolean; since
 
 // The exporter that registered the farmer plus every exporter with a consent row.
 export async function exporterConsents(): Promise<ExporterConsent[]> {
+  if (isUiPreview()) return PREVIEW_EXPORTER_CONSENTS;
   const supabase = await createClient();
   const profile = await farmerProfile();
   if (!profile) return [];

@@ -3,6 +3,7 @@ import { ArrowLeftIcon } from "@/components/icons";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { createClient } from "@/lib/supabase/server";
+import { isUiPreview, PREVIEW_FARMER_REQUESTS } from "@/lib/ui-preview";
 import { farmerPlots, farmerProfile } from "../../data";
 import { FieldUpdate } from "./field-update";
 import { Loading } from "@/components/skeleton";
@@ -16,14 +17,19 @@ async function Field({ params, searchParams }: PageProps<"/petani/kebunku/[id]">
 
   let request: { id: string; message: string } | null = null;
   if (requestId) {
-    const supabase = await createClient();
-    const { data } = await supabase
-      .from("evidence_requests")
-      .select("id, message")
-      .eq("id", requestId)
-      .eq("plot_id", id)
-      .maybeSingle();
-    request = data;
+    if (isUiPreview()) {
+      const match = PREVIEW_FARMER_REQUESTS.find((r) => r.id === requestId && r.plotId === id);
+      request = match ? { id: match.id, message: match.message } : null;
+    } else {
+      const supabase = await createClient();
+      const { data } = await supabase
+        .from("evidence_requests")
+        .select("id, message")
+        .eq("id", requestId)
+        .eq("plot_id", id)
+        .maybeSingle();
+      request = data;
+    }
   }
 
   return (

@@ -3,6 +3,7 @@ import type { PlotStatus } from "@/components/status-badge";
 import type { Decision } from "@/lib/evidence";
 import { distanceMeters, plotAnchor } from "@/lib/evidence-request";
 import { createClient } from "@/lib/supabase/server";
+import { isUiPreview, PREVIEW_REVIEW_QUEUE } from "@/lib/ui-preview";
 
 type Review = { id: string; decision: Decision; reason: string; created_at: string; check_id: string };
 
@@ -27,6 +28,7 @@ const PRIORITY: Record<Exclude<PlotStatus, "HIJAU">, number> = { MERAH: 0, BIRU:
 
 // Plots whose latest check is not HIJAU, with the latest decision on that check, if any.
 export async function reviewQueue(): Promise<QueueItem[]> {
+  if (isUiPreview()) return PREVIEW_REVIEW_QUEUE;
   const supabase = await createClient();
   const { data } = await supabase
     .from("plots")
