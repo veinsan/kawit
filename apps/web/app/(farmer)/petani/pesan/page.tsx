@@ -25,9 +25,9 @@ async function Requests() {
     );
   }
   return (
-    <ul className="flex flex-col gap-4">
+    <ul className="grid grid-cols-1 gap-4 md:grid-cols-2">
       {requests.map((r) => (
-        <li key={r.id} className="flex flex-col gap-3 rounded-3xl border border-separator-border bg-background-primary-default p-6">
+        <li key={r.id} className="flex flex-col justify-between gap-3 rounded-3xl border border-separator-border bg-background-primary-default p-6">
           <div className="flex items-baseline justify-between gap-2">
             <span className="text-title-3-semibold text-text-primary">{r.plot}</span>
             <span className="text-body-2-regular text-text-secondary">{formatDate(r.createdAt)}</span>

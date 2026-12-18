@@ -103,13 +103,11 @@ export default function ExporterLayout({ children }: LayoutProps<"/">) {
               <LogoutIcon /> Keluar
             </button>
           </form>
-          <p className="px-1 text-body-2-regular text-text-white/55">Kawit menyiapkan bukti, sedangkan keputusan kepatuhan EUDR ada di tangan operator UE.</p>
         </div>
       </aside>
 
       <main id="konten-utama" className="settle min-w-0 flex-1 overflow-x-clip p-4 pb-[108px] lg:py-6 lg:pr-6 lg:pl-2 lg:pb-6 print:p-0">
         {children}
-        <p className="mt-8 text-body-2-regular text-text-secondary lg:hidden">{"Kawit menyiapkan bukti, sedangkan keputusan kepatuhan EUDR ada di tangan operator UE."}</p>
       </main>
 
       {/* Mobile Apple-style floating bottom tab dock */}

@@ -6,7 +6,13 @@ import { Loading } from "@/components/skeleton";
 async function Exporters() {
   const exporters = await exporterConsents();
   if (exporters.length === 0) return <p>Belum ada eksportir.</p>;
-  return exporters.map((e) => <ConsentCard key={e.id} exporter={e} />);
+  return (
+    <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+      {exporters.map((e) => (
+        <ConsentCard key={e.id} exporter={e} />
+      ))}
+    </div>
+  );
 }
 
 export default function IzinPage() {

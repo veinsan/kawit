@@ -25,11 +25,12 @@ async function Deliveries() {
           {rows.length} kali setoran
         </p>
       </header>
-      <div className="flex flex-col gap-1 rounded-3xl border border-separator-border bg-background-primary-default p-6">
-        <span className="text-body-2-regular text-text-secondary">Total diterima</span>
-        <span className="text-display-4-semibold tabular-nums text-accent-700">{formatRupiah(total)}</span>
-      </div>
-      <ul className="divide-y divide-separator-border overflow-hidden rounded-3xl border border-separator-border bg-background-primary-default">
+      <div className="grid grid-cols-1 gap-6 md:grid-cols-[280px_1fr] md:items-start lg:grid-cols-[320px_1fr]">
+        <div className="flex flex-col gap-1 rounded-3xl border border-separator-border bg-background-primary-default p-6 md:sticky md:top-24">
+          <span className="text-body-2-regular text-text-secondary">Total diterima</span>
+          <span className="text-display-4-semibold tabular-nums text-accent-700">{formatRupiah(total)}</span>
+        </div>
+        <ul className="divide-y divide-separator-border overflow-hidden rounded-3xl border border-separator-border bg-background-primary-default">
         {rows.map((d) => (
           <li key={d.id} className="flex flex-col gap-2 p-5">
             <div className="flex items-baseline justify-between gap-3">
@@ -52,7 +53,8 @@ async function Deliveries() {
             )}
           </li>
         ))}
-      </ul>
+        </ul>
+      </div>
     </>
   );
 }

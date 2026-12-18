@@ -30,14 +30,14 @@ async function Plots() {
           Belum ada kebun. Minta eksportir mencatat kebun Bapak dan Ibu.
         </p>
       )}
-      <div className="flex flex-col gap-4">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
         {plots.map((plot) => {
           const style = plot.status ? STATUS_STYLES[plot.status] : null;
           const needsPhoto = plot.openRequests > 0;
           return (
             <article
               key={plot.id}
-              className="flex flex-col gap-4 rounded-3xl border border-separator-border bg-background-primary-default p-6"
+              className="flex flex-col justify-between gap-4 rounded-3xl border border-separator-border bg-background-primary-default p-6"
             >
               <div className="flex items-center gap-4">
                 {plot.status && style && (
