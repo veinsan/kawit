@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
 import { Noto_Sans_Sundanese } from "next/font/google";
+import { Suspense } from "react";
 import { ScrollExperience } from "@/components/scroll-experience";
 import { pageMetadata, SITE_URL } from "@/lib/site";
 import "./globals.css";
@@ -33,7 +34,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           Langsung ke konten
         </a>
         {children}
-        <ScrollExperience />
+        <Suspense fallback={null}>
+          <ScrollExperience />
+        </Suspense>
       </body>
     </html>
   );

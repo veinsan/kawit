@@ -1,20 +1,28 @@
 "use client";
 
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import Lenis from "lenis";
+import { usePathname } from "next/navigation";
 import { type PointerEvent, useEffect, useRef, useState } from "react";
+
+gsap.registerPlugin(ScrollTrigger);
 
 /**
  * Site-wide inertial scroll & parallax engine:
- * 1. Smoothly lerps raw window.scrollY into smoothY at 60/120fps so mouse-wheel notches
- *    never make parallax jump — every layer glides with silky deceleration.
- * 2. Updates --scroll-y, --scroll-progress, --scroll-hero, and data-scrolled on <html>.
- * 3. Drives every [data-parallax="<px>"] element with smooth vertical offset + soft enter/exit fade.
+ * 1. Runs subtle Lenis smooth wheel scrolling synced with GSAP ScrollTrigger.
+ * 2. Smoothly lerps raw window.scrollY into smoothY at 60/120fps so parallax
+ *    and --scroll-y / --scroll-progress / --scroll-hero glide cleanly.
+ * 3. Runs subtle GSAP ScrollTrigger batch reveals on non-landing pages.
  * 4. Renders a zero-gutter floating overlay scrollbar synced to smoothY with click & drag scrubbing.
  */
 export function ScrollExperience() {
+  const pathname = usePathname();
   const [scrollable, setScrollable] = useState(false);
   const [active, setActive] = useState(false);
   const [dragging, setDragging] = useState(false);
 
+  const lenisRef = useRef<Lenis | null>(null);
   const trackRef = useRef<HTMLDivElement>(null);
   const thumbRef = useRef<HTMLDivElement>(null);
   const hideTimer = useRef<number | null>(null);
@@ -27,6 +35,26 @@ export function ScrollExperience() {
     let targetY = window.scrollY;
     let smoothY = window.scrollY;
     let hasScrolled = false;
+    let lenis: Lenis | null = null;
+    let onGsapTick: ((time: number) => void) | null = null;
+
+    if (!reduced) {
+      lenis = new Lenis({
+        lerp: 0.14,
+        smoothWheel: true,
+        wheelMultiplier: 1,
+        touchMultiplier: 1,
+        autoRaf: false,
+        prevent: (node) => node.classList.contains("maplibregl-canvas") || Boolean(node.closest(".maplibregl-map")),
+      });
+      lenisRef.current = lenis;
+      lenis.on("scroll", ScrollTrigger.update);
+      onGsapTick = (time: number) => {
+        lenis?.raf(time * 1000);
+      };
+      gsap.ticker.add(onGsapTick);
+      gsap.ticker.lagSmoothing(0);
+    }
 
     const applyFrame = (y: number) => {
       const vh = window.innerHeight || 1;
@@ -134,8 +162,81 @@ export function ScrollExperience() {
       if (hideTimer.current) window.clearTimeout(hideTimer.current);
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onResize);
+      if (onGsapTick) gsap.ticker.remove(onGsapTick);
+      if (lenis) {
+        lenis.destroy();
+        lenisRef.current = null;
+      }
     };
   }, []);
+
+  useEffect(() => {
+    lenisRef.current?.resize();
+    if (pathname === "/") {
+      ScrollTrigger.refresh();
+      return;
+    }
+
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduced) return;
+
+    const main = document.getElementById("konten-utama");
+    if (!main) return;
+
+    let refreshRaf = 0;
+    let ctx: gsap.Context | null = null;
+    // Wait past streaming <Suspense> hydration before GSAP mutates inline styles on Server Component nodes.
+    const hydrateTimer = window.setTimeout(() => {
+      ctx = gsap.context(() => {
+        const rawCandidates = Array.from(
+          main.querySelectorAll<HTMLElement>(":scope > header, :scope article, :scope section, :scope li"),
+        );
+        const targets = rawCandidates.filter((el) => {
+          if (el.closest(".maplibregl-map") || el.closest("[data-reveal]") || el.closest("[data-split]")) return false;
+          if (el.className.includes("sticky") || el.querySelector(".sticky")) return false;
+          if (el.tagName === "SECTION" && el.querySelector("article, li")) return false;
+          return !rawCandidates.some((other) => other !== el && other.contains(el) && !(other.tagName === "SECTION" && other.querySelector("article, li")));
+        });
+
+        if (targets.length === 0) return;
+
+        const belowFold = targets.filter((el) => el.getBoundingClientRect().top > window.innerHeight * 0.92);
+        if (belowFold.length > 0) {
+          gsap.set(belowFold, { y: 14, autoAlpha: 0 });
+        }
+
+        ScrollTrigger.batch(targets, {
+          start: "top 92%",
+          once: true,
+          onEnter: (batch) =>
+            gsap.fromTo(
+              batch,
+              { y: 14, autoAlpha: 0 },
+              {
+                y: 0,
+                autoAlpha: 1,
+                duration: 0.48,
+                ease: "expo.out",
+                stagger: 0.055,
+                overwrite: "auto",
+                clearProps: "transform,opacity,visibility",
+              },
+            ),
+        });
+
+        refreshRaf = window.requestAnimationFrame(() => {
+          lenisRef.current?.resize();
+          ScrollTrigger.refresh();
+        });
+      }, main);
+    }, 120);
+
+    return () => {
+      window.clearTimeout(hydrateTimer);
+      if (refreshRaf) window.cancelAnimationFrame(refreshRaf);
+      ctx?.revert();
+    };
+  }, [pathname]);
 
   function scrollFromPointer(clientY: number, grabOffsetY: number) {
     const track = trackRef.current;
@@ -145,7 +246,11 @@ export function ScrollExperience() {
     const travel = Math.max(1, rect.height - thumbH);
     const ratio = Math.min(1, Math.max(0, (clientY - rect.top - grabOffsetY) / travel));
     const max = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
-    window.scrollTo({ top: ratio * max, behavior: "auto" });
+    if (lenisRef.current) {
+      lenisRef.current.scrollTo(ratio * max, { immediate: true });
+    } else {
+      window.scrollTo({ top: ratio * max, behavior: "auto" });
+    }
   }
 
   function onTrackPointerDown(e: PointerEvent<HTMLDivElement>) {
