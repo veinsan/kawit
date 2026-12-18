@@ -41,6 +41,7 @@ export function HeroStage({ promise }: { promise: Part[] }) {
     let shown = -1;
     let raf = 0;
     let alive = true;
+    let allLoaded = false;
 
     const size = () => {
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -50,8 +51,9 @@ export function HeroStage({ promise }: { promise: Part[] }) {
     };
 
     // Cover-fit the frame, cropping around FOCUS_X on screens narrower than 16:9.
+    // Stay locked on frame 0 until all frames finish loading so scrubbing never stutters.
     const draw = () => {
-      let i = target;
+      let i = allLoaded ? target : 0;
       while (i > 0 && !images[i]) i--; // nearest frame already loaded
       const img = images[i];
       if (!img || i === shown) return;
@@ -83,24 +85,44 @@ export function HeroStage({ promise }: { promise: Part[] }) {
       onScroll();
     };
 
-    // First and last frames first, then the rest in order; reduced motion needs only the two ends.
-    const order = reduced ? [0, FRAME_COUNT - 1] : [0, FRAME_COUNT - 1, ...Array.from({ length: FRAME_COUNT - 2 }, (_, k) => k + 1)];
-    const load = async () => {
-      for (const i of order) {
-        if (!alive) return;
-        const img = new window.Image();
-        img.src = frameSrc(i);
-        try {
-          await img.decode();
-        } catch {
-          continue; // a missing frame falls back to the nearest earlier one
-        }
-        images[i] = img;
-        if (i <= target) {
-          shown = -1;
-          draw();
-        }
+    const decodeFrame = async (i: number) => {
+      if (!alive) return;
+      const img = new window.Image();
+      img.src = frameSrc(i);
+      try {
+        await img.decode();
+      } catch {
+        return; // a missing frame falls back to the nearest earlier one
       }
+      if (!alive) return;
+      images[i] = img;
+    };
+
+    // Load frame 0 immediately, then preload the remaining frames in bounded parallel batches.
+    // Reduced motion needs only the two end frames.
+    const rest = reduced ? [FRAME_COUNT - 1] : Array.from({ length: FRAME_COUNT - 1 }, (_, k) => k + 1);
+    const load = async () => {
+      await decodeFrame(0);
+      if (!alive) return;
+      if (images[0]) {
+        shown = -1;
+        draw();
+      }
+
+      let cursor = 0;
+      const concurrency = reduced ? 1 : 6;
+      const workers = Array.from({ length: Math.min(concurrency, rest.length) }, async () => {
+        while (alive && cursor < rest.length) {
+          const idx = rest[cursor++];
+          await decodeFrame(idx);
+        }
+      });
+
+      await Promise.all(workers);
+      if (!alive) return;
+      allLoaded = true;
+      shown = -1;
+      draw();
     };
 
     size();
